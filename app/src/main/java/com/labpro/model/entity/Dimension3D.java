@@ -6,32 +6,37 @@ public class Dimension3D {
     private double width;
     private double height;
 
-    public Dimension3D() {
-        // TODO: Implementasi konstruktor default
+    public Dimension3D(double length, double width, double height) {
+		if (length <= 0 || width <= 0 || height <= 0) {
+			throw new IllegalArgumentException("length, width, and height must be greater than zero");
+		}
+		this.length = length;
+		this.width = width;
+		this.height = height;
     }
 
-    public getLength() {
-        // TODO: Implementasi metode ini
-        return null;
+    public double getLength() {
+        return this.length;
     }
 
-    public getWidth() {
-        // TODO: Implementasi metode ini
-        return null;
+    public double getWidth() {
+        return this.width;
     }
 
-    public getHeight() {
-        // TODO: Implementasi metode ini
-        return null;
+    public double getHeight() {
+        return this.height;
     }
 
-    public getVolume() {
-        // TODO: Implementasi metode ini
-        return null;
+    public double getVolume() {
+        return this.height * this.width * this.length;
     }
 
-    public toString() {
-        // TODO: Implementasi metode ini
-        return null;
+    public String toString() {
+        return "Dimension3D{" +
+				"length=" + this.length +
+				", width=" + this.width +
+				", height=" + this.height +
+				", volume=" + getVolume() +
+				'}';
     }
 }
