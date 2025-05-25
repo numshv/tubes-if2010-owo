@@ -4,18 +4,17 @@ import java.util.Map;
 
 public class PluginManager {
 
-    private static PluginManager instance;
+    private static PluginManager instance = new PluginManager();
     private Map<String, Plugin> loadedPlugins;
     private PluginLoader pluginLoader;
     private PluginContext context;
 
-    public PluginManager() {
+    private PluginManager() {
         // TODO: Implementasi konstruktor default
     }
 
-    public getInstance() {
-        // TODO: Implementasi metode ini
-        return null;
+    public static PluginManager getInstance() {
+        return instance;
     }
 
     public loadPlugin(String jarPath) {

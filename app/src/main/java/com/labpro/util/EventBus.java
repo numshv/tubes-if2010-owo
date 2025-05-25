@@ -5,16 +5,15 @@ import java.util.Map;
 
 public class EventBus {
 
-    private static EventBus instance;
+    private static EventBus instance = new EventBus();
     private Map<String, List<EventListener>> listeners;
 
-    public EventBus() {
+    private EventBus() {
         // TODO: Implementasi konstruktor default
     }
 
-    public getInstance() {
-        // TODO: Implementasi metode ini
-        return null;
+    public static EventBus getInstance() {
+        return instance;
     }
 
     public subscribe(String eventType, EventListener listener) {

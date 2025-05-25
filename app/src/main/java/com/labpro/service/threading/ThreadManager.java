@@ -6,15 +6,15 @@ import java.util.concurrent.TimeUnit;
 
 public class ThreadManager {
 
-    private static ThreadManager instance;
+    private static ThreadManager instance = new ThreadManager();
     private ExecutorService executorService;
     private ScheduledExecutorService scheduledService;
 
-    public ThreadManager() {
+    private ThreadManager() {
         // TODO: Implementasi konstruktor default
     }
 
-    public getInstance() {
+    public static ThreadManager getInstance() {
         // TODO: Implementasi metode ini
         return null;
     }

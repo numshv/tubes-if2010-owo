@@ -4,18 +4,17 @@ import java.util.Map;
 
 public class DataStore {
 
-    private static DataStore instance;
+    private static DataStore instance = new DataStore();
     private Map<Class, DataStoreAdapter> adapters;
     private String basePath;
     private String format;
 
-    public DataStore() {
+    private DataStore() {
         // TODO: Implementasi konstruktor default
     }
 
-    public getInstance() {
-        // TODO: Implementasi metode ini
-        return null;
+    public static DataStore getInstance() {
+        return instance;
     }
 
     public register(Class<T> entityClass, DataStoreAdapter<T> adapter) {

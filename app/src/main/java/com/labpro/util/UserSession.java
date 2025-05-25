@@ -2,17 +2,16 @@ package com.labpro.util;
 
 public class UserSession {
 
-    private static UserSession instance;
+    private static UserSession instance = new UserSession();
     private User currentUser;
     private BehaviorSubject<User> userSubject;
 
-    public UserSession() {
+    private UserSession() {
         // TODO: Implementasi konstruktor default
     }
 
-    public getInstance() {
-        // TODO: Implementasi metode ini
-        return null;
+    public static UserSession getInstance() {
+        return instance;
     }
 
     public login(User user) {
