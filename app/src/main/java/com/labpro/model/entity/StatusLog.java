@@ -2,6 +2,8 @@ package com.labpro.model.entity;
 
 import java.time.LocalDateTime;
 
+import com.labpro.model.enums.ShipmentStatus;
+
 public class StatusLog {
 
     private LocalDateTime timestamp;

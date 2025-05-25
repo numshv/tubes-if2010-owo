@@ -1,5 +1,7 @@
 package com.labpro.model.entity;
 
+import com.labpro.model.enums.ParcelStatus;
+
 public class Parcel implements Model {
 
     private String id;
