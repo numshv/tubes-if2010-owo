@@ -1,18 +1,19 @@
 package com.labpro.exception;
 
 public class ShipmentException extends LogisticsException {
-
-    public ShipmentException() {
-        // TODO: Implementasi konstruktor default
-    }
+    
+	private static final String DEFAULT_ERROR_CODE = "SHIPMENT_ERROR";
 
     public ShipmentException(String message) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+		this.errorCode = DEFAULT_ERROR_CODE;
+		this.userMessage = message;
+	}
 
     public ShipmentException(String message, Throwable cause) {
-        // TODO: Implementasi metode ini
-        return null;
+        super(DEFAULT_ERROR_CODE, message, cause);
+    }
+
+    public ShipmentException(String errorCode, String message, Throwable cause) {
+        super(errorCode, message, cause);
     }
 }
