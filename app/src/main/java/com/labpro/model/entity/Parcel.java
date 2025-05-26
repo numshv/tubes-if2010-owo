@@ -1,6 +1,11 @@
 package com.labpro.model.entity;
 
 import com.labpro.model.enums.ParcelStatus;
+import com.labpro.model.base.Model;
+import com.labpro.exception.ParcelException;
+
+import java.util.Objects;
+import java.util.UUID; 
 
 public class Parcel implements Model {
 
@@ -12,46 +17,73 @@ public class Parcel implements Model {
     private Shipment associatedShipment;
 
     public Parcel() {
-        // TODO: Implementasi konstruktor default
+        this.id = UUID.randomUUID().toString();
+        this.status = ParcelStatus.REGISTERED;
     }
 
-    public getId() {
-        // TODO: Implementasi metode ini
-        return null;
+	public Parcel(Dimension3D dimensions, double weight, String itemType) {
+		this.id = UUID.randomUUID().toString();
+		this.dimensions = dimensions;
+		this.weight = weight;
+		this.itemType = itemType;
+		this.status = ParcelStatus.REGISTERED;
+		this.validate();
+	}
+
+	public void setAssociatedShipment(Shipment shipment) {
+		if (shipment == null) {
+			throw new IllegalArgumentException("Shipment cannot be null");
+		}
+		this.associatedShipment = shipment;
+	}
+
+	@Override
+    public String getId() {
+        return this.id;
     }
 
-    public getDimensions() {
-        // TODO: Implementasi metode ini
-        return null;
+    public Dimension3D getDimensions() {
+        return this.dimensions;
     }
 
-    public getWeight() {
-        // TODO: Implementasi metode ini
-        return null;
+    public double getWeight() {
+        return this.weight;
     }
 
-    public getItemType() {
-        // TODO: Implementasi metode ini
-        return null;
+    public String getItemType() {
+        return this.itemType;
     }
 
-    public getStatus() {
-        // TODO: Implementasi metode ini
-        return null;
+    public ParcelStatus getStatus() {
+        return this.status;
     }
 
-    public updateStatus(ParcelStatus status) {
-        // TODO: Implementasi metode ini
-        return null;
+    public void updateStatus(ParcelStatus status) {
+		if (status == null) {
+			throw new IllegalArgumentException("Status cannot be null");
+		}
+		this.status = status;
+	}
+
+    public boolean isAssigned() {
+        return this.associatedShipment != null;
     }
 
-    public isAssigned() {
-        // TODO: Implementasi metode ini
-        return null;
+	@Override
+    public void validate() {
+        // TODO: Implementasi metode ini	
     }
 
-    public validate() {
-        // TODO: Implementasi metode ini
-        return null;
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Parcel parcel = (Parcel) o;
+        return Objects.equals(id, parcel.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }

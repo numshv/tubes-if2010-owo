@@ -11,27 +11,26 @@ public class StatusLog {
     private String message;
     private String updatedBy;
 
-    public StatusLog() {
-        // TODO: Implementasi konstruktor default
+    public StatusLog(LocalDateTime timestamp, ShipmentStatus status, String message, String updatedBy) {
+		this.timestamp = timestamp;
+		this.status = status;
+		this.message = message;
+		this.updatedBy = updatedBy;
     }
 
-    public getTimestamp() {
-        // TODO: Implementasi metode ini
-        return null;
+    public LocalDateTime getTimestamp() {
+        return this.timestamp;
     }
 
-    public getStatus() {
-        // TODO: Implementasi metode ini
-        return null;
+    public ShipmentStatus getStatus() {
+        return this.status;
     }
 
-    public getMessage() {
-        // TODO: Implementasi metode ini
-        return null;
+    public String getMessage() {
+        return this.message;
     }
 
-    public getUpdatedBy() {
-        // TODO: Implementasi metode ini
-        return null;
+    public String getUpdatedBy() {
+        return this.updatedBy;
     }
 }
