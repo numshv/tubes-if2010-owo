@@ -1,18 +1,18 @@
 package com.labpro.exception;
 
 public class CourierException extends LogisticsException {
-
-    public CourierException() {
-        // TODO: Implementasi konstruktor default
-    }
+    private static final String DEFAULT_ERROR_CODE = "COURIER_ERROR";
 
     public CourierException(String message) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+		this.errorCode = DEFAULT_ERROR_CODE;
+		this.userMessage = message;
+	}
 
     public CourierException(String message, Throwable cause) {
-        // TODO: Implementasi metode ini
-        return null;
+        super(DEFAULT_ERROR_CODE, message, cause);
+    }
+
+    public CourierException(String errorCode, String message, Throwable cause) {
+        super(errorCode, message, cause);
     }
 }

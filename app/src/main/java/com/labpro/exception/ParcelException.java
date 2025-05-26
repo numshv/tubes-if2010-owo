@@ -2,17 +2,14 @@ package com.labpro.exception;
 
 public class ParcelException extends LogisticsException {
 
-    public ParcelException() {
-        // TODO: Implementasi konstruktor default
-    }
+    private static final String DEFAULT_ERROR_CODE = "PARCEL_ERROR";
 
     public ParcelException(String message) {
-        // TODO: Implementasi metode ini
-        return null;
+		this.errorCode = DEFAULT_ERROR_CODE;
+		this.userMessage = message;
     }
 
     public ParcelException(String message, Throwable cause) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+		super(DEFAULT_ERROR_CODE, message, cause);
+	}
 }

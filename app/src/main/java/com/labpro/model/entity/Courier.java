@@ -3,7 +3,9 @@ package com.labpro.model.entity;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.UUID;
 
+import com.labpro.exception.CourierException;
 import com.labpro.model.base.*;
 import com.labpro.model.enums.Gender;
 
@@ -18,7 +20,18 @@ public class Courier implements Model, SoftDeletable {
     private LocalDateTime deletedAt;
 
     public Courier() {
-        // TODO: Implementasi konstruktor default
+        this.id = UUID.randomUUID().toString();
+        this.isActive = true;
+        this.deletedAt = null;
+    }
+
+    public Courier(String name, Gender gender, LocalDate birthDate, String photoPath) throws CourierException {
+        this();
+        this.name = name;
+        this.gender = gender;
+        this.birthDate = birthDate;
+        this.photoPath = (photoPath == null || photoPath.trim().isEmpty()) ? null : photoPath.trim();
+        this.validate();
     }
 
 	@Override
@@ -42,28 +55,66 @@ public class Courier implements Model, SoftDeletable {
         return this.photoPath;
     }
 
+	@Override
     public boolean isActive() {
         return this.isActive;
     }
 
+	@Override
     public void setActive(boolean active) {
         this.isActive = active;
     }
 
+	@Override
     public void softDelete() {
 		this.isActive = false;
 		this.deletedAt = LocalDateTime.now();
     }
 
-    public void validate() {
-        // TODO: Implementasi metode ini
+	@Override
+	public LocalDateTime getDeletedAt() {
+		return this.deletedAt;
+	}
+
+    @Override
+    public void validate() throws CourierException {
+        if (this.id == null || this.id.trim().isEmpty()) {
+            throw new CourierException("Courier ID cannot be null or empty");
+        }
+
+        if (this.name == null || this.name.trim().isEmpty()) {
+            throw new CourierException("Courier name cannot be null or empty");
+        }
+        if (this.name.trim().length() < 3) {
+            throw new CourierException("Courier name must be at least 3 characters long");
+        }
+
+        if (this.gender == null) {
+            throw new CourierException("Courier gender cannot be null");
+        }
+
+        if (this.birthDate == null) {
+            throw new CourierException("Courier birth date cannot be null");
+        }
+        if (this.birthDate.isAfter(LocalDate.now())) {
+            throw new CourierException("Courier birth date cannot be in the future");
+        }
+
+		// NOTE: Validasi format foto diabaikan untuk saat ini
+        // if (this.photoPath != null && !this.photoPath.trim().isEmpty()) {
+        //     if (!this.photoPath.toLowerCase().matches(".*\\.(jpg|jpeg|png)$")) {
+        //         throw new CourierException("COURIER_PHOTO_FORMAT_INVALID", "Format foto tidak valid (harus JPG/PNG).");
+        //     }
+        // }
     }
 
     @Override
     public boolean equals(Object o) {
-		// TODO: Implementasi metode equal
-		return false;
-	}
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Courier courier = (Courier) o;
+        return Objects.equals(id, courier.id);
+    }
 
     @Override
     public int hashCode() {

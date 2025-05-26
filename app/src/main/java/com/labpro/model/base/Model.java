@@ -1,5 +1,7 @@
 package com.labpro.model.base;
 
+import com.labpro.exception.LogisticsException;
+
 public interface Model {
 
     public String getId();
@@ -8,5 +10,5 @@ public interface Model {
 
     public int hashCode();
 
-    public void validate();
+    public void validate() throws LogisticsException;
 }

@@ -1,17 +1,23 @@
 package com.labpro.exception;
 
-public abstract class LogisticsException {
-
+public abstract class LogisticsException extends Exception {
     protected String errorCode;
     protected String userMessage;
 
-    public getErrorCode() {
-        // TODO: Implementasi metode ini
-        return null;
+	public LogisticsException() {
+	}
+
+    public LogisticsException(String errorCode, String message, Throwable cause) {
+        super(message, cause);
+        this.errorCode = errorCode;
+        this.userMessage = message;
+    }
+	
+    public String getErrorCode() {
+        return this.errorCode;
     }
 
-    public getUserMessage() {
-        // TODO: Implementasi metode ini
-        return null;
+    public String getUserMessage() {
+        return this.userMessage;
     }
 }

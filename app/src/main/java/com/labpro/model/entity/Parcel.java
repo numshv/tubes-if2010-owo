@@ -21,7 +21,7 @@ public class Parcel implements Model {
         this.status = ParcelStatus.REGISTERED;
     }
 
-	public Parcel(Dimension3D dimensions, double weight, String itemType) {
+	public Parcel(Dimension3D dimensions, double weight, String itemType) throws ParcelException {
 		this.id = UUID.randomUUID().toString();
 		this.dimensions = dimensions;
 		this.weight = weight;
@@ -70,8 +70,26 @@ public class Parcel implements Model {
     }
 
 	@Override
-    public void validate() {
-        // TODO: Implementasi metode ini	
+    public void validate() throws ParcelException {
+        if (this.id == null || this.id.trim().isEmpty()) {
+            throw new ParcelException("parcel ID cannot be null or empty");
+        }
+
+        if (this.dimensions == null) {
+            throw new ParcelException("parcel dimensions cannot be null");
+        }
+
+        if (this.weight <= 0) {
+            throw new ParcelException("Parcel weight must be greater than zero");
+        }
+
+        if (this.itemType == null || this.itemType.trim().isEmpty()) {
+            throw new ParcelException("Item type cannot be null or empty");
+        }
+
+        if (this.status == null) {
+            throw new ParcelException("Parcel status cannot be null");
+        }
     }
 
     @Override
