@@ -2,6 +2,10 @@ package com.labpro.model.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
+
+import com.labpro.model.base.*;
+import com.labpro.model.enums.Gender;
 
 public class Courier implements Model, SoftDeletable {
 
@@ -17,43 +21,52 @@ public class Courier implements Model, SoftDeletable {
         // TODO: Implementasi konstruktor default
     }
 
-    public getName() {
-        // TODO: Implementasi metode ini
-        return null;
+	@Override
+	public String getId() {
+		return this.id;
+	}
+
+    public String getName() {
+        return this.name;
     }
 
-    public getGender() {
-        // TODO: Implementasi metode ini
-        return null;
+    public Gender getGender() {
+        return this.gender;
     }
 
-    public getBirthDate() {
-        // TODO: Implementasi metode ini
-        return null;
+    public LocalDate getBirthDate() {
+        return this.birthDate;
     }
 
-    public getPhotoPath() {
-        // TODO: Implementasi metode ini
-        return null;
+    public String getPhotoPath() {
+        return this.photoPath;
     }
 
-    public isActive() {
-        // TODO: Implementasi metode ini
-        return null;
+    public boolean isActive() {
+        return this.isActive;
     }
 
-    public setActive(boolean active) {
-        // TODO: Implementasi metode ini
-        return null;
+    public void setActive(boolean active) {
+        this.isActive = active;
     }
 
-    public softDelete() {
-        // TODO: Implementasi metode ini
-        return null;
+    public void softDelete() {
+		this.isActive = false;
+		this.deletedAt = LocalDateTime.now();
     }
 
-    public validate() {
+    public void validate() {
         // TODO: Implementasi metode ini
-        return null;
     }
+
+    @Override
+    public boolean equals(Object o) {
+		// TODO: Implementasi metode equal
+		return false;
+	}
+
+    @Override
+    public int hashCode() {
+		return Objects.hash(id);
+	}
 }

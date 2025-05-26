@@ -2,23 +2,11 @@ package com.labpro.model.base;
 
 public interface Model {
 
-    public getId() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public String getId();
 
-    public equals(Object obj) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public boolean equals(Object obj);
 
-    public hashCode() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public int hashCode();
 
-    public validate() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public void validate();
 }

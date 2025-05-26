@@ -1,24 +1,14 @@
 package com.labpro.model.base;
 
+import java.time.LocalDateTime;
+
 public interface SoftDeletable {
 
-    public isActive() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public boolean isActive();
 
-    public setActive(boolean active) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public void setActive(boolean active);
 
-    public getDeletedAt() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public LocalDateTime  getDeletedAt();
 
-    public softDelete() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public void  softDelete();
 }
