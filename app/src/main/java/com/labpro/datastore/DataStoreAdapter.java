@@ -3,24 +3,8 @@ package com.labpro.datastore;
 import java.util.List;
 
 public interface DataStoreAdapter<T> {
-
-    public read(String filePath) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public write(String filePath, List<T> data) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public getFormat() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public validateData(List<T> data) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public List<T>  read(String filePath);
+    public void write(String filePath, List<T> data);
+    public String getFormat();
+    public boolean validateData(List<T> data);
 }

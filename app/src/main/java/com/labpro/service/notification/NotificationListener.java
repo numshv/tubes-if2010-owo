@@ -1,9 +1,7 @@
 package com.labpro.service.notification;
 
-public interface NotificationListener {
+import com.labpro.model.user.User;
 
-    public onNotificationReceived(String message, User user) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+public interface NotificationListener {
+    public void  onNotificationReceived(String message, User user);
 }
