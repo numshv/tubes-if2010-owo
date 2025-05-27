@@ -1,5 +1,8 @@
 package com.labpro.model.user;
 
+import com.labpro.model.base.Model;
+import com.labpro.model.enums.UserRole;
+
 public abstract class User implements Model {
 
     private String id;
@@ -7,28 +10,28 @@ public abstract class User implements Model {
     private UserRole role;
     private boolean isActive;
 
-    public getId() {
+    public String getId() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getUsername() {
+    public String getUsername() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getRole() {
+    public UserRole getRole() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public isActive() {
+    public boolean isActive() {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 
-    public authenticate(String credentials) {
+    public boolean authenticate(String credentials) {
         // TODO: Implementasi metode ini
-        return null;
+		return false;
     }
 }
