@@ -1,5 +1,11 @@
 package com.labpro.controller;
 
+import java.util.Optional;
+
+import com.labpro.repository.*;
+import com.labpro.util.*;
+import com.labpro.model.user.*;
+
 public class AuthenticationController extends BaseController {
 
     private UserRepository userRepository;
@@ -9,28 +15,27 @@ public class AuthenticationController extends BaseController {
         // TODO: Implementasi konstruktor default
     }
 
-    public loginAsAdmin() {
+    public boolean loginAsAdmin() {
+        // TODO: Implementasi metode ini
+        return false;
+    }
+
+    public Optional<CourierUser> loginAsCourier(String courierName) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public loginAsCourier(String courierName) {
+    public void logout() {
+        // TODO: Implementasi metode ini
+    }
+
+    public Optional<User> getCurrentUser() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public logout() {
+    public boolean switchUser(String username) {
         // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public getCurrentUser() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public switchUser(String username) {
-        // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 }
