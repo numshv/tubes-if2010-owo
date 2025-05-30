@@ -1,5 +1,9 @@
 package com.labpro.service.notification;
 
+import com.labpro.model.entity.Shipment; // Asumsi ada
+import com.labpro.model.enums.ShipmentStatus; // Asumsi ada
+import com.labpro.util.EventListener; // Asumsi ada
+
 public class NotificationObserver implements StatusObserver, EventListener {
 
     private NotificationService notificationService;
@@ -8,8 +12,12 @@ public class NotificationObserver implements StatusObserver, EventListener {
         // TODO: Implementasi konstruktor default
     }
 
-    public onStatusChanged(Shipment shipment, ShipmentStatus oldStatus, ShipmentStatus newStatus) {
+    public void onStatusChanged(Shipment shipment, ShipmentStatus oldStatus, ShipmentStatus newStatus) {
         // TODO: Implementasi metode ini
-        return null;
+    }
+
+    @Override
+    public void handle(String eventType, Object data) {
+        // TODO: Implementasi metode ini
     }
 }

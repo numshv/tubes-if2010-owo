@@ -10,22 +10,22 @@ public class Sort {
         // TODO: Implementasi konstruktor default
     }
 
-    public by(String property) {
+    public Sort by(String property) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public ascending() {
+    public Sort ascending() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public descending() {
+    public Sort descending() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getOrders() {
+    public List<Order> getOrders() {
         // TODO: Implementasi metode ini
         return null;
     }

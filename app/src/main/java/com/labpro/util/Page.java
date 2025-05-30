@@ -14,38 +14,39 @@ public class Page<T> {
         // TODO: Implementasi konstruktor default
     }
 
-    public getContent() {
+    public List<T> getContent() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getPageNumber() {
+    public int getPageNumber() {
         // TODO: Implementasi metode ini
-        return null;
+        return 0;
     }
 
-    public getPageSize() {
+    public int getPageSize() {
         // TODO: Implementasi metode ini
-        return null;
+        return 0;
     }
 
-    public getTotalElements() {
+    public long getTotalElements() {
         // TODO: Implementasi metode ini
-        return null;
+        return 0L;
     }
 
-    public getTotalPages() {
+    public int getTotalPages() {
         // TODO: Implementasi metode ini
-        return null;
+        return 0;
     }
 
-    public hasNext() {
+    public boolean hasNext() {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 
-    public hasPrevious() {
+    public boolean hasPrevious() {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 }
+p

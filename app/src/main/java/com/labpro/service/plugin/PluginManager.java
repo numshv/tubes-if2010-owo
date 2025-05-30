@@ -1,6 +1,8 @@
 package com.labpro.service.plugin;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class PluginManager {
 
@@ -17,28 +19,28 @@ public class PluginManager {
         return instance;
     }
 
-    public loadPlugin(String jarPath) {
+    public Plugin loadPlugin(String jarPath) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public unloadPlugin(String pluginId) {
+    public boolean unloadPlugin(String pluginId) {
+        // TODO: Implementasi metode ini
+        return false;
+    }
+
+    public List<Plugin> getLoadedPlugins() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getLoadedPlugins() {
+    public Optional<Plugin> getPlugin(String pluginId) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getPlugin(String pluginId) {
+    public boolean isPluginLoaded(String pluginId) {
         // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public isPluginLoaded(String pluginId) {
-        // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 }
