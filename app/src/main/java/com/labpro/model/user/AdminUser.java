@@ -8,13 +8,18 @@ public class AdminUser extends User {
         // TODO: Implementasi konstruktor default
     }
 
-    public getAdminLevel() {
+    public String getAdminLevel() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public hasPermission(String permission) {
+    public boolean hasPermission(String permission) {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
+
+	@Override
+	public void validate() {
+		// TODO: Implementasi metode ini
+	}
 }

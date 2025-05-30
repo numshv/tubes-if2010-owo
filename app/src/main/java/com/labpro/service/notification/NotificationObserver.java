@@ -1,8 +1,8 @@
 package com.labpro.service.notification;
 
-import com.labpro.model.entity.Shipment; // Asumsi ada
-import com.labpro.model.enums.ShipmentStatus; // Asumsi ada
-import com.labpro.util.EventListener; // Asumsi ada
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.enums.ShipmentStatus;
+import com.labpro.util.EventListener;
 
 public class NotificationObserver implements StatusObserver, EventListener {
 

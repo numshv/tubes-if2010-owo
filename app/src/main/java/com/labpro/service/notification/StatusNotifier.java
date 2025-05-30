@@ -1,6 +1,8 @@
 package com.labpro.service.notification;
 
 import java.util.List;
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.enums.ShipmentStatus;
 
 public class StatusNotifier {
 
@@ -10,18 +12,15 @@ public class StatusNotifier {
         // TODO: Implementasi konstruktor default
     }
 
-    public addObserver(StatusObserver observer) {
+    public void addObserver(StatusObserver observer) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public removeObserver(StatusObserver observer) {
+    public void removeObserver(StatusObserver observer) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public notifyObservers(Shipment shipment, ShipmentStatus oldStatus, ShipmentStatus newStatus) {
+    public void notifyObservers(Shipment shipment, ShipmentStatus oldStatus, ShipmentStatus newStatus) {
         // TODO: Implementasi metode ini
-        return null;
     }
 }

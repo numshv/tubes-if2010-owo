@@ -1,11 +1,13 @@
 package com.labpro.datastore;
 
 import java.util.Map;
+import com.labpro.repository.BaseRepository;
+import com.labpro.model.base.Model; untuk T extends Model
 
 public class DataStore {
 
     private static DataStore instance = new DataStore();
-    private Map<Class, DataStoreAdapter> adapters;
+    private Map<Class<? extends Model>, DataStoreAdapter<? extends Model>> adapters; // Perbaikan tipe generic
     private String basePath;
     private String format;
 
@@ -17,33 +19,28 @@ public class DataStore {
         return instance;
     }
 
-    public register(Class<T> entityClass, DataStoreAdapter<T> adapter) {
+    public <T extends Model> void register(Class<T> entityClass, DataStoreAdapter<T> adapter) {
+        // TODO: Implementasi metode ini
+    }
+
+    public void load() {
+        // TODO: Implementasi metode ini
+    }
+
+    public void save() {
+        // TODO: Implementasi metode ini
+    }
+
+    public <T extends Model> BaseRepository<T> getRepository(Class<T> entityClass) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public load() {
+    public void setBasePath(String path) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public save() {
+    public void setFormat(String format) {
         // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public getRepository(Class<T> entityClass) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public setBasePath(String path) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public setFormat(String format) {
-        // TODO: Implementasi metode ini
-        return null;
     }
 }

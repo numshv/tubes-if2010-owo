@@ -1,5 +1,12 @@
 package com.labpro.controller;
 
+import com.labpro.repository.ParcelRepository;
+import com.labpro.dto.ParcelDTO;
+import com.labpro.model.entity.Parcel;
+import com.labpro.util.Page;
+import com.labpro.util.Pageable;
+import java.util.List;
+
 public class ParcelController extends BaseController {
 
     private ParcelRepository parcelRepository;
@@ -8,32 +15,32 @@ public class ParcelController extends BaseController {
         // TODO: Implementasi konstruktor default
     }
 
-    public createParcel(ParcelDTO parcelDTO) {
+    public Parcel createParcel(ParcelDTO parcelDTO) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public updateParcel(String id, ParcelDTO parcelDTO) {
+    public Parcel updateParcel(String id, ParcelDTO parcelDTO) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public deleteParcel(String id) {
+    public boolean deleteParcel(String id) {
+        // TODO: Implementasi metode ini
+        return false;
+    }
+
+    public List<Parcel> getUnassignedParcels() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getUnassignedParcels() {
+    public Page<Parcel> getParcelsPaged(Pageable pageable) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getParcelsPaged(Pageable pageable) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public assignToShipment(String parcelId, String shipmentId) {
+    public Parcel assignToShipment(String parcelId, String shipmentId) {
         // TODO: Implementasi metode ini
         return null;
     }

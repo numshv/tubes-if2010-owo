@@ -2,9 +2,10 @@ package com.labpro.repository;
 
 import java.util.*;
 
+import com.labpro.model.enums.UserRole;
 import com.labpro.model.user.User;
 
-public class UserRepository {
+public class UserRepository extends BaseRepository<User> {
 
     public UserRepository() {
         // TODO: Implementasi konstruktor default

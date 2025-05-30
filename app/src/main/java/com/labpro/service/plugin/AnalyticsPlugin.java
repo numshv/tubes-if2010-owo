@@ -1,7 +1,7 @@
 package com.labpro.service.plugin;
 
 import java.util.Map;
-import javafx.scene.Node; // Diperlukan untuk generatePieChart/generateBarChart
+import javafx.scene.Node;
 
 public class AnalyticsPlugin implements Plugin {
 

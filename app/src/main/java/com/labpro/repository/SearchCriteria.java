@@ -1,6 +1,7 @@
 package com.labpro.repository;
 
 import java.util.Map;
+import com.labpro.model.enums.SortOrder;
 
 public class SearchCriteria {
 
@@ -13,32 +14,32 @@ public class SearchCriteria {
         // TODO: Implementasi konstruktor default
     }
 
-    public addCriteria(String key, Object value) {
+    public SearchCriteria addCriteria(String key, Object value) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public addSort(String field, SortOrder order) {
+    public SearchCriteria addSort(String field, SortOrder order) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public setPage(int page) {
+    public SearchCriteria setPage(int page) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public setSize(int size) {
+    public SearchCriteria setSize(int size) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getCriteria() {
+    public Map<String, Object> getCriteria() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getSorting() {
+    public Map<String, SortOrder> getSorting() {
         // TODO: Implementasi metode ini
         return null;
     }

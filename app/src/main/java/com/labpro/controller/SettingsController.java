@@ -1,6 +1,10 @@
 package com.labpro.controller;
 
 import java.util.Properties;
+import java.util.List;
+import com.labpro.service.plugin.PluginManager;
+import com.labpro.service.plugin.Plugin;
+import com.labpro.datastore.DataStore;
 
 public class SettingsController extends BaseController {
 
@@ -12,48 +16,44 @@ public class SettingsController extends BaseController {
         // TODO: Implementasi konstruktor default
     }
 
-    public getDataStorePath() {
+    public String getDataStorePath() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public setDataStorePath(String path) {
+    public void setDataStorePath(String path) {
+        // TODO: Implementasi metode ini
+    }
+
+    public String getDataStoreFormat() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getDataStoreFormat() {
+    public void setDataStoreFormat(String format) {
+        // TODO: Implementasi metode ini
+    }
+
+    public boolean loadPlugin(String jarPath) {
+        // TODO: Implementasi metode ini
+        return false;
+    }
+
+    public boolean unloadPlugin(String pluginId) {
+        // TODO: Implementasi metode ini
+        return false;
+    }
+
+    public List<Plugin> getLoadedPlugins() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public setDataStoreFormat(String format) {
+    public void saveSettings() {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public loadPlugin(String jarPath) {
+    public void loadSettings() {
         // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public unloadPlugin(String pluginId) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public getLoadedPlugins() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public saveSettings() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public loadSettings() {
-        // TODO: Implementasi metode ini
-        return null;
     }
 }

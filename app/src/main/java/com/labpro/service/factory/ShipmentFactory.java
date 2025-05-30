@@ -1,14 +1,17 @@
 package com.labpro.service.factory;
 
+import java.util.Map;
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.enums.ShipmentType;
+
 public abstract class ShipmentFactory {
 
-    public createShipment(ShipmentType type, Map~String param2, Object~ params) {
+    public Shipment createShipment(ShipmentType type, Map<String, Object> params) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    protected validateParams(Map~String param1, Object~ params) {
+    protected void validateParams(Map<String, Object> params) {
         // TODO: Implementasi metode ini
-        return null;
     }
 }
