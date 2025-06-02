@@ -8,10 +8,10 @@ import com.labpro.model.enums.UserRole;
 
 public abstract class User implements Model {
 
-    private String id;
-    private String username;
-    private UserRole role;
-    private boolean isActive;
+    protected String id;
+    protected String username;
+    protected UserRole role;
+    protected boolean isActive;
 
     @Override
     public String getId() {

@@ -58,6 +58,10 @@ public class Parcel implements Model {
         return this.status;
     }
 
+    public Shipment getAssociatedShipment() {
+        return this.associatedShipment;
+    }
+
     public void updateStatus(ParcelStatus status) {
 		if (status == null) {
 			throw new IllegalArgumentException("Status cannot be null");

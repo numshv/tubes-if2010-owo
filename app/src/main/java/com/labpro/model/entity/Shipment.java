@@ -63,11 +63,49 @@ public abstract class Shipment implements Model {
 
     public ShipmentType getType() {
 		return this.type;
-	}
+	}    public ShipmentStatus getStatus() {
+        return this.status;
+    }
 
-    public ShipmentStatus getStatus() {
-		return this.status;
-	}
+    public int getNoResi() {
+        return this.noResi;
+    }
+
+    public LocalDateTime getCreatedDate() {
+        return this.createdDate;
+    }
+
+    public LocalDateTime getUpdatedDate() {
+        return this.updatedDate;
+    }
+
+    public String getSenderName() {
+        return this.senderName;
+    }
+
+    public String getSenderPhone() {
+        return this.senderPhone;
+    }
+
+    public String getRecipientName() {
+        return this.recipientName;
+    }
+
+    public String getRecipientPhone() {
+        return this.recipientPhone;
+    }
+
+    public List<Parcel> getParcels() {
+        return this.parcels;
+    }
+
+    public Courier getAssignedCourier() {
+        return this.assignedCourier;
+    }
+
+    public List<StatusLog> getStatusLogs() {
+        return this.statusLogs;
+    }
 
     public void updateStatus(ShipmentStatus status, String message) {
 		if (status == null || !canTransitionTo(status)) {
