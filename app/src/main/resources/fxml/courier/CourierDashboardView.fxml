@@ -29,10 +29,11 @@
                     <children>
                         <HBox styleClass="card-header" alignment="CENTER_LEFT">
                             <Label text="Daftar Pengiriman" styleClass="card-title" />
-                            <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT">
+                            <!-- <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT">
                                 <fx:include fx:id="tipeFilter" source="../components/TipeFilter.fxml"/>
-                            </HBox>
+                            </HBox> -->
                             <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT">
+                                <Label text="Filter by :   " styleClass="filter-label" />
                                 <fx:include fx:id="statusFilter" source="../components/StatusFilter.fxml"/>
                             </HBox>
                         </HBox>

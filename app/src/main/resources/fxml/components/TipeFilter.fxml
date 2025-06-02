@@ -6,7 +6,7 @@
 
 <HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.TipeFilter" alignment="CENTER_LEFT" spacing="10">
     <children>
-        <Label text="Filter Tipe:" styleClass="filter-label" />
+        <!-- <Label text="Filter Tipe:" styleClass="filter-label" /> -->
         <ComboBox fx:id="tipeFilterComboBox" promptText="Semua tipe" />
     </children>
 </HBox>

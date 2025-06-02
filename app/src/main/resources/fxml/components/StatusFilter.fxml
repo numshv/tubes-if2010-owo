@@ -6,7 +6,7 @@
 
 <HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.StatusFilter" alignment="CENTER_LEFT" spacing="10">
     <children>
-        <Label text="Filter Status:" styleClass="filter-label" />
+        <!-- <Label text="Filter Status:" styleClass="filter-label" /> -->
         <ComboBox fx:id="statusFilterComboBox" promptText="Semua status" />
     </children>
 </HBox>
