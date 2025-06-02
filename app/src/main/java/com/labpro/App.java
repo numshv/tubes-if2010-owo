@@ -18,9 +18,8 @@ public class App extends Application {
 
         // Set up the scene
         Scene scene = new Scene(root, 1280, 720);
-        primaryStage.setTitle("OWO - Login");
+        primaryStage.setTitle("OWO");
         primaryStage.setScene(scene);
-        primaryStage.setResizable(false); // Optional: make login window non-resizable
         primaryStage.centerOnScreen();
         primaryStage.show();
     }
