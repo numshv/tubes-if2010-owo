@@ -1,55 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Priority?>
 
-<BorderPane fx:id="dashboardRoot" prefHeight="720.0" prefWidth="1280.0" styleClass="dashboard-root" stylesheets="@/css/CourierDashboard.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.CourierDashboardViewController">
-   <top>
-      <fx:include source="/fxml/components/CourierNavbar.fxml" />
-   </top>
-   <center>
-      <VBox styleClass="content-container" BorderPane.alignment="CENTER">
-         <children>
-            <HBox styleClass="header-container">
-               <children>
-                  <VBox>
-                     <children>
-                        <Label styleClass="dashboard-title" text="Courier Dashboard" />
-                        <Label styleClass="dashboard-subtitle" text="lalalalalalalalala lalala la" />
-                     </children>
-                  </VBox>
-                  <HBox HBox.hgrow="ALWAYS" />
-                  <Label fx:id="clockLabel" styleClass="clock-label" text="22:30 PM" />
-               </children>
-            </HBox>
-            <AnchorPane styleClass="shipment-list-card">
-               <children>
-                  <VBox spacing="16.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-                     <children>
-                        <HBox alignment="CENTER_LEFT" styleClass="card-header">
-                           <children>
-                              <Label styleClass="card-title" text="Daftar Pengiriman" />
-                              <HBox HBox.hgrow="ALWAYS" />
-                              <HBox alignment="CENTER_LEFT" spacing="10.0">
-                                 <children>
-                                    <Label styleClass="filter-label" text="Filter by:" />
-                                    <ComboBox fx:id="statusFilterComboBox" prefWidth="150.0" promptText="Semua status" styleClass="combo-box" />
-                                 </children>
-                              </HBox>
-                           </children>
+<BorderPane fx:id="dashboardRoot" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.CourierDashboardViewController" stylesheets="@../../css/CourierDashboard.css">
+    <top>
+        <fx:include source="../components/CourierNavbar.fxml" />
+    </top>
+    <center>
+        <VBox styleClass="content-container" spacing="20">
+            <children>
+                <HBox styleClass="header-container" alignment="CENTER_LEFT">
+                    <VBox>
+                        <Label text="Dasbor Kurir" styleClass="dashboard-title"/>
+                        <Label text="Berikut adalah daftar pengiriman yang ditugaskan kepada Anda." styleClass="dashboard-subtitle"/>
+                    </VBox>
+                    <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT">
+                        <Label fx:id="clockLabel" styleClass="clock-label"/>
+                    </HBox>
+                </HBox>
+
+                <VBox styleClass="shipment-list-card" VBox.vgrow="ALWAYS" spacing="15">
+                    <children>
+                        <HBox styleClass="card-header" alignment="CENTER_LEFT">
+                            <Label text="Daftar Pengiriman" styleClass="card-title" />
+                            <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT">
+                                <fx:include fx:id="statusFilter" source="../components/StatusFilter.fxml"/>
+                            </HBox>
                         </HBox>
-                        <VBox VBox.vgrow="ALWAYS" style="-fx-background-color: #F0F0F0; -fx-min-height: 300;"/>
-                     </children>
-                  </VBox>
-               </children>
-            </AnchorPane>
-         </children>
-      </VBox>
-   </center>
+
+                        <TableView fx:id="shipmentTable" VBox.vgrow="ALWAYS">
+                            </TableView>
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </center>
 </BorderPane>

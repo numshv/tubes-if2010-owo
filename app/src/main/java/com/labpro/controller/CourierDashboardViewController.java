@@ -11,6 +11,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 
 public class CourierDashboardViewController implements Initializable {
 
@@ -21,16 +22,16 @@ public class CourierDashboardViewController implements Initializable {
     private Label clockLabel;
 
     @FXML
-    private ComboBox<String> statusFilterComboBox;
+    private HBox statusFilter;
+
+    @FXML
+    private StatusFilter statusFilterController;
 
     private Clock clock;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Inisialisasi jam digital
         setupClock();
-
-        // Inisialisasi filter dropdown
         setupFilter();
     }
 
@@ -41,10 +42,10 @@ public class CourierDashboardViewController implements Initializable {
     }
 
     private void setupFilter() {
-        statusFilterComboBox.setItems(FXCollections.observableArrayList(
-                "Menunggu Kurir", "Dikirim", "Tiba di Tujuan", "Gagal"
-        ));
-        statusFilterComboBox.setPromptText("Semua status");
+        statusFilterController.setOnFilterChanged(selectedStatus -> {
+            System.out.println("Filter status changed to: " + selectedStatus);
+            // Implement filtering logic here
+        });
     }
 
     // Metode ini bisa dipanggil untuk menghentikan thread jam saat view ditutup
