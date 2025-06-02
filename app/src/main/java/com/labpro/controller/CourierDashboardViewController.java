@@ -21,6 +21,12 @@ public class CourierDashboardViewController implements Initializable {
     @FXML
     private Label clockLabel;
 
+    @FXML 
+    private HBox paginationControl; 
+
+    @FXML 
+    private PaginationController paginationControlController;
+
     @FXML
     private HBox statusFilter;
 
@@ -33,6 +39,7 @@ public class CourierDashboardViewController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         setupClock();
         setupFilter();
+        setupPagination();
     }
 
     private void setupClock() {
@@ -45,6 +52,15 @@ public class CourierDashboardViewController implements Initializable {
         statusFilterController.setOnFilterChanged(selectedStatus -> {
             System.out.println("Filter status changed to: " + selectedStatus);
             // Implement filtering logic here
+        });
+    }
+
+    private void setupPagination() {
+        int totalPages = 21; // contoh hardcode duls
+        paginationControlController.updatePaging(totalPages, 1);
+
+        paginationControlController.setOnPageChange(newPage -> {
+            System.out.println("Navigasi ke halaman: " + newPage); // buat debug aja
         });
     }
 

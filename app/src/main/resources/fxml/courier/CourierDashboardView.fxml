@@ -39,6 +39,9 @@
 
                         <TableView fx:id="shipmentTable" VBox.vgrow="ALWAYS">
                             </TableView>
+                        <HBox alignment="CENTER" style="-fx-padding: 10 0 0 0;">
+                            <fx:include fx:id="paginationControl" source="../components/PaginationControl.fxml"/>
+                        </HBox>
                     </children>
                 </VBox>
             </children>
