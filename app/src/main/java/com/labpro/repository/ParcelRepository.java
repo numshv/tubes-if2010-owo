@@ -1,5 +1,6 @@
 package com.labpro.repository;
 
+import java.util.ArrayList;
 import java.util.List;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
@@ -8,26 +9,47 @@ import com.labpro.model.enums.ParcelStatus;
 public class ParcelRepository extends BaseRepository<Parcel>{
 
     public ParcelRepository() {
-        // TODO: Implementasi konstruktor default
+        // this.dataAdapter = new DataStoreAdapter<>(Courier.class); // xml or json
+        this.entities = new ArrayList<>();
     }
 
     public List<Parcel> findUnassigned() {
-        // TODO: Implementasi metode ini
-        return null;
+        List<Parcel> unassignedParcels = new ArrayList<>();
+        for (Parcel parcel : entities) {
+            if (!parcel.isAssigned()) {
+                unassignedParcels.add(parcel);
+            }
+        }
+        return unassignedParcels;
     }
 
     public List<Parcel> findByStatus(ParcelStatus status) {
-        // TODO: Implementasi metode ini
-        return null;
+        List<Parcel> parcelsByStatus = new ArrayList<>();
+        for (Parcel parcel : entities) {
+            if (parcel.getStatus() == status) {
+                parcelsByStatus.add(parcel);
+            }
+        }
+        return parcelsByStatus;
     }
 
     public List<Parcel> findByShipment(Shipment shipment) {
-        // TODO: Implementasi metode ini
-        return null;
+        List<Parcel> parcelsByShipment = new ArrayList<>();
+        for (Parcel parcel : entities) {
+            if (parcel.getAssociatedShipment() != null && parcel.getAssociatedShipment().equals(shipment)) {
+                parcelsByShipment.add(parcel);
+            }
+        }
+        return parcelsByShipment;
     }
 
     public List<Parcel> findByItemType(String itemType) {
-        // TODO: Implementasi metode ini
-        return null;
+        List<Parcel> parcelsByItemType = new ArrayList<>();
+        for (Parcel parcel : entities) {
+            if (parcel.getItemType().equalsIgnoreCase(itemType)) {
+                parcelsByItemType.add(parcel);
+            }
+        }
+        return parcelsByItemType;
     }
 }
