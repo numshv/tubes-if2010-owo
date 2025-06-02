@@ -15,12 +15,14 @@ public class ShipmentDTO {
     public List<String> parcelIds;
     public String courierId;
 
-    public ShipmentDTO() {
-        // TODO: Implementasi konstruktor default
-    }
-
-    public ShipmentDTO(String destination, ShipmentType type, String senderName, String senderPhone,
-                       String recipientName, String recipientPhone, List<String> parcelIds, String courierId) {
+    public ShipmentDTO(String destination,
+                       ShipmentType type,
+                       String senderName,
+                       String senderPhone,
+                       String recipientName,
+                       String recipientPhone,
+                       List<String> parcelIds,
+                       String courierId) {
         this.destination = destination;
         this.type = type;
         this.senderName = senderName;
