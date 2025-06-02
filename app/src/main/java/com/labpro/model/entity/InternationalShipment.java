@@ -7,21 +7,17 @@ public class InternationalShipment extends Shipment {
 
     private String countryCode;
     private boolean customsCleared;
-
-    public InternationalShipment() {
-        // TODO: Implementasi konstruktor default
-        // Contoh: super("Default Dest", ShipmentType.INTERNATIONAL, "Sender", "Phone", "Recipient", "Phone");
-    }
+    private CustomsInformation customsInformation;
 
     // Konstruktor yang mungkin diperlukan berdasarkan diagram dan kelas induk
     public InternationalShipment(String destination,
-                                 ShipmentType type,
                                  String senderName,
                                  String senderPhone,
                                  String recipientName,
                                  String recipientPhone,
                                  String countryCode) throws ShipmentException {
-        super(destination, type, senderName, senderPhone, recipientName, recipientPhone);
+        super(destination, senderName, senderPhone, recipientName, recipientPhone);
+        this.type = ShipmentType.INTERNATIONAL;
         this.countryCode = countryCode;
         this.customsCleared = false; // Default
         validate(); // Panggil validasi spesifik jika ada
@@ -50,6 +46,13 @@ public class InternationalShipment extends Shipment {
 
     @Override
     public void validate() throws ShipmentException {
-        // TODO: Implementasi metode ini
+        super.validate();
+        if (countryCode == null || countryCode.trim().isEmpty()) {
+            throw new ShipmentException("Country code cannot be empty");
+        }
+        
+        if (!countryCode.matches("[A-Z]{2}")) {
+            throw new ShipmentException("Invalid country code format. Must be 2 uppercase letters (ISO format)");
+        }
     }
 }
