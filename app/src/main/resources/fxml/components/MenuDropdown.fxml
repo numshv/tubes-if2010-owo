@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.image.Image?>
+
+<!-- Main container with overlay capability -->
+<AnchorPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.labpro.controller.MenuDropdownController" stylesheets="@../../css/MenuDropdown.css"
+            prefWidth="50.0" prefHeight="50.0" maxWidth="50.0" maxHeight="50.0" minWidth="50.0" minHeight="50.0">
+    <children>
+        <!-- Menu Button - anchored and fixed -->
+        <StackPane prefWidth="50.0" prefHeight="50.0" styleClass="menu-button-container"
+                   AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0"
+                   AnchorPane.rightAnchor="0.0" AnchorPane.bottomAnchor="0.0">
+            <Button fx:id="menuButton" mnemonicParsing="false" onAction="#toggleDropdown"
+                    styleClass="menu-button">
+                <graphic>
+                    <ImageView fx:id="menuIcon" fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                            <Image url="@../../assets/HamburgerMenuIcon.png" />
+                        </image>
+                    </ImageView>
+                </graphic>
+            </Button>
+        </StackPane>
+
+        <!-- Dropdown Menu - ABSOLUTELY positioned outside container bounds -->
+        <VBox fx:id="dropdownMenu" styleClass="dropdown-menu" visible="false" managed="false"
+              prefWidth="200.0" maxWidth="200.0"
+              AnchorPane.topAnchor="55.0" AnchorPane.rightAnchor="0.0">
+            <children>
+                <!-- Settings Option -->
+                <HBox styleClass="menu-item" onMouseClicked="#onSettingsClicked">
+                    <children>
+                        <ImageView fx:id="settingsIcon" fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../assets/SettingsIcon.png" />
+                            </image>
+                        </ImageView>
+                        <Label text="Settings" styleClass="menu-label" />
+                    </children>
+                </HBox>
+
+                <!-- Separator Line -->
+                <Separator styleClass="menu-separator" />
+
+                <!-- Switch Account Option -->
+                <HBox styleClass="menu-item" onMouseClicked="#onSwitchAccountClicked">
+                    <children>
+                        <ImageView fx:id="switchAccountIcon" fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../assets/ChangeAccountIcon.png"  />
+                            </image>
+                        </ImageView>
+                        <Label text="Switch Account" styleClass="menu-label" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>
