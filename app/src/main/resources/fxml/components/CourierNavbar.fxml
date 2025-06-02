@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1 "
+      fx:controller="com.labpro.controller.CourierNavbarController"
+      alignment="CENTER_LEFT" spacing="20.0"
+      prefHeight="60.0" maxWidth="Infinity"
+      stylesheets="@../../css/AdminNavbar.css"
+      style="-fx-background-color: white;"
+      styleClass="navbar-container">
+
+    <children>
+        <!-- Logo Section -->
+        <VBox alignment="CENTER" styleClass="logo-section">
+            <children>
+                <Label fx:id="logoLabel" styleClass="navbar-logo" text="OWO" />
+            </children>
+            <HBox.margin>
+                <Insets top="0.0" right="0.0" bottom="0.0" left="20.0" />
+            </HBox.margin>
+        </VBox>
+
+        <!-- Spacer -->
+        <Region HBox.hgrow="ALWAYS" />
+
+        <!-- User Profile Section -->
+        <HBox alignment="CENTER_RIGHT" styleClass="user-section">
+            <children>
+                <Label fx:id="userNameLabel" styleClass="user-name" text="M. Edo. R." />
+                <Button fx:id="userProfileBtn" onAction="#handleUserProfile" styleClass="profile-button">
+                    <graphic>
+                        <ImageView fx:id="userProfileImage" fitHeight="32.0" fitWidth="32.0"
+                                   pickOnBounds="true" preserveRatio="true" styleClass="profile-image">
+                            <image>
+                                <Image url="@../../assets/CatAva.png" />
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </Button>
+                <!-- Hamburger Menu -->
+                <fx:include source="MenuDropdown.fxml" />
+            </children>
+            <HBox.margin>
+                <Insets top="0.0" right="20.0" bottom="0.0" left="0.0" />
+            </HBox.margin>
+        </HBox>
+    </children>
+</HBox>

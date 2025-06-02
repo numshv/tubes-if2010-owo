@@ -12,7 +12,7 @@
             <padding>
                 <Insets top="20" left="30" right="30" bottom="20"/>
             </padding>
-            <fx:include source="../components/AdminNavbar.fxml" />
+            <fx:include source="../components/CourierNavbar.fxml" />
         </VBox>
     </top>
 
