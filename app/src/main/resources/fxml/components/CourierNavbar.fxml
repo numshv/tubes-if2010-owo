@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox alignment="CENTER_LEFT" maxWidth="Infinity" prefHeight="60.0" spacing="20.0" style="-fx-background-color: white;" styleClass="navbar-container" stylesheets="@../../css/AdminNavbar.css, @../../css/MenuDropdown.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.CourierNavbarController">
+<HBox alignment="CENTER_LEFT" maxWidth="Infinity" prefHeight="60.0" spacing="20.0" style="-fx-background-color: white;" styleClass="navbar-container" stylesheets="@../../css/AdminNavbar.css, @../../css/TextInputField.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.CourierNavbarController">
 
     <children>
         <!-- Logo Section -->
@@ -22,6 +22,8 @@
                 <Insets bottom="0.0" left="20.0" right="0.0" top="0.0" />
             </HBox.margin>
         </VBox>
+
+        <fx:include source="TextInputField.fxml" />
 
         <!-- Spacer -->
         <Region HBox.hgrow="ALWAYS" />

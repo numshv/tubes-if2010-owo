@@ -1,0 +1,67 @@
+/* Container styling */
+.input-field-container {
+    -fx-spacing: 8;
+    -fx-padding: 16;
+    -fx-border-color: #E0E0E0;
+    -fx-border-width: 2;
+    -fx-border-style: dashed;
+    -fx-border-radius: 12;
+    -fx-background-color: transparent;
+    -fx-min-width: 300;
+    -fx-min-height: 120;
+    -fx-pref-width: 400;
+    -fx-pref-height: 140;
+}
+
+/* Title label styling */
+.input-title {
+    -fx-text-fill: #8B5CF6;
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-padding: 0 0 4 0;
+}
+
+/* Custom input field styling */
+.custom-input-field {
+    -fx-background-color: #F8F9FA;
+    -fx-border-color: #E5E7EB;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12 16;
+    -fx-font-size: 14px;
+    -fx-text-fill: #374151;
+    -fx-prompt-text-fill: #9CA3AF;
+    -fx-pref-height: 48;
+    -fx-min-height: 48;
+    -fx-effect: null;
+}
+
+/* Focused state */
+.custom-input-field:focused {
+    -fx-border-color: #8B5CF6;
+    -fx-border-width: 2;
+    -fx-background-color: #FFFFFF;
+    -fx-effect: dropshadow(gaussian, rgba(139, 92, 246, 0.25), 8, 0, 0, 0);
+}
+
+/* Hover state */
+.custom-input-field:hover {
+    -fx-border-color: #A78BFA;
+    -fx-background-color: #FFFFFF;
+}
+
+/* Container focused state */
+.input-field-container:focused {
+    -fx-border-color: #8B5CF6;
+    -fx-border-style: solid;
+}
+
+/* Remove default text field focus styling */
+.custom-input-field:focused .text {
+    -fx-fill: #374151;
+}
+
+.custom-input-field .content {
+    -fx-background-color: transparent;
+}
