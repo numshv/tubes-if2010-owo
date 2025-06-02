@@ -3,6 +3,7 @@ package com.labpro.model.user;
 import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Shipment;
 
+
 public class CourierUser extends User {
 
     private Courier courierProfile;

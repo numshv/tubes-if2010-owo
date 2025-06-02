@@ -1,8 +1,9 @@
 package com.labpro.datastore;
 
 import java.util.Map;
-import com.labpro.repository.BaseRepository;
-import com.labpro.model.base.Model; untuk T extends Model
+
+import com.labpro.model.base.Model; 
+import com.labpro.repository.BaseRepository; 
 
 public class DataStore {
 

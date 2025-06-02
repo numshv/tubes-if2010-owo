@@ -2,9 +2,11 @@ package com.labpro.datastore;
 
 import java.util.List;
 
+import com.labpro.exception.DataStoreException; // Pastikan impor ini ada
+
 public interface DataStoreAdapter<T> {
-    public List<T>  read(String filePath);
-    public void write(String filePath, List<T> data);
-    public String getFormat();
-    public boolean validateData(List<T> data);
+    List<T> read(String filePath) throws DataStoreException; // throws
+    void write(String filePath, List<T> data) throws DataStoreException; // throws
+    String getFormat();
+    boolean validateData(List<T> data);
 }
