@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Font?>
+
+<StackPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.labpro.controller.SearchbarController"
+           styleClass="searchbar-container">
+
+    <TextField fx:id="searchField"
+               promptText="Cari ..."
+               styleClass="search-field">
+        <font>
+            <Font size="14.0" />
+        </font>
+    </TextField>
+
+    <HBox alignment="CENTER_RIGHT" mouseTransparent="true">
+        <padding>
+            <Insets right="15.0" />
+        </padding>
+
+        <ImageView fx:id="searchIcon"
+                   fitHeight="20.0"
+                   fitWidth="20.0"
+                   preserveRatio="true"
+                   styleClass="search-icon"
+                   mouseTransparent="false">
+            <image>
+                <Image url="@../../assets/SearchIcon.png" />
+            </image>
+        </ImageView>
+    </HBox>
+
+</StackPane>
