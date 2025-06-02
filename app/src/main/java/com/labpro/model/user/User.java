@@ -1,5 +1,8 @@
 package com.labpro.model.user;
 
+import java.util.Objects;
+
+import com.labpro.exception.LogisticsException;
 import com.labpro.model.base.Model;
 import com.labpro.model.enums.UserRole;
 
@@ -10,28 +13,35 @@ public abstract class User implements Model {
     private UserRole role;
     private boolean isActive;
 
+    @Override
     public String getId() {
-        // TODO: Implementasi metode ini
-        return null;
+        return this.id;
     }
 
     public String getUsername() {
-        // TODO: Implementasi metode ini
-        return null;
+        return this.username;
     }
 
     public UserRole getRole() {
-        // TODO: Implementasi metode ini
-        return null;
+        return this.role;
     }
 
     public boolean isActive() {
-        // TODO: Implementasi metode ini
-        return false;
+        return this.isActive;
     }
 
     public boolean authenticate(String credentials) {
-        // TODO: Implementasi metode ini
-		return false;
+		return this.username.equals(credentials);
     }
+
+    @Override
+    public abstract boolean equals(Object obj);
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.id);
+    }
+
+    @Override
+    public abstract void validate() throws LogisticsException;
 }
