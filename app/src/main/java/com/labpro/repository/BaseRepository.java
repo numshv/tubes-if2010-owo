@@ -5,9 +5,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import com.labpro.datastore.DataStoreAdapter;
 import com.labpro.model.base.Model;
 
+
 public abstract class BaseRepository<T extends Model> {
+    protected DataStoreAdapter<T> dataAdapter;
     protected List<T> entities;
 
     public BaseRepository() {

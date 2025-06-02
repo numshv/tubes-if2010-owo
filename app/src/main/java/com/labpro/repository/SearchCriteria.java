@@ -1,6 +1,9 @@
 package com.labpro.repository;
 
+import java.util.HashMap;
 import java.util.Map;
+import com.labpro.model.enums.SortOrder;
+
 import com.labpro.model.enums.SortOrder;
 
 public class SearchCriteria {
@@ -11,36 +14,48 @@ public class SearchCriteria {
     private int size;
 
     public SearchCriteria() {
-        // TODO: Implementasi konstruktor default
+        this.criteria = new HashMap<>();
+        this.sorting = new HashMap<>();
+        this.page = 0;
+        this.size = 0;
     }
 
-    public SearchCriteria addCriteria(String key, Object value) {
-        // TODO: Implementasi metode ini
-        return null;
+    public SearchCriteria(int page, int size) {
+        this.criteria = new HashMap<>();
+        this.sorting = new HashMap<>();
+        this.page = page;
+        this.size = size;
     }
 
-    public SearchCriteria addSort(String field, SortOrder order) {
-        // TODO: Implementasi metode ini
-        return null;
+    public void addCriteria(String key, Object value) {
+        criteria.put(key, value);
     }
 
-    public SearchCriteria setPage(int page) {
-        // TODO: Implementasi metode ini
-        return null;
+    public void addSort(String field, SortOrder order) {
+        sorting.put(field, order);
     }
 
-    public SearchCriteria setSize(int size) {
-        // TODO: Implementasi metode ini
-        return null;
+    public void setPage(int page) {
+        this.page = page;
+    }
+
+    public void setSize(int size) {
+        this.size = size;
+    }
+
+    public int getPage(){
+        return this.page;
+    }
+
+    public int getSize(){
+        return this.size;
     }
 
     public Map<String, Object> getCriteria() {
-        // TODO: Implementasi metode ini
-        return null;
+        return this.criteria;
     }
 
-    public Map<String, SortOrder> getSorting() {
-        // TODO: Implementasi metode ini
-        return null;
+    public Map<String, SortOrder>getSorting() {
+        return this.sorting;
     }
 }

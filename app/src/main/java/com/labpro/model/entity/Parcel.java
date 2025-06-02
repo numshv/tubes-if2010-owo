@@ -1,11 +1,11 @@
 package com.labpro.model.entity;
 
-import com.labpro.model.enums.ParcelStatus;
-import com.labpro.model.base.Model;
-import com.labpro.exception.ParcelException;
-
 import java.util.Objects;
 import java.util.UUID; 
+
+import com.labpro.exception.ParcelException;
+import com.labpro.model.base.Model;
+import com.labpro.model.enums.ParcelStatus; 
 
 public class Parcel implements Model {
 
@@ -56,6 +56,10 @@ public class Parcel implements Model {
 
     public ParcelStatus getStatus() {
         return this.status;
+    }
+
+    public Shipment getAssociatedShipment() {
+        return this.associatedShipment;
     }
 
     public void updateStatus(ParcelStatus status) {

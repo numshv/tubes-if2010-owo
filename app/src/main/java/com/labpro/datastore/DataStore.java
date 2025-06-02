@@ -1,10 +1,23 @@
 package com.labpro.datastore;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import com.labpro.model.base.Model; 
 import com.labpro.repository.BaseRepository; 
 
+import com.labpro.model.base.Model;
+import com.labpro.model.entity.Courier;
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.entity.Parcel;
+import com.labpro.model.user.User;
+import com.labpro.repository.BaseRepository;
+import com.labpro.repository.CourierRepository;
+import com.labpro.repository.ParcelRepository;
+import com.labpro.repository.UserRepository;
+
+
+//Singleton
 public class DataStore {
 
     private static DataStore instance = new DataStore();
@@ -13,15 +26,17 @@ public class DataStore {
     private String format;
 
     private DataStore() {
-        // TODO: Implementasi konstruktor default
+        this.adapters = new HashMap<>();
+        this.basePath = "/";
+        this.format = "json";
     }
 
     public static DataStore getInstance() {
         return instance;
     }
 
-    public <T extends Model> void register(Class<T> entityClass, DataStoreAdapter<T> adapter) {
-        // TODO: Implementasi metode ini
+    public <T> void register(Class<T> entityClass, DataStoreAdapter<T> adapter) {
+        this.adapters.put(entityClass, adapter);
     }
 
     public void load() {
@@ -32,16 +47,19 @@ public class DataStore {
         // TODO: Implementasi metode ini
     }
 
-    public <T extends Model> BaseRepository<T> getRepository(Class<T> entityClass) {
-        // TODO: Implementasi metode ini
+    public <T extends Model>  BaseRepository<T> getRepository(Class<T> entityClass) {
+        if (entityClass == Courier.class) return (BaseRepository<T>) new CourierRepository();
+        if (entityClass == Parcel.class) return (BaseRepository<T>) new ParcelRepository();
+        if (entityClass == Shipment.class) return (BaseRepository<T>) new ShipmentRepository();
+        if (entityClass == User.class) return (BaseRepository<T>) new UserRepository();
         return null;
     }
 
     public void setBasePath(String path) {
-        // TODO: Implementasi metode ini
+        this.basePath = path;
     }
 
     public void setFormat(String format) {
-        // TODO: Implementasi metode ini
+        this.format = format;
     }
 }

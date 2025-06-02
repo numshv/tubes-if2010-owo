@@ -1,6 +1,7 @@
 package com.labpro.repository;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
 
 import com.labpro.model.enums.UserRole;
 import com.labpro.model.user.User;
@@ -11,12 +12,17 @@ public class UserRepository extends BaseRepository<User> {
         // TODO: Implementasi konstruktor default
     }
 
-    public Optional<User> findByUsername(String username) {
+    public Optional<User> findByName(String name) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public List<User> findByRole(UserRole role) {
+    public List<User> findByUsername(String username) {
+        // TODO: Implementasi metode ini
+        return null;
+    }
+
+    public List<User>  findByRole(UserRole role) {
         // TODO: Implementasi metode ini
         return null;
     }
