@@ -13,9 +13,9 @@ public class CourierRepository extends BaseRepository<Courier> {
         this.entities = new ArrayList<>();
     }
 
-    public Optional<Courier> findById(String id) {
+    public Optional<Courier> findByName(String name) {
         for (Courier courier : entities) {
-            if (courier.getId().equalsIgnoreCase(id)) {
+            if (courier.getName().equalsIgnoreCase(name)) {
                 return Optional.of(courier);
             }
         }
