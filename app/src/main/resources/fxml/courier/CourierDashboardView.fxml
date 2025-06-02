@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -38,8 +39,16 @@
                             </HBox>
                         </HBox>
 
-                        <TableView fx:id="shipmentTable" VBox.vgrow="ALWAYS">
-                            </TableView>
+                        <TableView fx:id="shipmentTable" VBox.vgrow="ALWAYS" styleClass="shipment-table">
+                            <columns>
+                                <TableColumn fx:id="noResiColumn" prefWidth="130.0" text="No. Resi" />
+                                <TableColumn fx:id="penerimaColumn" prefWidth="250.0" text="Penerima" />
+                                <TableColumn fx:id="alamatColumn" prefWidth="480.0" text="Alamat" />
+                                <TableColumn fx:id="statusColumn" prefWidth="180.0" text="Status" />
+                                <TableColumn fx:id="editStatusColumn" prefWidth="180.0" text="Edit Status" />
+                                <TableColumn fx:id="parcelsColumn" prefWidth="100.0" text="Parcels" />
+                            </columns>
+                        </TableView>
                         <HBox alignment="CENTER" style="-fx-padding: 10 0 0 0;">
                             <fx:include fx:id="paginationControl" source="../components/PaginationControl.fxml"/>
                         </HBox>
