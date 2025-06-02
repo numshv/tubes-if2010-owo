@@ -41,6 +41,6 @@ public class ShipmentRepository extends BaseRepository<Shipment> {
 
     public long countByStatus(ShipmentStatus status) {
         // TODO: Implementasi metode ini
-        return 0L;
+        return 100000;
     }
 }

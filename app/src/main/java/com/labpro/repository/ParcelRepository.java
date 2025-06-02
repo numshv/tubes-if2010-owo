@@ -5,7 +5,7 @@ import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.ParcelStatus;
 
-public class ParcelRepository {
+public class ParcelRepository extends BaseRepository<Parcel>{
 
     public ParcelRepository() {
         // TODO: Implementasi konstruktor default

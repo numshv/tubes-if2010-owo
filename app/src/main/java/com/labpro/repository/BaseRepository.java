@@ -2,10 +2,11 @@ package com.labpro.repository;
 
 import java.util.List;
 
-import com.labpro.model.base.Model;
 import com.labpro.datastore.DataStoreAdapter;
+import com.labpro.model.base.Model;
 
-public class BaseRepository<T extends Model> {
+
+public abstract class BaseRepository<T extends Model> {
     protected DataStoreAdapter<T> dataAdapter;
     protected List<T> entities;
 }
