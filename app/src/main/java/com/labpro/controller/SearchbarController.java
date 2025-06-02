@@ -36,6 +36,21 @@ public class SearchbarController implements Initializable {
         javafx.application.Platform.runLater(() -> {
             searchField.setFocusTraversable(true);
         });
+
+
+        searchField.focusedProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal) {
+                searchbarContainer.getStyleClass().remove("unfocused");
+                if (!searchbarContainer.getStyleClass().contains("focused")) {
+                    searchbarContainer.getStyleClass().add("focused");
+                }
+            } else {
+                searchbarContainer.getStyleClass().remove("focused");
+                if (!searchbarContainer.getStyleClass().contains("unfocused")) {
+                    searchbarContainer.getStyleClass().add("unfocused");
+                }
+            }
+        });
     }
 
     private void setupSearchField() {

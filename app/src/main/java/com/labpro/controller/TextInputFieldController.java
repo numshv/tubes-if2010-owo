@@ -1,156 +1,124 @@
 package com.labpro.controller;
 
-import javafx.application.Platform;
-import javafx.beans.property.*;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.VBox;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.StackPane;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
-public class TextInputFieldController extends VBox implements Initializable {
+public class TextInputFieldController implements Initializable {
 
     @FXML
-    private Label titleLabel;
+    private TextField textInputField;
 
     @FXML
-    private TextField inputTextField;
+    private StackPane textInputContainer;
 
-    // Properties for customization
-    private final StringProperty title = new SimpleStringProperty("Input field");
-    private final StringProperty promptText = new SimpleStringProperty("Enter ...");
-    private final StringProperty text = new SimpleStringProperty("");
-    private final DoubleProperty fieldWidth = new SimpleDoubleProperty(400);
-    private final DoubleProperty fieldHeight = new SimpleDoubleProperty(140);
-
-    public TextInputFieldController() {
-        loadFXML();
-    }
-
-    private void loadFXML() {
-        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/components/TextInputField.fxml"));
-        fxmlLoader.setRoot(this);
-        fxmlLoader.setController(this);
-
-        try {
-            fxmlLoader.load();
-        } catch (IOException exception) {
-            throw new RuntimeException("Error loading FXML for CustomInputField", exception);
-        }
-    }
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Load CSS
-        this.getStylesheets().add(getClass().getResource("/css/TextInputField.css").toExternalForm());
+        // Initialize the searchbar
+        setupTextInputField();
 
-        // Bind properties
-        titleLabel.textProperty().bind(title);
-        inputTextField.promptTextProperty().bind(promptText);
-        inputTextField.textProperty().bindBidirectional(text);
+        // Ensure the TextField starts unfocused to show placeholder
+        textInputField.setFocusTraversable(false);
 
-        // Bind size properties
-        this.prefWidthProperty().bind(fieldWidth);
-        this.prefHeightProperty().bind(fieldHeight);
-        this.minWidthProperty().bind(fieldWidth.multiply(0.75));
-        this.minHeightProperty().bind(fieldHeight.multiply(0.85));
-
-        inputTextField.setFocusTraversable(false); // Prevent initial focus
-    }
+        // Set focus traversable back to true after a short delay
+        javafx.application.Platform.runLater(() -> {
+            textInputField.setFocusTraversable(true);
+        });
 
 
-    private void setupFocusHandling() {
-        // Add/remove focused-within style class based on text field focus
-        inputTextField.focusedProperty().addListener((obs, oldVal, newVal) -> {
+        textInputField.focusedProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal) {
-                this.getStyleClass().add("focused-within");
+                textInputContainer.getStyleClass().remove("unfocused");
+                if (!textInputContainer.getStyleClass().contains("focused")) {
+                    textInputContainer.getStyleClass().add("focused");
+                }
             } else {
-                this.getStyleClass().remove("focused-within");
+                textInputContainer.getStyleClass().remove("focused");
+                if (!textInputContainer.getStyleClass().contains("unfocused")) {
+                    textInputContainer.getStyleClass().add("unfocused");
+                }
             }
         });
     }
 
-    // Getter and Setter methods for properties
+    private void setupTextInputField() {
+        // Add event handlers for search field
+        textInputField.setOnKeyReleased(this::handleKeyReleased);
 
-    public String getTitle() {
-        return title.get();
+        // Focus and blur events for styling
+        textInputField.focusedProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue) {
+                // Field is focused
+                onTextInputFieldFocused();
+            } else {
+                // Field lost focus
+                onTextInputFieldBlurred();
+            }
+        });
     }
 
-    public void setTitle(String title) {
-        this.title.set(title);
+    @FXML
+    private void handleKeyReleased(KeyEvent event) {
+        String inputText = textInputField.getText();
+
+        // TODO: Masih search tolong ganti
+        if (event.getCode().toString().equals("ENTER")) {
+            performSearch(inputText);
+        }
     }
 
-    public StringProperty titleProperty() {
-        return title;
+
+    private void onTextInputFieldFocused() {
+        textInputContainer.getStyleClass().remove("unfocused");
+        if (!textInputContainer.getStyleClass().contains("focused")) {
+            textInputContainer.getStyleClass().add("focused");
+        }
     }
 
-    public String getPromptText() {
-        return promptText.get();
+    private void onTextInputFieldBlurred() {
+        textInputContainer.getStyleClass().remove("focused");
+        if (!textInputContainer.getStyleClass().contains("unfocused")) {
+            textInputContainer.getStyleClass().add("unfocused");
+        }
     }
 
-    public void setPromptText(String promptText) {
-        this.promptText.set(promptText);
+    // TODO: ganti
+    private void performSearch(String searchText) {
+        if (searchText == null || searchText.trim().isEmpty()) {
+            System.out.println("Empty search query");
+            return;
+        }
+
+        System.out.println("Performing search for: " + searchText);
+
+        // Implement your search logic here
+        // This could involve:
+        // - Filtering data in a table
+        // - Calling a search service
+        // - Updating UI components
+        // - etc.
     }
 
-    public StringProperty promptTextProperty() {
-        return promptText;
+    // Public methods for external access
+    public String getInputText() {
+        return textInputField.getText();
     }
 
-    public String getText() {
-        return text.get();
+    public void setInputText(String text) {
+        textInputField.setText(text);
     }
 
-    public void setText(String text) {
-        this.text.set(text);
+    public void clearInputText() {
+        textInputField.clear();
     }
 
-    public StringProperty textProperty() {
-        return text;
-    }
-
-    public double getFieldWidth() {
-        return fieldWidth.get();
-    }
-
-    public void setFieldWidth(double width) {
-        this.fieldWidth.set(width);
-    }
-
-    public DoubleProperty fieldWidthProperty() {
-        return fieldWidth;
-    }
-
-    public double getFieldHeight() {
-        return fieldHeight.get();
-    }
-
-    public void setFieldHeight(double height) {
-        this.fieldHeight.set(height);
-    }
-
-    public DoubleProperty fieldHeightProperty() {
-        return fieldHeight;
-    }
-
-    // Convenience methods
-    public TextField getTextField() {
-        return inputTextField;
-    }
-
-    public Label getTitleLabel() {
-        return titleLabel;
-    }
-
-    public void clear() {
-        inputTextField.clear();
-    }
-
-    public void requestFocus() {
-        inputTextField.requestFocus();
+    public void focusTextInputField() {
+        textInputField.requestFocus();
     }
 }
