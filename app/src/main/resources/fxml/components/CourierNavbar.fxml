@@ -23,7 +23,7 @@
             </HBox.margin>
         </VBox>
 
-        <fx:include source="TextInputField.fxml" />
+        <fx:include source="DateInputField.fxml" />
 
         <!-- Spacer -->
         <Region HBox.hgrow="ALWAYS" />
