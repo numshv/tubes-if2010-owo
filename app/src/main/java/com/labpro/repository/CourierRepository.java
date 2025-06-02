@@ -2,22 +2,33 @@ package com.labpro.repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
+import com.labpro.datastore.DataStoreAdapter;
 import com.labpro.model.entity.Courier;
 
-public class CourierRepository {
+public class CourierRepository extends BaseRepository<Courier> {
 
-    public CourierRepository() {
-        // TODO: Implementasi konstruktor default
+    public CourierRepository(DataStoreAdapter<Courier> dataAdapter) {
+        this.dataAdapter = dataAdapter;
+        // Memuat data saat repository pertama kali dibuat
+        this.entities = dataAdapter.read("app/src/main/data/couriers.json");
+    }
+
+    public List<Courier> findAll() {
+        return this.entities;
     }
 
     public Optional<Courier> findByName(String name) {
-        // TODO: Implementasi metode ini
-        return null;
+        return entities.stream()
+                .filter(c -> c.getName().equalsIgnoreCase(name))
+                .findFirst();
     }
 
     public List<Courier> findActive() {
-        // TODO: Implementasi metode ini
-        return null;
+        return entities.stream()
+                .filter(Courier::isActive)
+                .collect(Collectors.toList());
     }
 
     public List<Courier> findAvailable() {

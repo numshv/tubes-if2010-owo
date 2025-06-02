@@ -7,49 +7,47 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
+<?import javafx.scene.shape.Circle?>
 
-<HBox alignment="CENTER_LEFT" maxWidth="Infinity" prefHeight="60.0" spacing="20.0" style="-fx-background-color: white;" styleClass="navbar-container" stylesheets="@../../css/AdminNavbar.css, @../../css/TextInputField.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.CourierNavbarController">
+<HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.labpro.controller.CourierNavbarController"
+      alignment="CENTER_LEFT" spacing="20.0"
+      prefHeight="70.0" maxWidth="Infinity"
+      style="-fx-background-color: white; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 10, 0, 0, 2);"
+      styleClass="navbar-container">
+
+    <padding>
+        <Insets left="40.0" right="40.0" />
+    </padding>
 
     <children>
-        <!-- Logo Section -->
-        <VBox alignment="CENTER" styleClass="logo-section">
-            <children>
-                <Label fx:id="logoLabel" styleClass="navbar-logo" text="OWO" />
-            </children>
-            <HBox.margin>
-                <Insets bottom="0.0" left="20.0" right="0.0" top="0.0" />
-            </HBox.margin>
-        </VBox>
+        <Label fx:id="logoLabel" style="-fx-font-size: 24px; -fx-font-weight: bold;" text="OWO" />
 
-        <fx:include source="TextInputField.fxml" />
-
-        <!-- Spacer -->
         <Region HBox.hgrow="ALWAYS" />
 
-        <!-- User Profile Section -->
-        <HBox alignment="CENTER_RIGHT" styleClass="user-section">
+        <HBox alignment="CENTER_RIGHT" spacing="15.0" styleClass="user-section">
             <children>
-                <Label fx:id="userNameLabel" styleClass="user-name" text="M. Edo. R.">
-               <font>
-                  <Font size="14.0" />
-               </font></Label>
-                <Button fx:id="userProfileBtn" onAction="#handleUserProfile" styleClass="profile-button">
+                <Label fx:id="userNameLabel" style="-fx-font-size: 16px; -fx-font-weight: 500;" text="M. Edo. R." />
+                
+                <Button fx:id="userProfileBtn" onAction="#handleUserProfile" style="-fx-background-color: transparent; -fx-cursor: hand;" styleClass="profile-button">
                     <graphic>
-                        <ImageView fx:id="userProfileImage" fitHeight="39.0" fitWidth="41.0" pickOnBounds="true" preserveRatio="true" styleClass="profile-image">
+                        <ImageView fx:id="userProfileImage" fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
                             <image>
                                 <Image url="@../../assets/CatAva.png" />
                             </image>
+                            <clip>
+                                <Circle centerX="20.0" centerY="20.0" radius="20.0" />
+                            </clip>
                         </ImageView>
                     </graphic>
                 </Button>
-                <!-- Hamburger Menu -->
-                <fx:include source="MenuDropdown.fxml" />
+
+                <Button fx:id="hamburgerBtn" onAction="#handleHamburgerMenu" style="-fx-background-color: transparent; -fx-cursor: hand;" styleClass="hamburger-button">
+                    <graphic>
+                        <Label text="☰" style="-fx-font-size: 20px;" />
+                    </graphic>
+                </Button>
             </children>
-            <HBox.margin>
-                <Insets bottom="0.0" left="0.0" right="20.0" top="0.0" />
-            </HBox.margin>
         </HBox>
     </children>
 </HBox>

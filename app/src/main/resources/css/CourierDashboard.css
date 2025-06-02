@@ -1,0 +1,66 @@
+.dashboard-root {
+  -fx-background-color: #f4f7fc; /* Warna latar belakang abu-abu muda */
+}
+
+.content-container {
+  -fx-padding: 24px 40px; /* Padding di sekitar konten utama */
+}
+
+.header-container {
+  -fx-alignment: center-left;
+  -fx-spacing: 20px;
+  -fx-padding: 0 0 24px 0;
+}
+
+.dashboard-title {
+  -fx-font-size: 32px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #8b5cf6; /* Warna ungu dari desain */
+  -fx-font-family: "System Bold";
+}
+
+.dashboard-subtitle {
+  -fx-font-size: 14px;
+  -fx-text-fill: #6b7280;
+}
+
+.clock-label {
+  -fx-font-size: 24px;
+  -fx-font-weight: 500;
+  -fx-text-fill: #374151;
+}
+
+.shipment-list-card {
+  -fx-background-color: #ffffff;
+  -fx-background-radius: 12px;
+  -fx-padding: 24px;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 10, 0, 0, 2);
+}
+
+.card-header {
+  -fx-alignment: center-left;
+  -fx-padding: 0 0 16px 0;
+}
+
+.card-title {
+  -fx-font-size: 20px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #111827;
+}
+
+.filter-label {
+  -fx-font-size: 14px;
+  -fx-text-fill: #6b7280;
+}
+
+.combo-box {
+  -fx-background-color: #f9fafb;
+  -fx-border-color: #e5e7eb;
+  -fx-border-radius: 8px;
+  -fx-background-radius: 8px;
+  -fx-font-size: 14px;
+}
+
+.combo-box:hover {
+  -fx-border-color: #8b5cf6;
+}
