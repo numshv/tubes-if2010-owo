@@ -1,5 +1,8 @@
 package com.labpro.model.user;
 
+import com.labpro.model.entity.Courier;
+import com.labpro.model.entity.Shipment;
+
 public class CourierUser extends User {
 
     private Courier courierProfile;
@@ -8,12 +11,12 @@ public class CourierUser extends User {
         // TODO: Implementasi konstruktor default
     }
 
-    public getCourierProfile() {
+    public Courier getCourierProfile() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getAssignedShipments() {
+    public Shipment getAssignedShipments() {
         // TODO: Implementasi metode ini
         return null;
     }

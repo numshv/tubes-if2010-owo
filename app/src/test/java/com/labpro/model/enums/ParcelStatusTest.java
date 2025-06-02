@@ -20,7 +20,7 @@ class ParcelStatusTest {
         Exception exception = assertThrows(IllegalArgumentException.class, () -> {
             ParcelStatus.fromShipmentStatus(null);
         });
-        assertEquals("ShipmentStatus tidak boleh null.", exception.getMessage());
+        assertEquals("shipmentStatus must not be null", exception.getMessage());
     }
 
     @Test

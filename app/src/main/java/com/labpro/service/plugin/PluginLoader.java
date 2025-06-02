@@ -10,22 +10,21 @@ public class PluginLoader {
         // TODO: Implementasi konstruktor default
     }
 
-    public loadPluginFromJar(String jarPath) {
+    public Plugin loadPluginFromJar(String jarPath) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public unloadAllPlugins() {
+    public void unloadAllPlugins() {
+        // TODO: Implementasi metode ini
+    }
+
+    private Class<? extends Plugin> findPluginClass(String jarPath) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    private findPluginClass(String jarPath) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    private createPluginInstance(Class<? extends Plugin> pluginClass) {
+    private Plugin createPluginInstance(Class<? extends Plugin> pluginClass) {
         // TODO: Implementasi metode ini
         return null;
     }

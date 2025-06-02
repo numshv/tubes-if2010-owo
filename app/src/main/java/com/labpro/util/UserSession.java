@@ -1,5 +1,11 @@
 package com.labpro.util;
 
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.subjects.BehaviorSubject;
+import java.util.Optional;
+
+import com.labpro.model.user.User;
+
 public class UserSession {
 
     private static UserSession instance = new UserSession();
@@ -14,37 +20,34 @@ public class UserSession {
         return instance;
     }
 
-    public login(User user) {
+    public void login(User user) {
+        // TODO: Implementasi metode ini
+    }
+
+    public void logout() {
+        // TODO: Implementasi metode ini
+    }
+
+    public Optional<User> getCurrentUser() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public logout() {
+    public boolean isAdmin() {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 
-    public getCurrentUser() {
+    public boolean isCourier() {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 
-    public isAdmin() {
+    public void switchUser(User user) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public isCourier() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public switchUser(User user) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public observeUserChanges() {
+    public Observable<User> observeUserChanges() {
         // TODO: Implementasi metode ini
         return null;
     }

@@ -18,6 +18,7 @@ public class Courier implements Model, SoftDeletable {
     private LocalDate birthDate;
     private boolean isActive;
     private LocalDateTime deletedAt;
+    private static int count = 0;
 
     public Courier() {
         this.id = UUID.randomUUID().toString();
@@ -32,6 +33,11 @@ public class Courier implements Model, SoftDeletable {
         this.birthDate = birthDate;
         this.photoPath = (photoPath == null || photoPath.trim().isEmpty()) ? null : photoPath.trim();
         this.validate();
+    }
+
+    private static String generateId() {
+        
+        return "";
     }
 
 	@Override
@@ -85,6 +91,7 @@ public class Courier implements Model, SoftDeletable {
         if (this.name == null || this.name.trim().isEmpty()) {
             throw new CourierException("Courier name cannot be null or empty");
         }
+
         if (this.name.trim().length() < 3) {
             throw new CourierException("Courier name must be at least 3 characters long");
         }
@@ -100,7 +107,7 @@ public class Courier implements Model, SoftDeletable {
             throw new CourierException("Courier birth date cannot be in the future");
         }
 
-		// NOTE: Validasi format foto diabaikan untuk saat ini
+		// NOTE: Bisa valid kah?
         // if (this.photoPath != null && !this.photoPath.trim().isEmpty()) {
         //     if (!this.photoPath.toLowerCase().matches(".*\\.(jpg|jpeg|png)$")) {
         //         throw new CourierException("COURIER_PHOTO_FORMAT_INVALID", "Format foto tidak valid (harus JPG/PNG).");

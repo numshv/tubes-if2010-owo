@@ -1,6 +1,9 @@
 package com.labpro.service.plugin;
 
 import java.util.Map;
+import com.labpro.datastore.DataStore;
+import com.labpro.util.EventBus;
+import com.labpro.service.threading.ThreadManager;
 
 public class PluginContext {
 
@@ -13,27 +16,26 @@ public class PluginContext {
         // TODO: Implementasi konstruktor default
     }
 
-    public getDataStore() {
+    public DataStore getDataStore() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getEventBus() {
+    public EventBus getEventBus() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getThreadManager() {
+    public ThreadManager getThreadManager() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public setSharedData(String key, Object value) {
+    public void setSharedData(String key, Object value) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public getSharedData(String key) {
+    public Object getSharedData(String key) {
         // TODO: Implementasi metode ini
         return null;
     }

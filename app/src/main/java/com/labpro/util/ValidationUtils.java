@@ -6,28 +6,28 @@ public class ValidationUtils {
         // TODO: Implementasi konstruktor default
     }
 
-    public validatePhoneNumber(String phone) {
+    public boolean validatePhoneNumber(String phone) {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 
-    public validateName(String name) {
+    public boolean validateName(String name) {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 
-    public validateId(String id) {
+    public boolean validateId(String id) {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 
-    public validateDimensions(Dimension3D dimensions) {
+    public boolean validateDimensions(Dimension3D dimensions) {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 
-    public isValidEmail(String email) {
+    public boolean isValidEmail(String email) {
         // TODO: Implementasi metode ini
-        return null;
+        return false;
     }
 }

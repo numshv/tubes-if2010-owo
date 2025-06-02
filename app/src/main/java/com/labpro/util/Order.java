@@ -1,5 +1,7 @@
 package com.labpro.util;
 
+import com.labpro.model.enums.Direction; 
+
 public class Order {
 
     private String property;
@@ -9,12 +11,12 @@ public class Order {
         // TODO: Implementasi konstruktor default
     }
 
-    public getProperty() {
+    public String getProperty() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getDirection() {
+    public Direction getDirection() {
         // TODO: Implementasi metode ini
         return null;
     }

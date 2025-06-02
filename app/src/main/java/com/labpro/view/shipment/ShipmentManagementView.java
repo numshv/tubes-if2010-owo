@@ -1,7 +1,15 @@
 package com.labpro.view.shipment;
 
+import com.labpro.controller.ShipmentController;
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.enums.ShipmentStatus;
+import com.labpro.model.enums.ShipmentType;
+import com.labpro.view.base.BaseView;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Pagination;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+
 
 public class ShipmentManagementView extends BaseView {
 
@@ -16,38 +24,31 @@ public class ShipmentManagementView extends BaseView {
         // TODO: Implementasi konstruktor default
     }
 
-    public initialize() {
+    public void initialize() {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public refreshTable() {
+    public void refreshTable() {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public showAddDialog() {
+    public void showAddDialog() {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public showEditDialog(Shipment shipment) {
+    public void showEditDialog(Shipment shipment) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public handleDelete(Shipment shipment) {
+    public void handleDelete(Shipment shipment) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public handleSearch() {
+    public void handleSearch() {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public handlePageChange(int newPage) {
+    public void handlePageChange(int newPage) {
         // TODO: Implementasi metode ini
-        return null;
     }
 }

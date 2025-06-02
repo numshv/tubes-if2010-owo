@@ -2,43 +2,19 @@ package com.labpro.service.plugin;
 
 public interface Plugin {
 
-    public getId() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public String getId();
 
-    public getName() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public String getName();
 
-    public getDescription() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public String getDescription();
 
-    public getVersion() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public String getVersion();
 
-    public initialize(PluginContext context) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public void initialize(PluginContext context);
 
-    public onLoad() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public void onLoad();
 
-    public onUnload() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public void onUnload();
 
-    public isEnabled() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public boolean isEnabled();
 }

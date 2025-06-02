@@ -2,6 +2,7 @@ package com.labpro.util;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 public class EventBus {
 
@@ -16,22 +17,19 @@ public class EventBus {
         return instance;
     }
 
-    public subscribe(String eventType, EventListener listener) {
+    public void subscribe(String eventType, EventListener listener) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public unsubscribe(String eventType, EventListener listener) {
+    public void unsubscribe(String eventType, EventListener listener) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public post(String eventType, Object data) {
+    public void post(String eventType, Object data) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    public postAsync(String eventType, Object data) {
+    public CompletableFuture<Void> postAsync(String eventType, Object data) {
         // TODO: Implementasi metode ini
         return null;
     }

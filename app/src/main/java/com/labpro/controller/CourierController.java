@@ -1,6 +1,16 @@
 package com.labpro.controller;
 import com.labpro.repository.*;
 
+import com.labpro.repository.CourierRepository;
+import com.labpro.repository.UserRepository;
+import com.labpro.dto.CourierDTO;
+import com.labpro.model.entity.Courier;
+import com.labpro.model.user.CourierUser;
+import com.labpro.util.Page;
+import com.labpro.util.Pageable;
+import java.util.List;
+import java.util.Optional;
+
 public class CourierController extends BaseController {
 
     private CourierRepository courierRepository;
@@ -10,32 +20,32 @@ public class CourierController extends BaseController {
         // TODO: Implementasi konstruktor default
     }
 
-    public createCourier(CourierDTO courierDTO) {
+    public Courier createCourier(CourierDTO courierDTO) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public updateCourier(String id, CourierDTO courierDTO) {
+    public Courier updateCourier(String id, CourierDTO courierDTO) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public deleteCourier(String id) {
+    public boolean deleteCourier(String id) {
+        // TODO: Implementasi metode ini
+        return false;
+    }
+
+    public Optional<CourierUser> authenticateCourier(String name) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public authenticateCourier(String name) {
+    public Page<Courier> getCouriersPaged(Pageable pageable) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public getCouriersPaged(Pageable pageable) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public getAvailableCouriers() {
+    public List<Courier> getAvailableCouriers() {
         // TODO: Implementasi metode ini
         return null;
     }

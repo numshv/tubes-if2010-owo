@@ -5,7 +5,9 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
+import com.labpro.exception.ParcelException;
 import com.labpro.exception.ShipmentException;
 import com.labpro.model.base.*;
 import com.labpro.model.enums.*;
@@ -14,6 +16,7 @@ public abstract class Shipment implements Model {
 
     protected String id;
     protected String destination;
+    protected int noResi;
     protected ShipmentType type;
     protected ShipmentStatus status;
     protected LocalDateTime createdDate;
@@ -36,14 +39,12 @@ public abstract class Shipment implements Model {
 	}
 
 	protected Shipment(	String destination, 
-					   	ShipmentType type, 
 						String senderName, 
 						String senderPhone, 
 						String recipientName, 
 						String recipientPhone) throws ShipmentException {
 		this();
 		this.destination = destination;
-		this.type = type;
 		this.senderName = senderName;
 		this.senderPhone = senderPhone;
 		this.recipientName = recipientName;
@@ -108,8 +109,75 @@ public abstract class Shipment implements Model {
 		return this.status.canTransitionTo(newStatus);
 	}
 
-	@Override
-    public abstract void validate() throws ShipmentException;
+    public void validate() throws ShipmentException {
+        if (this.id == null || this.id.trim().isEmpty()) {
+            throw new ShipmentException("Shipment ID cannot be null or empty.");
+        }
+        if (this.shipmentTrackingNumber == null || this.shipmentTrackingNumber.trim().isEmpty()) {
+            throw new ShipmentException("Shipment tracking number (No Resi) cannot be null or empty.");
+        }
+        if (this.destination == null || this.destination.trim().isEmpty()) {
+            throw new ShipmentException("Destination cannot be null or empty.");
+        }
+        if (this.type == null) {
+            throw new ShipmentException("Shipment type cannot be null.");
+        }
+        if (this.status == null) {
+            throw new ShipmentException("Shipment status cannot be null.");
+        }
+        if (this.createdDate == null) {
+            throw new ShipmentException("Creation date cannot be null.");
+        }
+        if (this.updatedDate == null) {
+            throw new ShipmentException("Update date cannot be null.");
+        }
+
+        if (this.senderName == null || this.senderName.trim().isEmpty()) {
+            throw new ShipmentException("Sender name cannot be null or empty.");
+        }
+        if (this.senderName.trim().length() < 3) {
+            throw new ShipmentException("Sender name must be at least 3 characters long.");
+        }
+
+        if (this.senderPhone == null || this.senderPhone.trim().isEmpty()) {
+            throw new ShipmentException("Sender phone number cannot be null or empty.");
+        }
+        if (!PHONE_PATTERN.matcher(this.senderPhone.trim()).matches()) {
+            throw new ShipmentException("Sender phone number must be 10-15 digits.");
+        }
+
+        if (this.recipientName == null || this.recipientName.trim().isEmpty()) {
+            throw new ShipmentException("Recipient name cannot be null or empty.");
+        }
+        if (this.recipientName.trim().length() < 3) {
+            throw new ShipmentException("Recipient name must be at least 3 characters long.");
+        }
+
+        if (this.recipientPhone == null || this.recipientPhone.trim().isEmpty()) {
+            throw new ShipmentException("Recipient phone number cannot be null or empty.");
+        }
+        if (!PHONE_PATTERN.matcher(this.recipientPhone.trim()).matches()) {
+            throw new ShipmentException("Recipient phone number must be 10-15 digits.");
+        }
+
+        if (this.parcels == null) {
+            throw new ShipmentException("Parcel list cannot be null (can be empty).");
+        }
+        for (Parcel parcel : this.parcels) {
+            if (parcel == null) {
+                throw new ShipmentException("Shipment contains a null parcel entry.");
+            }
+            try {
+                parcel.validate();
+            } catch (ParcelException e) {
+                throw new ShipmentException("Shipment contains an invalid parcel (ID: " + parcel.getId() + "): " + e.getMessage(), e);
+            }
+        }
+
+        if (this.statusLogs == null) {
+            throw new ShipmentException("Status log list cannot be null (can be empty).");
+        }
+    }
 
 	@Override
     public boolean equals(Object o) {

@@ -1,7 +1,6 @@
 package com.labpro.repository;
 
 import java.util.List;
-
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.ParcelStatus;

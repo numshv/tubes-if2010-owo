@@ -1,17 +1,18 @@
 package com.labpro.controller;
 
+import com.labpro.util.EventBus;
+import com.labpro.service.notification.NotificationService;
+
 public abstract class BaseController {
 
     protected EventBus eventBus;
     protected NotificationService notificationService;
 
-    public handleException(Exception e) {
+    public void handleException(Exception e) {
         // TODO: Implementasi metode ini
-        return null;
     }
 
-    protected publishEvent(String eventType, Object data) {
+    protected void publishEvent(String eventType, Object data) {
         // TODO: Implementasi metode ini
-        return null;
     }
 }

@@ -3,13 +3,12 @@ package com.labpro.repository;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
-
 import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
 
-public class ShipmentRepository {
+public class ShipmentRepository extends BaseRepository<Shipment> {
 
     public ShipmentRepository() {
         // TODO: Implementasi konstruktor default

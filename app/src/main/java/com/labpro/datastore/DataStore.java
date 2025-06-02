@@ -2,6 +2,8 @@ package com.labpro.datastore;
 
 import java.util.HashMap;
 import java.util.Map;
+import com.labpro.repository.BaseRepository;
+import com.labpro.model.base.Model; untuk T extends Model
 
 import com.labpro.model.base.Model;
 import com.labpro.model.entity.Courier;
@@ -18,7 +20,7 @@ import com.labpro.repository.UserRepository;
 public class DataStore {
 
     private static DataStore instance = new DataStore();
-    private Map<Class, DataStoreAdapter> adapters;
+    private Map<Class<? extends Model>, DataStoreAdapter<? extends Model>> adapters; // Perbaikan tipe generic
     private String basePath;
     private String format;
 

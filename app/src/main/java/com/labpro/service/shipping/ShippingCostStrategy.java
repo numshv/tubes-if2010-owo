@@ -1,14 +1,10 @@
 package com.labpro.service.shipping;
 
+import com.labpro.model.entity.Shipment;
+
 public interface ShippingCostStrategy {
 
-    public calculateCost(Shipment shipment) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public double  calculateCost(Shipment shipment);
 
-    public getStrategyName() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public String getStrategyName();
 }
