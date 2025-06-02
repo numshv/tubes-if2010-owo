@@ -17,7 +17,7 @@
             <children>
                 <HBox styleClass="header-container" alignment="CENTER_LEFT">
                     <VBox>
-                        <Label text="Dasbor Kurir" styleClass="dashboard-title"/>
+                        <Label text="Courier Dashboard" styleClass="dashboard-title"/>
                         <Label text="Berikut adalah daftar pengiriman yang ditugaskan kepada Anda." styleClass="dashboard-subtitle"/>
                     </VBox>
                     <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT">
@@ -29,6 +29,9 @@
                     <children>
                         <HBox styleClass="card-header" alignment="CENTER_LEFT">
                             <Label text="Daftar Pengiriman" styleClass="card-title" />
+                            <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT">
+                                <fx:include fx:id="tipeFilter" source="../components/TipeFilter.fxml"/>
+                            </HBox>
                             <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT">
                                 <fx:include fx:id="statusFilter" source="../components/StatusFilter.fxml"/>
                             </HBox>
