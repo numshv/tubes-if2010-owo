@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
-public class AdminNavbarController implements Initializable {
+public class CourierAdminNavbarController implements Initializable {
 
     @FXML
     private Label logoLabel;
@@ -58,7 +58,7 @@ public class AdminNavbarController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Set initial active tab
-        setActiveTab(manajemenPengirimanBtn);
+        setActiveTab(manajemenKurirBtn);
 
         // Set placeholder user data
         userNameLabel.setText("M. Edo. R.");
