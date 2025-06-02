@@ -56,10 +56,6 @@ public class ShipmentRepository extends BaseRepository<Shipment> {
         return shipmentsByDateRange;
     }
 
-    public Collection<? extends Shipment> search(SearchCriteria criteria) {
-        return null;
-    }
-
     public long countByStatus(ShipmentStatus status) {
         long count = 0;
         for (Shipment shipment : entities) {

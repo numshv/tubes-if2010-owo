@@ -1,12 +1,46 @@
 package com.labpro.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.labpro.datastore.DataStoreAdapter;
 import com.labpro.model.base.Model;
+import com.labpro.model.entity.Courier;
 
 
 public abstract class BaseRepository<T extends Model> {
     protected DataStoreAdapter<T> dataAdapter;
     protected List<T> entities;
+
+    public List<T> findAll(){
+        return this.entities;
+    }
+
+    public Optional<T> findById(String id){
+        for (T entity : entities) {
+            if (entity.getId().equalsIgnoreCase(id)) {
+                return Optional.of(entity);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public boolean update(T entity, String id){
+        Optional<T> optionalEntity = findById(id);
+        if (optionalEntity.isPresent()) {
+            int index = entities.indexOf(optionalEntity.get());
+            entities.set(index, entity);
+            return true;
+        }
+        return false; // Not found 
+    }
+
+    public boolean delete(String id) {
+        Optional<T> optionalEntity = findById(id);
+        if (optionalEntity.isPresent()) {
+            entities.remove(optionalEntity.get());
+            return true;
+        }
+        return false; // Not found
+    }
 }

@@ -1,4 +1,4 @@
-package com.labpro.model.entity;
+oupackage com.labpro.model.entity;
 
 import com.labpro.exception.ShipmentException;
 import com.labpro.model.enums.*;
