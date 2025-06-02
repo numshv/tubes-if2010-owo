@@ -36,7 +36,7 @@
               AnchorPane.topAnchor="55.0" AnchorPane.rightAnchor="0.0">
             <children>
                 <!-- Settings Option -->
-                <HBox styleClass="menu-item" onMouseClicked="#onSettingsClicked">
+                <HBox styleClass="menu-item" onMouseClicked="#onSettingsClicked" fx:id="settingsButton">
                     <children>
                         <ImageView fx:id="settingsIcon" fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
                             <image>
@@ -51,7 +51,7 @@
                 <Separator styleClass="menu-separator" />
 
                 <!-- Switch Account Option -->
-                <HBox styleClass="menu-item" onMouseClicked="#onSwitchAccountClicked">
+                <HBox styleClass="menu-item" onMouseClicked="#onSwitchAccountClicked" fx:id="switchAccountButton">
                     <children>
                         <ImageView fx:id="switchAccountIcon" fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
                             <image>

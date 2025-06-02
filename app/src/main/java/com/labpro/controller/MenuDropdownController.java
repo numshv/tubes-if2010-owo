@@ -1,19 +1,23 @@
 package com.labpro.controller;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Node; // Import Node
 import javafx.scene.Parent; // Import Parent
 import javafx.scene.Scene; // Import Scene
 import javafx.scene.control.Button;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.image.ImageView;
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.ParallelTransition;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.input.MouseEvent;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
@@ -24,6 +28,12 @@ public class MenuDropdownController implements Initializable {
 
     @FXML
     private VBox dropdownMenu;
+
+    @FXML
+    private HBox settingsButton;
+
+    @FXML
+    private HBox switchAccountButton;
 
     @FXML
     private ImageView menuIcon; // Pastikan path gambar FXML untuk ini benar
@@ -141,20 +151,34 @@ public class MenuDropdownController implements Initializable {
     private void onSettingsClicked(MouseEvent event) {
         // Handle settings click
         System.out.println("Settings clicked");
-        hideDropdown();
+//        hideDropdown();
 
         // Add your settings logic here
         // For example: openSettingsDialog();
+
     }
 
     @FXML
     private void onSwitchAccountClicked(MouseEvent event) {
         // Handle switch account click
         System.out.println("Switch Account clicked");
-        hideDropdown();
 
-        // Add your switch account logic here
-        // For example: openAccountSwitcher();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main.fxml"));
+            Parent mainViewRoot = loader.load();
+            MainViewController mainController = loader.getController();
+
+            // Load the shipment view into the center of the main layout
+            mainController.setView("/fxml/auth/LoginView.fxml");
+
+            // Switch the scene ONCE, but stay in the same stage for future view changes
+            Stage stage = (Stage) settingsButton.getScene().getWindow();
+            stage.setScene(new Scene(mainViewRoot));
+            stage.setMaximized(true);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     // Metode setupClickAwayHandler() dan isClickInsideDropdown() yang lama sudah tidak diperlukan
