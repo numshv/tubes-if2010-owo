@@ -4,23 +4,11 @@ import java.util.List;
 
 public interface DataStoreAdapter<T> {
 
-    public read(String filePath) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public List<T> read(String filePath);
 
-    public write(String filePath, List<T> data) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public void write(String filePath, List<T> data);
 
-    public getFormat() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public String getFormat();
 
-    public validateData(List<T> data) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+    public boolean validateData(List<T> data);
 }

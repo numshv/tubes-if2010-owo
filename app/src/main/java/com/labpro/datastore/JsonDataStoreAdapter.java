@@ -12,7 +12,7 @@ public class JsonDataStoreAdapter<T> implements DataStoreAdapter {
         // TODO: Implementasi konstruktor default
     }
 
-    public read(String filePath) {
+    public List<T> read(String filePath) {
         // TODO: Implementasi metode ini
         return null;
     }

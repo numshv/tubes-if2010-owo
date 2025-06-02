@@ -1,27 +1,33 @@
 package com.labpro.repository;
 
-public class ParcelRepository {
+import java.util.List;
+
+import com.labpro.model.entity.Parcel;
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.enums.ParcelStatus;
+
+public class ParcelRepository extends BaseRepository<Parcel>{
 
     public ParcelRepository() {
         // TODO: Implementasi konstruktor default
     }
 
-    public findUnassigned() {
+    public List<Parcel> findUnassigned() {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public findByStatus(ParcelStatus status) {
+    public List<Parcel> findByStatus(ParcelStatus status) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public findByShipment(Shipment shipment) {
+    public List<Parcel> findByShipment(Shipment shipment) {
         // TODO: Implementasi metode ini
         return null;
     }
 
-    public findByItemType(String itemType) {
+    public List<Parcel> findByItemType(String itemType) {
         // TODO: Implementasi metode ini
         return null;
     }

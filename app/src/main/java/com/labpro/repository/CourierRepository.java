@@ -1,28 +1,44 @@
 package com.labpro.repository;
 
-public class CourierRepository {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.labpro.model.entity.Courier;
+
+public class CourierRepository extends BaseRepository<Courier> {
 
     public CourierRepository() {
-        // TODO: Implementasi konstruktor default
+        // this.dataAdapter = new DataStoreAdapter<>(Courier.class); // xml or json
+        this.entities = new ArrayList<>();
     }
 
-    public findByName(String name) {
-        // TODO: Implementasi metode ini
-        return null;
+    public Optional<Courier> findById(String id) {
+        for (Courier courier : entities) {
+            if (courier.getId().equalsIgnoreCase(id)) {
+                return Optional.of(courier);
+            }
+        }
+        return Optional.empty();
     }
 
-    public findActive() {
-        // TODO: Implementasi metode ini
-        return null;
+    public List<Courier> findActive() {
+        List<Courier> activeCouriers = new ArrayList<>();
+        for (Courier courier : entities) {
+            if (courier.isActive()) {
+                activeCouriers.add(courier);
+            }
+        }
+        return activeCouriers;
     }
 
-    public findAvailable() {
-        // TODO: Implementasi metode ini
-        return null;
-    }
-
-    public softDelete(String id) {
-        // TODO: Implementasi metode ini
-        return null;
+    public boolean softDelete(String id) {
+        Optional<Courier> optionalCourier = findById(id);
+        if (optionalCourier.isPresent()) {
+            Courier courier = optionalCourier.get();
+            courier.setActive(false);
+            return true;
+        }
+        return false; // Not found
     }
 }
