@@ -82,6 +82,28 @@ public class Courier implements Model, SoftDeletable {
 		return this.deletedAt;
 	}
 
+    public void setGender(Gender gender) {
+        if (gender == null) {
+            throw new IllegalArgumentException("Courier gender cannot be null.");
+        }
+        this.gender = gender;
+    }
+
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = (photoPath == null || photoPath.trim().isEmpty()) ? null : photoPath.trim();
+    }
+
+    public void setBirthDate(LocalDate birthDate) {
+        if (birthDate == null) {
+            throw new IllegalArgumentException("Courier birth date cannot be null.");
+        }
+        if (birthDate.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Courier birth date cannot be in the future.");
+        }
+        this.birthDate = birthDate;
+    }
+
+
     @Override
     public void validate() throws CourierException {
         if (this.id == null || this.id.trim().isEmpty()) {
