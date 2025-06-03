@@ -3,54 +3,49 @@ package com.labpro.model.user;
 import java.util.Objects;
 
 import com.labpro.exception.LogisticsException;
+import com.labpro.exception.ValidationException;
 import com.labpro.model.enums.UserRole;
 
 public class AdminUser extends User {
 
-    // adminLevel dihapus
+    public static final String FIXED_ADMIN_ID = "AD0001";
 
     /**
      * Konstruktor untuk AdminUser.
-     * Hanya akan ada satu admin dalam sistem.
+     * Admin hanya ada satu dengan ID tetap "AD0001".
      * @param username Username untuk admin, tidak boleh null atau kosong.
      */
     public AdminUser(String username) {
-        super(username, UserRole.ADMIN); // Panggil constructor superclass dengan role ADMIN
+        // Memanggil konstruktor User yang menerima ID secara eksplisit
+        super(FIXED_ADMIN_ID, username, UserRole.ADMIN);
     }
 
-    // getAdminLevel() dan setAdminLevel() dihapus
-
-    /**
-     * Mengecek apakah admin memiliki izin tertentu.
-     * Karena hanya ada satu admin dengan hak penuh, metode ini akan selalu true
-     * untuk permission string yang valid.
-     * @param permission Izin yang dicek.
-     * @return true jika permission valid, false jika tidak.
-     */
     public boolean hasPermission(String permission) {
-        // Jika admin punya semua hak, cukup periksa apakah permission stringnya valid.
         return permission != null && !permission.trim().isEmpty();
     }
 
     @Override
     public void validate() throws LogisticsException {
-        super.validate(); // Panggil validasi dari kelas User
-        // Tidak ada validasi spesifik tambahan untuk AdminUser jika adminLevel dihapus
-        // dan tidak ada atribut lain.
+        super.validate(); // Panggil validasi dasar dari User
+        if (!FIXED_ADMIN_ID.equals(this.getId())) {
+            throw new ValidationException("AdminUser ID is invalid. Expected: " + FIXED_ADMIN_ID + ", Got: " + this.getId());
+        }
+        // Pastikan juga role adalah ADMIN (meskipun sudah di-set di constructor)
+        if (this.getRole() != UserRole.ADMIN) {
+            throw new ValidationException("AdminUser role must be ADMIN.");
+        }
     }
 
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
-        // Kesamaan hanya berdasarkan ID dari superclass User, karena tidak ada field tambahan.
-        User that = (User) obj; // Bisa cast ke User jika hanya membandingkan atribut User
+        User that = (User) obj; // Cukup cast ke User jika kesamaan hanya berdasarkan ID
         return Objects.equals(getId(), that.getId());
     }
 
     @Override
     public int hashCode() {
-        // Hanya berdasarkan hashCode dari superclass (yang berbasis ID)
         return super.hashCode();
     }
 }
