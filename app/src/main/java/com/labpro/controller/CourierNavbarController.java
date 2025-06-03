@@ -1,5 +1,9 @@
 package com.labpro.controller;
 
+import java.io.IOException;
+import java.net.URL;
+import java.util.ResourceBundle;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -11,23 +15,10 @@ import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
 
-import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
-
 public class CourierNavbarController implements Initializable {
 
     @FXML
     private Label logoLabel;
-
-    @FXML
-    private Button manajemenPengirimanBtn;
-
-    @FXML
-    private Button manajemenKurirBtn;
-
-    @FXML
-    private Button manajemenParselBtn;
 
     @FXML
     private Label userNameLabel;
@@ -41,14 +32,13 @@ public class CourierNavbarController implements Initializable {
     @FXML
     private Button hamburgerBtn;
 
-
     @Override
     public void initialize(URL location, ResourceBundle resources) {
 
         // Set placeholder user data
         userNameLabel.setText("M. Edo. R.");
-    }
 
+    }
 
 
     /**
@@ -72,6 +62,14 @@ public class CourierNavbarController implements Initializable {
     }
 
 
+    /**
+     * Add hover effect to navigation buttons
+     */
+    private void addHoverEffect(Button button) {
+        // Hover effects are now handled by CSS
+        // This method can be kept for any additional JavaScript-like interactions
+        // or removed if not needed
+    }
 
     /**
      * Load a new scene (alternative approach for navigation)

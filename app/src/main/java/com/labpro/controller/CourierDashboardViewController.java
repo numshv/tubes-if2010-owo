@@ -1,24 +1,27 @@
 package com.labpro.controller;
 
-import com.labpro.controller.PaginationController;
-import com.labpro.controller.StatusFilter;
+import java.net.URL;
+import java.util.ResourceBundle;
+
 import com.labpro.model.entity.ShipmentRow;
 import com.labpro.service.threading.Clock;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
-import javafx.geometry.Pos;
-
-import java.net.URL;
-import java.util.ResourceBundle;
 
 public class CourierDashboardViewController implements Initializable {
 
@@ -170,7 +173,7 @@ public class CourierDashboardViewController implements Initializable {
     }
 
     private void setupPagination() {
-        int itemsPerPage = 8; // Tentukan berapa item per halaman
+        int itemsPerPage = 11; // item per halaman
         int totalPages = (int) Math.ceil((double) masterData.size() / itemsPerPage);
         paginationControlController.updatePaging(totalPages, 1);
 

@@ -9,23 +9,23 @@
 .header-container {
   -fx-alignment: center-left;
   -fx-spacing: 20px;
-  -fx-padding: 0 0 24px 0;
+  -fx-padding: 0 0 10px 0;
 }
 
 .dashboard-title {
-  -fx-font-size: 32px;
+  -fx-font-size: 40px;
   -fx-font-weight: bold;
   -fx-text-fill: #8257bf; /* Warna ungu dari desain */
-  -fx-font-family: "System Bold";
+  -fx-font-family: "Inter";
 }
 
 .dashboard-subtitle {
-  -fx-font-size: 14px;
+  -fx-font-size: 20px;
   -fx-text-fill: #6b7280;
 }
 
 .clock-label {
-  -fx-font-size: 24px;
+  -fx-font-size: 30px;
   -fx-font-weight: 500;
   -fx-text-fill: #374151;
 }
@@ -33,19 +33,19 @@
 .shipment-list-card {
   -fx-background-color: #ffffff;
   -fx-background-radius: 12px;
-  -fx-padding: 24px;
+  -fx-padding: 15px 24px 24px 24px;
   -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 10, 0, 0, 2);
   -fx-spacing: 15px; /* Jarak antar elemen di dalam card */
 }
 
 .card-header {
   -fx-alignment: center-left;
-  -fx-padding: 0 0 16px 0;
+  /* -fx-padding: 0 0 16px 0; */
   -fx-spacing: 20px; /* Jarak antara judul dan filter/search */
 }
 
 .card-title {
-  -fx-font-size: 20px;
+  -fx-font-size: 25px;
   -fx-font-weight: bold;
   -fx-text-fill: #111827;
 }
@@ -56,6 +56,7 @@
   -fx-border-width: 1px;
   -fx-border-radius: 8px; /* Rounded corners for the table */
   -fx-background-insets: 0;
+  /* -fx-margin: 10px 0 0 0; */
 }
 
 .shipment-table .column-header-background {
@@ -66,20 +67,21 @@
 .shipment-table .filler {
   -fx-background-color: transparent;
   -fx-border-color: transparent transparent #e5e7eb transparent; /* Bottom border for headers */
-  -fx-padding: 10px 12px;
 }
 
 .shipment-table .column-header .label {
-  -fx-font-size: 13px;
+  -fx-font-size: 15px;
   -fx-font-weight: 600; /* Semibold */
-  -fx-text-fill: #4b5563; /* Darker gray text */
+  -fx-text-fill: #000000; /* Darker gray text */
+  -fx-padding: 12px 5px;
 }
 
 .shipment-table .table-cell {
-  -fx-padding: 12px 12px;
+  -fx-padding: 6px 5px;
   -fx-border-color: transparent transparent #e5e7eb transparent; /* Bottom border for cells */
-  -fx-font-size: 13px;
-  -fx-text-fill: #374151;
+  -fx-font-size: 15px;
+  -fx-text-fill: #000000;
+  /* -fx-alignment: center-left; */
 }
 
 .shipment-table .table-row-cell:empty {
@@ -90,12 +92,12 @@
 }
 
 .shipment-table .placeholder .label {
-  -fx-font-size: 14px;
-  -fx-text-fill: #6b7280;
+  -fx-font-size: 15px;
+  -fx-text-fill: #000000;
 }
 
 .status-label {
-  -fx-padding: 6px 12px;
+  -fx-padding: 3px 10px;
   -fx-border-radius: 5px;
   -fx-background-radius: 5px;
   -fx-text-fill: #000000;
@@ -128,12 +130,12 @@
   -fx-border-radius: 6px;
   -fx-background-radius: 6px;
   -fx-font-size: 12px;
-  -fx-padding: 4px 8px;
+  /* -fx-padding: 4px 8px; */
   -fx-pref-width: 140px; /* Sesuaikan lebar */
 }
 
 .shipment-table .combo-box .arrow-button {
-  -fx-padding: 6px 8px;
+  -fx-padding: 3px 8px;
 }
 
 .shipment-table .combo-box:hover {
@@ -143,7 +145,7 @@
 /* Styling untuk Tombol Ikon di kolom "Parcels" */
 .icon-button {
   -fx-background-color: transparent;
-  -fx-padding: 5px;
+  /* -fx-padding: 3px; */
   -fx-cursor: hand;
   -fx-border-radius: 50%;
 }
