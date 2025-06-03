@@ -10,7 +10,9 @@
 
 <StackPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.labpro.controller.SearchbarController"
-           stylesheets="@../../css/Searchbar.css">
+           stylesheets="@../../css/Searchbar.css"
+           styleClass="searchbar-container"
+           fx:id="searchbarContainer">
 
     <TextField fx:id="searchField"
                promptText="Cari ..."

@@ -6,12 +6,12 @@
 <?import javafx.scene.layout.*?>
 
 <HBox xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1 "
-      fx:controller="com.labpro.controller.AdminNavbarController"
+      fx:controller="com.labpro.controller.CourierAdminNavbarController"
       alignment="CENTER_LEFT" spacing="20.0"
       prefHeight="60.0" maxWidth="Infinity"
       stylesheets="@../../css/AdminNavbar.css"
       style="-fx-background-color: white;"
-    styleClass="navbar-container">
+      styleClass="navbar-container">
 
     <children>
         <!-- Logo Section -->
@@ -28,9 +28,9 @@
         <HBox alignment="CENTER_LEFT" styleClass="nav-section">
             <children>
                 <Button fx:id="manajemenPengirimanBtn" text="Manajemen pengiriman"
-                        onAction="#handleManajemenPengiriman" styleClass="nav-button, active" />
+                        onAction="#handleManajemenPengiriman" styleClass="nav-button, inactive" />
                 <Button fx:id="manajemenKurirBtn" text="Manajemen kurir"
-                        onAction="#handleManajemenKurir" styleClass="nav-button, inactive" />
+                        onAction="#handleManajemenKurir" styleClass="nav-button, active" />
                 <Button fx:id="manajemenParselBtn" text="Manajemen parsel"
                         onAction="#handleManajemenParsel" styleClass="nav-button, inactive" />
             </children>

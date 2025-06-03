@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
-public class AdminNavbarController implements Initializable {
+public class CourierAdminNavbarController implements Initializable {
 
     @FXML
     private Label logoLabel;
@@ -58,7 +58,7 @@ public class AdminNavbarController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Set initial active tab
-        setActiveTab(manajemenPengirimanBtn);
+        setActiveTab(manajemenKurirBtn);
 
         // Set placeholder user data
         userNameLabel.setText("M. Edo. R.");
@@ -85,9 +85,25 @@ public class AdminNavbarController implements Initializable {
         if (navigationListener != null) {
             navigationListener.onNavigate(NavigationPage.MANAJEMEN_PENGIRIMAN);
         }
-        // Alternative: Direct scene switching
-        // loadScene("ManajemenPengiriman.fxml", event);
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main.fxml"));
+            Parent mainViewRoot = loader.load();
+            MainViewController mainController = loader.getController();
+
+            // Load the shipment view into the center of the main layout
+            mainController.setView("/fxml/shipment/ShipmentManagementView.fxml");
+
+            // Switch the scene ONCE, but stay in the same stage for future view changes
+            Stage stage = (Stage) manajemenPengirimanBtn.getScene().getWindow();
+            stage.setScene(new Scene(mainViewRoot));
+            stage.setMaximized(true);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
+
+
 
     /**
      * Handle Manajemen Kurir navigation
@@ -100,6 +116,24 @@ public class AdminNavbarController implements Initializable {
         }
         // Alternative: Direct scene switching
         // loadScene("ManajemenKurir.fxml", event);
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main.fxml"));
+            Parent mainViewRoot = loader.load();
+            MainViewController mainController = loader.getController();
+
+            // Load the shipment view into the center of the main layout
+            mainController.setView("/fxml/courier/CourierManagementView.fxml");
+
+            // Switch the scene ONCE, but stay in the same stage for future view changes
+            Stage stage = (Stage) manajemenPengirimanBtn.getScene().getWindow();
+            stage.setScene(new Scene(mainViewRoot));
+            stage.setMaximized(true);
+            System.out.println("clicked kurir");
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -113,6 +147,23 @@ public class AdminNavbarController implements Initializable {
         }
         // Alternative: Direct scene switching
         // loadScene("ManajemenParsel.fxml", event);
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main.fxml"));
+            Parent mainViewRoot = loader.load();
+            MainViewController mainController = loader.getController();
+
+            // Load the shipment view into the center of the main layout
+            mainController.setView("/fxml/parcel/ParcelManagementView.fxml");
+
+            // Switch the scene ONCE, but stay in the same stage for future view changes
+            Stage stage = (Stage) manajemenPengirimanBtn.getScene().getWindow();
+            stage.setScene(new Scene(mainViewRoot));
+            stage.setMaximized(true);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     /**

@@ -32,25 +32,20 @@ public class LoginViewController implements Initializable {
     @FXML
     private void handleLogin() {
         try {
-            // Load the ShipmentManagementView
-            FXMLLoader loader = new FXMLLoader();
-            loader.setLocation(getClass().getResource("/fxml/shipment/ShipmentManagementView.fxml"));
-            Parent root = loader.load();
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main.fxml"));
+            Parent mainViewRoot = loader.load();
+            MainViewController mainController = loader.getController();
 
-            // Get current stage
+            // Load the shipment view into the center of the main layout
+            mainController.setView("/fxml/shipment/ShipmentManagementView.fxml");
+
+            // Switch the scene ONCE, but stay in the same stage for future view changes
             Stage stage = (Stage) loginBtn.getScene().getWindow();
-
-            // Create new scene with the shipment management view
-            Scene scene = new Scene(root);
-            stage.setScene(scene);
-            stage.setTitle("OWO - Shipment Management");
-
-            // Optional: maximize the window for the main view
+            stage.setScene(new Scene(mainViewRoot));
             stage.setMaximized(true);
 
         } catch (IOException e) {
             e.printStackTrace();
-            System.err.println("Error loading ShipmentManagementView.fxml");
         }
     }
 }
