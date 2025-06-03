@@ -1,0 +1,66 @@
+/* Latar belakang utama */
+.root {
+  -fx-background-color: #f8f9fa; /* Warna abu-abu sangat muda */
+}
+
+/* Menu navigasi di kiri */
+.settings-nav-menu {
+  -fx-background-color: #ffffff;
+  -fx-padding: 30px 20px;
+  -fx-min-width: 220px;
+  -fx-border-color: transparent #e0e0e0 transparent transparent; /* Garis pemisah di kanan */
+  -fx-border-width: 1px;
+}
+
+/* Tombol navigasi (User Profile, Plugins) */
+.settings-nav-menu .nav-button {
+  -fx-background-color: transparent;
+  -fx-font-size: 16px;
+  -fx-text-fill: #555555;
+  -fx-font-weight: 500;
+  -fx-padding: 12px 15px;
+  -fx-background-radius: 8px;
+  -fx-border-radius: 8px;
+  -fx-alignment: center-left;
+  -fx-cursor: hand;
+  -fx-pref-width: 180px;
+}
+
+.settings-nav-menu .nav-button:hover {
+  -fx-background-color: #f0f0f0;
+}
+
+/* Style untuk tombol yang sedang aktif */
+.settings-nav-menu .nav-button.active {
+  -fx-background-color: #e8e1f5; /* Warna ungu muda */
+  -fx-text-fill: #8257bf; /* Warna ungu */
+  -fx-font-weight: bold;
+}
+
+/* Tombol kembali */
+.back-button {
+  -fx-background-color: transparent;
+  -fx-font-size: 15px;
+  -fx-text-fill: #777777;
+  -fx-cursor: hand;
+  -fx-alignment: center-left;
+}
+
+.back-button:hover {
+  -fx-text-fill: #000000;
+}
+
+/* Area konten di kanan */
+.content-area {
+  -fx-padding: 30px 40px;
+  -fx-background-color: #f8f9fa;
+}
+
+/* Kontainer untuk form (akan digunakan nanti) */
+.form-container {
+  -fx-background-color: #ffffff;
+  -fx-padding: 30px;
+  -fx-background-radius: 12px;
+  -fx-border-radius: 12px;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.06), 10, 0, 0, 2);
+}
