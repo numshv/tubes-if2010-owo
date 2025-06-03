@@ -6,8 +6,10 @@ import java.util.ResourceBundle;
 import com.labpro.model.entity.ShipmentRow;
 import com.labpro.service.threading.Clock;
 
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
@@ -41,32 +43,36 @@ public class CourierDashboardViewController implements Initializable {
     @FXML private TableColumn<ShipmentRow, String> penerimaColumn;
     @FXML private TableColumn<ShipmentRow, String> alamatColumn;
     @FXML private TableColumn<ShipmentRow, String> statusColumn;
-    @FXML private TableColumn<ShipmentRow, Void> editStatusColumn;
-    @FXML private TableColumn<ShipmentRow, Void> parcelsColumn;
+    @FXML private TableColumn<ShipmentRow, ShipmentRow> editStatusColumn;
+    @FXML private TableColumn<ShipmentRow, ShipmentRow> parcelsColumn;
 
-    // List untuk menampung data yang akan ditampilkan di tabel
+    // Daftar masterData menampung semua data asli dari sumber.
     private final ObservableList<ShipmentRow> masterData = FXCollections.observableArrayList();
+    
+    // FilteredList akan membungkus masterData dan menangani logika filter secara otomatis.
+    private FilteredList<ShipmentRow> filteredData;
     private Clock clock;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Panggil semua metode setup untuk inisialisasi UI
         setupClock();
+        
+        loadMockData();
+
+        // 1. Bungkus masterData dengan FilteredList. Awalnya, tampilkan semua (p -> true).
+        filteredData = new FilteredList<>(masterData, p -> true);
+
+        // 2. Setup listener filter untuk mengubah aturan (predicate) pada FilteredList.
         setupFilter();
+        
+        // 3. Setup UI lainnya.
         setupTableColumns();
         setupTableStyling();
         
-        // Muat data contoh ke dalam tabel
-        loadMockData();
-        
-        // Setup paginasi setelah data dimuat
+        // 4. Setup paginasi yang sekarang akan bekerja dengan filteredData.
         setupPagination();
     }
 
-    /**
-     * Membuat data contoh (dummy) untuk ditampilkan di tabel.
-     * Ini memungkinkan pengembangan UI tanpa menyentuh logika backend.
-     */
     private void loadMockData() {
         masterData.add(new ShipmentRow("INV001", "John Doe", "Caringin no. 31, Kota Bandung", "Waiting Courier"));
         masterData.add(new ShipmentRow("INV002", "Jane Smith", "Jl. Sudirman Kav. 5, Bandung", "Shipped"));
@@ -82,26 +88,73 @@ public class CourierDashboardViewController implements Initializable {
     }
     
     /**
-     * Mengatur semua kolom tabel, termasuk sel kustom untuk status, edit, dan parsel.
+     * Mengatur listener filter untuk mengubah predicate dari FilteredList.
      */
+    private void setupFilter() {
+        statusFilterController.setOnFilterChanged(selectedStatus -> {
+            // Ubah aturan filter (predicate) dari FilteredList
+            filteredData.setPredicate(shipmentRow -> {
+                // Jika filter "Semua" atau null, tampilkan semua baris
+                if (selectedStatus == null || selectedStatus.equals("All")) {
+                    return true;
+                }
+                
+                return shipmentRow.statusProperty().get().equalsIgnoreCase(selectedStatus);
+            });
+            
+            setupPagination();
+        });
+    }
+
+    /**
+     * Mengatur paginasi berdasarkan ukuran filteredData.
+     */
+    private void setupPagination() {
+        int itemsPerPage = 11;
+        int totalPages = (int) Math.ceil((double) filteredData.size() / itemsPerPage);
+        totalPages = Math.max(totalPages, 1); 
+
+        paginationControlController.updatePaging(totalPages, 1);
+
+        paginationControlController.setOnPageChange(newPage -> {
+            updateTablePage(newPage, itemsPerPage);
+        });
+
+        updateTablePage(1, itemsPerPage);
+    }
+
+    /**
+     * Memperbarui item di dalam tabel berdasarkan halaman yang dipilih dari filteredData.
+     */
+    private void updateTablePage(int page, int itemsPerPage) {
+        int fromIndex = (page - 1) * itemsPerPage;
+        int toIndex = Math.min(fromIndex + itemsPerPage, filteredData.size());
+
+        if (fromIndex < filteredData.size()) {
+            shipmentTable.setItems(FXCollections.observableArrayList(filteredData.subList(fromIndex, toIndex)));
+        } else {
+            shipmentTable.setItems(FXCollections.emptyObservableList());
+        }
+    }
+
     private void setupTableColumns() {
-        // Kaitkan kolom dengan properti di kelas ShipmentRow
         noResiColumn.setCellValueFactory(new PropertyValueFactory<>("noResi"));
         penerimaColumn.setCellValueFactory(new PropertyValueFactory<>("penerima"));
         alamatColumn.setCellValueFactory(new PropertyValueFactory<>("alamat"));
         statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
 
-        // Kustomisasi sel untuk kolom "Status" agar memiliki warna
         statusColumn.setCellFactory(column -> new TableCell<ShipmentRow, String>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
                     setGraphic(null);
+                    setText(null);
                 } else {
                     Label statusLabel = new Label(item.replace("_", " "));
-                    statusLabel.getStyleClass().addAll("status-label", "status-" + item.toLowerCase());
-                    String cssSuffix = item.toLowerCase().replace(" ", "_"); 
+                    String cssSuffix = item.toLowerCase().replace(" ", "_");
+                    statusLabel.getStyleClass().clear();
+                    statusLabel.getStyleClass().add("status-label");
                     statusLabel.getStyleClass().add("status-" + cssSuffix);
                     setGraphic(statusLabel);
                     setAlignment(Pos.CENTER);
@@ -109,107 +162,75 @@ public class CourierDashboardViewController implements Initializable {
             }
         });
 
-        // Kustomisasi sel untuk kolom "Edit Status" agar berisi ComboBox
-        editStatusColumn.setCellFactory(column -> new TableCell<ShipmentRow, Void>() {
+        // --- Perubahan untuk editStatusColumn ---
+        editStatusColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue()));
+        editStatusColumn.setCellFactory(column -> new TableCell<ShipmentRow, ShipmentRow>() {
             private final ComboBox<String> comboBox = new ComboBox<>(
                 FXCollections.observableArrayList("Waiting Courier", "Shipped", "Arrived", "Failed")
             );
 
-            {
+            { 
                 comboBox.setOnAction(event -> {
                     String selectedStatus = comboBox.getValue();
-                    if (getTableRow() != null && getTableRow().getItem() != null && selectedStatus != null) {
-                        ShipmentRow shipmentRow = getTableRow().getItem();
-                        
-                        shipmentRow.statusProperty().set(selectedStatus);        
-                        System.out.println("Status untuk No. Resi " + shipmentRow.noResiProperty().get() + " diperbarui menjadi: " + selectedStatus);
+                    // 'getItem()' sekarang mengacu pada ShipmentRow yang diterima oleh updateItem
+                    ShipmentRow shipmentRow = getItem(); 
+                    if (shipmentRow != null && selectedStatus != null) {
+                        shipmentRow.statusProperty().set(selectedStatus);
                     }
                 });
             }
 
             @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty) {
+            protected void updateItem(ShipmentRow shipmentRowItem, boolean empty) { // Parameter item sekarang adalah ShipmentRow
+                super.updateItem(shipmentRowItem, empty);
+                if (empty || shipmentRowItem == null) {
                     setGraphic(null);
                 } else {
-                    comboBox.setPromptText("Ubah Status");
+                    comboBox.setValue(shipmentRowItem.statusProperty().get());
                     setGraphic(comboBox);
                     setAlignment(Pos.CENTER);
                 }
             }
         });
 
-        // Kustomisasi sel untuk kolom "Parcels" agar berisi tombol ikon
-        parcelsColumn.setCellFactory(column -> new TableCell<ShipmentRow, Void>() {
+        // --- Perubahan untuk parcelsColumn ---
+        parcelsColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue()));
+        parcelsColumn.setCellFactory(column -> new TableCell<ShipmentRow, ShipmentRow>() {
             private final Button button = new Button();
-            {
-                // Gunakan try-catch untuk menangani jika ikon tidak ditemukan
+            { 
                 try {
-                    Image icon = new Image(getClass().getResourceAsStream("/images/parcel_icon.png"));
+                    Image icon = new Image(getClass().getResourceAsStream("../../../../resources/assets/parcelsIcon.png"));
                     ImageView iconView = new ImageView(icon);
                     iconView.setFitHeight(20);
                     iconView.setFitWidth(20);
                     button.setGraphic(iconView);
                     button.getStyleClass().add("icon-button");
                 } catch (Exception e) {
-                    button.setText("📦"); // Teks cadangan jika ikon gagal dimuat
+                    button.setText("📦");
                 }
             }
 
             @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                setGraphic(empty ? null : button);
-                setAlignment(Pos.CENTER);
+            protected void updateItem(ShipmentRow shipmentRowItem, boolean empty) { // Parameter item sekarang adalah ShipmentRow
+                super.updateItem(shipmentRowItem, empty);
+                if (empty || shipmentRowItem == null) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(button);
+                    setAlignment(Pos.CENTER);
+                }
             }
         });
     }
 
     private void setupTableStyling() {
         shipmentTable.setPlaceholder(new Label("Tidak ada data pengiriman untuk ditampilkan."));
-        // shipmentTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
     }
     
     private void setupClock() {
         clock = new Clock();
         clockLabel.textProperty().bind(clock.currentTimeProperty());
         clock.start();
-    }
-
-    private void setupFilter() {
-        statusFilterController.setOnFilterChanged(selectedStatus -> {
-            System.out.println("Filter status diubah menjadi: " + selectedStatus);
-            // Nanti di sini Anda akan memfilter 'masterData' dan memperbarui tabel
-        });
-    }
-
-    private void setupPagination() {
-        int itemsPerPage = 11; // item per halaman
-        int totalPages = (int) Math.ceil((double) masterData.size() / itemsPerPage);
-        paginationControlController.updatePaging(totalPages, 1);
-
-        paginationControlController.setOnPageChange(newPage -> {
-            System.out.println("Navigasi ke halaman: " + newPage);
-            updateTablePage(newPage, itemsPerPage);
-        });
-
-        // Tampilkan halaman pertama secara default
-        updateTablePage(1, itemsPerPage);
-    }
-
-    /**
-     * Memperbarui item di dalam tabel berdasarkan halaman yang dipilih.
-     */
-    private void updateTablePage(int page, int itemsPerPage) {
-        int fromIndex = (page - 1) * itemsPerPage;
-        int toIndex = Math.min(fromIndex + itemsPerPage, masterData.size());
-
-        if (fromIndex < masterData.size()) {
-            shipmentTable.setItems(FXCollections.observableArrayList(masterData.subList(fromIndex, toIndex)));
-        } else {
-            shipmentTable.setItems(FXCollections.emptyObservableList());
-        }
     }
     
     public void shutdown() {

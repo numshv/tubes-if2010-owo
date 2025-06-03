@@ -1,9 +1,10 @@
 package com.labpro.controller;
 
+import java.util.function.Consumer;
+
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
-import java.util.function.Consumer;
 
 public class StatusFilter {
 
@@ -15,8 +16,11 @@ public class StatusFilter {
     @FXML
     public void initialize() {
         statusFilterComboBox.setItems(FXCollections.observableArrayList(
-                "Menunggu Kurir", "Dikirim", "Tiba di Tujuan", "Gagal"
+                "All", "Waiting Courier", "Shipped", "Arrived", "Failed"
         ));
+        
+        statusFilterComboBox.setValue("All");
+
         statusFilterComboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
             if (onFilterChangeCallback != null) {
                 onFilterChangeCallback.accept(newVal);
