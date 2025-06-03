@@ -54,7 +54,7 @@
 .user-name {
   -fx-font-size: 16px;
   -fx-text-fill: #333333;
-  -fx-font-weight: semi-bold;
+  -fx-font-weight: 600;
   -fx-font-family: "System", "Arial", sans-serif;
 }
 

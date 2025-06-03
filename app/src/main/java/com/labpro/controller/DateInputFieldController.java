@@ -1,18 +1,18 @@
 package com.labpro.controller;
 
+import java.net.URL;
+import java.time.LocalDate;
+import java.util.ResourceBundle;
+
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.DatePicker;
 import javafx.scene.layout.StackPane;
 
-import java.net.URL;
-import java.time.LocalDate;
-import java.util.ResourceBundle;
-
 public class DateInputFieldController implements Initializable {
 
     @FXML
-    private DatePicker datePickerField;
+    public DatePicker datePickerField;
 
     @FXML
     private StackPane dateInputContainer;
@@ -55,5 +55,15 @@ public class DateInputFieldController implements Initializable {
 
     public void focusDateInputField() {
         datePickerField.requestFocus();
+    }
+
+    public void setPromptText(String prompt) {
+        if (datePickerField != null) {
+            datePickerField.setPromptText(prompt);
+        }
+    }
+    
+    public DatePicker getDatePickerField() {
+        return datePickerField;
     }
 }

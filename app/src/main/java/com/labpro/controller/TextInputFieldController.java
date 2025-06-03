@@ -1,18 +1,18 @@
 package com.labpro.controller;
 
+import java.net.URL;
+import java.util.ResourceBundle;
+
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 
-import java.net.URL;
-import java.util.ResourceBundle;
-
 public class TextInputFieldController implements Initializable {
 
     @FXML
-    private TextField textInputField;
+    public TextField textInputField;
 
     @FXML
     private StackPane textInputContainer;
@@ -120,5 +120,15 @@ public class TextInputFieldController implements Initializable {
 
     public void focusTextInputField() {
         textInputField.requestFocus();
+    }
+
+    public void setPromptText(String prompt) {
+        if (textInputField != null) {
+            textInputField.setPromptText(prompt);
+        }
+    }
+
+    public TextField getTextInputField() {
+        return textInputField;
     }
 }
