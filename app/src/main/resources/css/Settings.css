@@ -156,7 +156,6 @@
   -fx-background-color: #343a40; /* Sedikit lebih terang saat hover */
 }
 
-/* --- STYLE UNTUK PLUGIN UPLOAD (Tambahkan jika belum ada) --- */
 .plugin-upload-area {
   -fx-background-color: #f8f9fa;
   -fx-border-color: #dee2e6;
@@ -164,13 +163,14 @@
   -fx-border-style: dashed;
   -fx-border-radius: 12px;
   -fx-background-radius: 12px;
-  -fx-padding: 20px;
-  -fx-min-height: 200px; /* Beri tinggi minimal */
+  -fx-padding: 0px 20px 20px 20px; /* Padding disesuaikan */
+  -fx-min-height: 200px; /* Beri tinggi minimal yang cukup */
   -fx-cursor: hand;
+  -fx-alignment: center; /* Menengahkan konten VBox di dalamnya */
 }
 .plugin-upload-area:hover {
   -fx-background-color: #f1f3f5;
-  -fx-border-color: #8257bf;
+  -fx-border-color: #7048a9; /* Warna ungu saat hover */
 }
 
 .upload-text {

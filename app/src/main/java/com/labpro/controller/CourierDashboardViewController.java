@@ -115,6 +115,18 @@ public class CourierDashboardViewController implements Initializable {
                 FXCollections.observableArrayList("Waiting Courier", "Shipped", "Arrived", "Failed")
             );
 
+            {
+                comboBox.setOnAction(event -> {
+                    String selectedStatus = comboBox.getValue();
+                    if (getTableRow() != null && getTableRow().getItem() != null && selectedStatus != null) {
+                        ShipmentRow shipmentRow = getTableRow().getItem();
+                        
+                        shipmentRow.statusProperty().set(selectedStatus);        
+                        System.out.println("Status untuk No. Resi " + shipmentRow.noResiProperty().get() + " diperbarui menjadi: " + selectedStatus);
+                    }
+                });
+            }
+
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);

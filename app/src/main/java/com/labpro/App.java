@@ -7,45 +7,20 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 // BUAT NYOBA COURIER DASHBOARD
-// public class App extends Application {
-
-//     @Override
-//     public void start(Stage primaryStage) throws Exception {
-//         // Load the LoginView as the first screen
-//         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/SimpleLoginView.fxml"));
-//         Parent root = loader.load();
-
-//         // Set up the scene
-//         Scene scene = new Scene(root, 1280, 720);
-//         primaryStage.setTitle("OWO - Login");
-//         primaryStage.setScene(scene);
-//         primaryStage.setResizable(false); // Optional: make login window non-resizable
-//         primaryStage.centerOnScreen();
-//         primaryStage.show();
-//     }
-
-//     public static void main(String[] args) {
-//         launch(args);
-//     }
-// }
-
-
-// BUAT NYOBA SETTINGS VIEW
 public class App extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        // Ganti FXML yang di-load ke SettingsView
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/settings/SettingsView.fxml"));
+        // Load the LoginView as the first screen
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/SimpleLoginView.fxml"));
         Parent root = loader.load();
 
-        // Set up scene
+        // Set up the scene
         Scene scene = new Scene(root, 1280, 720);
-        primaryStage.setTitle("OWO - Settings (Dev)"); // Judul sementara
+        primaryStage.setTitle("OWO - Login");
         primaryStage.setScene(scene);
-        
-        // Maksimalkan window agar terlihat bagus
-        primaryStage.setMaximized(true); 
+        primaryStage.setResizable(false); // Optional: make login window non-resizable
+        primaryStage.centerOnScreen();
         primaryStage.show();
     }
 
@@ -53,6 +28,31 @@ public class App extends Application {
         launch(args);
     }
 }
+
+
+// BUAT NYOBA SETTINGS VIEW
+// public class App extends Application {
+
+//     @Override
+//     public void start(Stage primaryStage) throws Exception {
+//         // Ganti FXML yang di-load ke SettingsView
+//         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/settings/SettingsView.fxml"));
+//         Parent root = loader.load();
+
+//         // Set up scene
+//         Scene scene = new Scene(root);
+//         primaryStage.setTitle("OWO - Settings (Dev)"); // Judul sementara
+//         primaryStage.setScene(scene);
+        
+//         // Maksimalkan window agar terlihat bagus
+//         primaryStage.setMaximized(true); 
+//         primaryStage.show();
+//     }
+
+//     public static void main(String[] args) {
+//         launch(args);
+//     }
+// }
 
 // public class App extends Application {
 
