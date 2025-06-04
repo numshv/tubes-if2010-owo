@@ -5,6 +5,8 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.text.Font?>
 
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
 <BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.labpro.controller.ShipmentManagementController"
             prefWidth="1280.0" prefHeight="720.0" stylesheets="@../../css/ShipmentManagement.css" styleClass="main-container">
 
@@ -55,8 +57,56 @@
                     <VBox spacing="15" VBox.vgrow="ALWAYS" styleClass="info-container">
                         <!-- Header with Add Button -->
                         <HBox alignment="CENTER_LEFT" spacing="10" HBox.hgrow="ALWAYS">
-                            <Label text="Daftar Kurir" styleClass="section-title">
+                            <Label text="Daftar Pengiriman" styleClass="section-title">
                             </Label>
+                            <Label text="Filter by: " >
+                                <font>
+                                    <Font size="15"/>
+                                </font>
+                            </Label>
+                            <HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" alignment="CENTER_LEFT" spacing="10">
+                                <children>
+                                    <!-- <Label text="Filter Status:" styleClass="filter-label" /> -->
+                                    <ComboBox fx:id="tipeFilterComboBox" promptText="Semua tipe" />
+                                </children>
+                            </HBox>
+                            <HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" alignment="CENTER_LEFT" spacing="10">
+                                <children>
+                                    <!-- <Label text="Filter Status:" styleClass="filter-label" /> -->
+                                    <ComboBox fx:id="statusFilterComboBox" promptText="Semua status" />
+                                </children>
+                            </HBox>
+                            <StackPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+                                       stylesheets="@../../css/Searchbar.css"
+                                       styleClass="searchbar-container"
+                                       fx:id="searchbarContainer">
+
+                                <TextField fx:id="searchField"
+                                           promptText="Cari ..."
+                                           styleClass="search-field">
+                                    <font>
+                                        <Font size="14.0" />
+                                    </font>
+                                </TextField>
+
+                                <HBox alignment="CENTER_RIGHT" mouseTransparent="true">
+                                    <padding>
+                                        <Insets right="15.0" />
+                                    </padding>
+
+                                    <ImageView fx:id="searchIcon"
+                                               fitHeight="20.0"
+                                               fitWidth="20.0"
+                                               preserveRatio="true"
+                                               styleClass="search-icon"
+                                               mouseTransparent="false">
+                                        <image>
+                                            <Image url="@../../assets/SearchIcon.png" />
+                                        </image>
+                                    </ImageView>
+                                </HBox>
+
+                            </StackPane>
                             <Region HBox.hgrow="ALWAYS"/>
                             <Button fx:id="addButton" text="Add" styleClass="add-button" onAction="#handleAddShipment">
                                 <font>
