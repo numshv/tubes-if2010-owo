@@ -64,18 +64,120 @@
                                     <Font size="15"/>
                                 </font>
                             </Label>
-                            <HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" alignment="CENTER_LEFT" spacing="10">
+
+                            <!-- Custom Tipe Filter Dropdown -->
+                            <AnchorPane prefWidth="150.0" prefHeight="35.0" maxWidth="150.0" maxHeight="35.0"
+                                        minWidth="150.0" minHeight="35.0" stylesheets="@../../css/CustomDropdown.css">
                                 <children>
-                                    <!-- <Label text="Filter Status:" styleClass="filter-label" /> -->
-                                    <ComboBox fx:id="tipeFilterComboBox" promptText="Semua tipe" />
+                                    <!-- Dropdown Button -->
+                                    <StackPane prefWidth="150.0" prefHeight="35.0" styleClass="dropdown-button-container"
+                                               AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0"
+                                               AnchorPane.rightAnchor="0.0" AnchorPane.bottomAnchor="0.0">
+                                        <Button fx:id="tipeFilterButton" mnemonicParsing="false" onAction="#toggleTipeDropdown"
+                                                styleClass="filter-dropdown-button" text="Semua tipe"
+                                                prefWidth="150.0" maxWidth="150.0" alignment="CENTER_LEFT">
+                                            <graphic>
+                                                <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+                                                    <ImageView fx:id="tipeDropdownIcon" fitHeight="12.0" fitWidth="12.0"
+                                                               pickOnBounds="true" preserveRatio="true">
+                                                        <image>
+                                                            <Image url="@../../assets/DropdownDownIcon.png" />
+                                                        </image>
+                                                    </ImageView>
+                                                </HBox>
+                                            </graphic>
+                                        </Button>
+                                    </StackPane>
+
+                                    <!-- Dropdown Menu -->
+                                    <VBox fx:id="tipeDropdownMenu" styleClass="dropdown-menu" visible="false" managed="false"
+                                          prefWidth="150.0" maxWidth="150.0"
+                                          AnchorPane.topAnchor="40.0" AnchorPane.leftAnchor="0.0">
+                                        <children>
+                                            <HBox styleClass="menu-item" onMouseClicked="#onTipeAllClicked" fx:id="tipeAllOption">
+                                                <children>
+                                                    <Label text="Semua tipe" styleClass="menu-label" />
+                                                </children>
+                                            </HBox>
+                                            <HBox styleClass="menu-item" onMouseClicked="#onTipeRegularClicked" fx:id="tipeRegularOption">
+                                                <children>
+                                                    <Label text="Regular" styleClass="menu-label" />
+                                                </children>
+                                            </HBox>
+                                            <HBox styleClass="menu-item" onMouseClicked="#onTipeExpressClicked" fx:id="tipeExpressOption">
+                                                <children>
+                                                    <Label text="Express" styleClass="menu-label" />
+                                                </children>
+                                            </HBox>
+                                            <HBox styleClass="menu-item" onMouseClicked="#onTipeSameDayClicked" fx:id="tipeSameDayOption">
+                                                <children>
+                                                    <Label text="Same Day" styleClass="menu-label" />
+                                                </children>
+                                            </HBox>
+                                        </children>
+                                    </VBox>
                                 </children>
-                            </HBox>
-                            <HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" alignment="CENTER_LEFT" spacing="10">
+                            </AnchorPane>
+
+                            <!-- Custom Status Filter Dropdown -->
+                            <AnchorPane prefWidth="150.0" prefHeight="35.0" maxWidth="150.0" maxHeight="35.0"
+                                        minWidth="150.0" minHeight="35.0" stylesheets="@../../css/CustomDropdown.css">
                                 <children>
-                                    <!-- <Label text="Filter Status:" styleClass="filter-label" /> -->
-                                    <ComboBox fx:id="statusFilterComboBox" promptText="Semua status" />
+                                    <!-- Dropdown Button -->
+                                    <StackPane prefWidth="150.0" prefHeight="35.0" styleClass="dropdown-button-container"
+                                               AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0"
+                                               AnchorPane.rightAnchor="0.0" AnchorPane.bottomAnchor="0.0">
+                                        <Button fx:id="statusFilterButton" mnemonicParsing="false" onAction="#toggleStatusDropdown"
+                                                styleClass="filter-dropdown-button" text="Semua status"
+                                                prefWidth="150.0" maxWidth="150.0" alignment="CENTER_LEFT">
+                                            <graphic>
+                                                <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+                                                    <ImageView fx:id="statusDropdownIcon" fitHeight="12.0" fitWidth="12.0"
+                                                               pickOnBounds="true" preserveRatio="true">
+                                                        <image>
+                                                            <Image url="@../../assets/DropdownDownIcon.png" />
+                                                        </image>
+                                                    </ImageView>
+                                                </HBox>
+                                            </graphic>
+                                        </Button>
+                                    </StackPane>
+
+                                    <!-- Dropdown Menu -->
+                                    <VBox fx:id="statusDropdownMenu" styleClass="dropdown-menu" visible="false" managed="false"
+                                          prefWidth="150.0" maxWidth="150.0"
+                                          AnchorPane.topAnchor="40.0" AnchorPane.leftAnchor="0.0">
+                                        <children>
+                                            <HBox styleClass="menu-item" onMouseClicked="#onStatusAllClicked" fx:id="statusAllOption">
+                                                <children>
+                                                    <Label text="Semua status" styleClass="menu-label" />
+                                                </children>
+                                            </HBox>
+                                            <HBox styleClass="menu-item" onMouseClicked="#onStatusPendingClicked" fx:id="statusPendingOption">
+                                                <children>
+                                                    <Label text="Pending" styleClass="menu-label" />
+                                                </children>
+                                            </HBox>
+                                            <HBox styleClass="menu-item" onMouseClicked="#onStatusInTransitClicked" fx:id="statusInTransitOption">
+                                                <children>
+                                                    <Label text="In Transit" styleClass="menu-label" />
+                                                </children>
+                                            </HBox>
+                                            <HBox styleClass="menu-item" onMouseClicked="#onStatusDeliveredClicked" fx:id="statusDeliveredOption">
+                                                <children>
+                                                    <Label text="Delivered" styleClass="menu-label" />
+                                                </children>
+                                            </HBox>
+                                            <HBox styleClass="menu-item" onMouseClicked="#onStatusCancelledClicked" fx:id="statusCancelledOption">
+                                                <children>
+                                                    <Label text="Cancelled" styleClass="menu-label" />
+                                                </children>
+                                            </HBox>
+                                        </children>
+                                    </VBox>
                                 </children>
-                            </HBox>
+                            </AnchorPane>
+
                             <StackPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
                                        stylesheets="@../../css/Searchbar.css"
                                        styleClass="searchbar-container"
