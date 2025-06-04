@@ -2,7 +2,9 @@ package com.labpro.datastore;
 
 import java.util.List;
 
-public interface DataStoreAdapter<T> {
+import com.labpro.model.base.Model;
+
+public interface DataStoreAdapter<T extends Model> {
 
     public List<T> read(String filePath);
 

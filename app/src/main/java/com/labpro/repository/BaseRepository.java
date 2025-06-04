@@ -5,7 +5,6 @@ import java.util.Optional;
 
 import com.labpro.datastore.DataStoreAdapter;
 import com.labpro.model.base.Model;
-import com.labpro.model.entity.Courier;
 
 
 public abstract class BaseRepository<T extends Model> {
@@ -42,5 +41,9 @@ public abstract class BaseRepository<T extends Model> {
             return true;
         }
         return false; // Not found
+    }
+
+    public boolean exists(String id) {
+        return findById(id).isPresent();
     }
 }

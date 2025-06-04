@@ -2,17 +2,16 @@ package com.labpro.datastore;
 
 import java.util.HashMap;
 import java.util.Map;
-import com.labpro.repository.BaseRepository;
-import com.labpro.model.base.Model; untuk T extends Model
 
 import com.labpro.model.base.Model;
 import com.labpro.model.entity.Courier;
-import com.labpro.model.entity.Shipment;
 import com.labpro.model.entity.Parcel;
+import com.labpro.model.entity.Shipment;
 import com.labpro.model.user.User;
 import com.labpro.repository.BaseRepository;
 import com.labpro.repository.CourierRepository;
 import com.labpro.repository.ParcelRepository;
+import com.labpro.repository.ShipmentRepository;
 import com.labpro.repository.UserRepository;
 
 
@@ -34,7 +33,7 @@ public class DataStore {
         return instance;
     }
 
-    public <T> void register(Class<T> entityClass, DataStoreAdapter<T> adapter) {
+    public <T extends Model> void register(Class<T> entityClass, DataStoreAdapter<T> adapter) {
         this.adapters.put(entityClass, adapter);
     }
 
@@ -46,6 +45,7 @@ public class DataStore {
         // TODO: Implementasi metode ini
     }
 
+    @SuppressWarnings ("unchecked")
     public <T extends Model>  BaseRepository<T> getRepository(Class<T> entityClass) {
         if (entityClass == Courier.class) return (BaseRepository<T>) new CourierRepository();
         if (entityClass == Parcel.class) return (BaseRepository<T>) new ParcelRepository();

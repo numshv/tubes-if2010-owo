@@ -36,7 +36,7 @@ public class CourierRepository extends BaseRepository<Courier> {
         Optional<Courier> optionalCourier = findById(id);
         if (optionalCourier.isPresent()) {
             Courier courier = optionalCourier.get();
-            courier.setActive(false);
+            courier.softDelete();
             return true;
         }
         return false; // Not found
