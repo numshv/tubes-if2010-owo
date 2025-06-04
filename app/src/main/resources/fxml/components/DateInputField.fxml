@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.layout.StackPane?>
+
+<StackPane xmlns="http://javafx.com/javafx/11.0.1"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.labpro.controller.DateInputFieldController"
+           stylesheets="@../../css/DateInputField.css"
+           styleClass="text-container"
+           fx:id="dateInputContainer">
+
+    <DatePicker fx:id="datePickerField"
+                promptText="Select date"
+                styleClass="text-field"/>
+
+</StackPane>

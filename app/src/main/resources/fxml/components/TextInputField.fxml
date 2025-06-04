@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.text.Font?>
+
+<StackPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.labpro.controller.TextInputFieldController"
+           stylesheets="@../../css/TextInputField.css"
+           styleClass="text-container"
+           fx:id="textInputContainer">
+
+    <TextField fx:id="textInputField"
+               promptText="Enter ..."
+               styleClass="text-field">
+        <font>
+            <Font size="14.0" />
+        </font>
+    </TextField>
+
+
+</StackPane>

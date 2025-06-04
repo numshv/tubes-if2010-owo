@@ -1,0 +1,104 @@
+
+
+/* Searchbar Container */
+.searchbar-container {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #E0E0E0;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 1);
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-max-height: 30;
+}
+
+/* Search Field */
+.search-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #333333;
+    -fx-font-size: 14px;
+    -fx-prompt-text-fill: #AAAAAA;
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
+    -fx-padding: 10 50 10 15; /* top right bottom left - extra right padding for icon */
+    -fx-background-radius: 25;
+    -fx-focus-color: transparent !important;
+    -fx-faint-focus-color: transparent !important;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+.search-field:focused {
+    -fx-background-color: transparent !important;
+    -fx-border-color: transparent !important;
+    -fx-effect: null;
+    -fx-focus-color: transparent !important;
+    -fx-faint-focus-color: transparent !important;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+/* Force remove all default TextField styling */
+.search-field > .text-input {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+.search-field:focused > .text-input {
+    -fx-background-color: transparent !important;
+    -fx-border-color: transparent !important;
+    -fx-focus-color: transparent !important;
+    -fx-faint-focus-color: transparent !important;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+/* Remove selection highlighting that might show blue */
+.search-field .text {
+    -fx-highlight-fill: rgba(130,87,191,0.2);
+    -fx-highlight-text-fill: #333333;
+}
+
+/* Search Icon */
+.search-icon {
+    -fx-opacity: 0.6;
+    -fx-cursor: hand;
+}
+
+.search-icon:hover {
+    -fx-opacity: 0.8;
+}
+
+/* Hover behavior */
+.searchbar-container:hover {
+    -fx-border-color: #CCCCCC;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 8, 0, 0, 2);
+}
+
+/* Custom focus state - only when TextField is actually focused */
+.searchbar-container.focused {
+    -fx-border-color: #8257BF !important; /* ← Tambahkan !important */
+    -fx-effect: dropshadow(gaussian, rgba(130,87,191,0.2), 8, 0, 0, 2) !important;
+}
+
+/* Remove focus when not focused */
+.searchbar-container.unfocused {
+    -fx-border-color: #E0E0E0 !important;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 1) !important;
+}
+
+/* Override untuk semua TextField */
+.text-field {
+    -fx-focus-color: transparent !important;
+    -fx-faint-focus-color: transparent !important;
+}
+
+.text-field:focused {
+    -fx-focus-color: transparent !important;
+    -fx-faint-focus-color: transparent !important;
+}
