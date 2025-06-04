@@ -5,28 +5,20 @@ import java.util.Objects;
 import com.labpro.exception.LogisticsException;
 import com.labpro.exception.ValidationException;
 import com.labpro.model.entity.Courier;
-import com.labpro.model.entity.Shipment;
+import com.labpro.model.entity.Shipment; // Assuming this is used by getAssignedShipments
 import com.labpro.model.enums.UserRole;
 
 public class CourierUser extends User {
 
     private Courier courierProfile;
 
-    private static long courierIdSequence = 0;
-
-    private static synchronized String generateNextCourierId() {
-        courierIdSequence++;
-        String sequencePart = Long.toString(courierIdSequence, 36).toUpperCase();
-        if (courierIdSequence > 1679615) { // 36^4 - 1
-            throw new IllegalStateException("CourierUser ID sequence has exceeded the 4-digit base-36 limit.");
-        }
-        String paddedSequence = String.format("%4s", sequencePart).replace(' ', '0');
-        return "CR" + paddedSequence;
-    }
+    // The ID generation (CRXXXX) is now moved to Courier.java
+    // private static long courierIdSequence = 0; // Removed
+    // private static synchronized String generateNextCourierId() { ... } // Removed
 
     public CourierUser(String username, Courier courierProfile) {
-        // Memanggil konstruktor User yang menerima ID secara eksplisit
-        super(generateNextCourierId(), username, UserRole.COURIER);
+        // Calls the User constructor that generates a "US" prefixed ID
+        super(username, UserRole.COURIER);
         if (courierProfile == null) {
             throw new IllegalArgumentException("Courier profile cannot be null during CourierUser construction.");
         }
@@ -52,21 +44,26 @@ public class CourierUser extends User {
 
     @Override
     public void validate() throws LogisticsException {
-        super.validate(); // Panggil validasi dasar dari User
-        if (this.getId() == null || !this.getId().matches("^CR[0-9A-Z]{4}$")) {
-            throw new ValidationException("CourierUser ID is invalid: " + this.getId() + ". Expected format: CRXXXX.");
+        super.validate(); // Call base User validation (checks for null/empty username, min length, role)
+
+        // Validate CourierUser ID format (now expects "US" prefix from User class)
+        // The User.validate() doesn't enforce prefix, but User.generateNextGeneralUserId() creates "USXXXX"
+        if (this.getId() == null || !this.getId().matches("^US[0-9A-Z]{4}$")) {
+            throw new ValidationException("CourierUser ID is invalid: " + this.getId() + ". Expected format: USXXXX.");
         }
+
         if (this.getRole() != UserRole.COURIER) {
+            // This check is also in User's constructor and super.validate(), but good for defense.
             throw new ValidationException("CourierUser role must be COURIER.");
         }
         if (this.courierProfile == null) {
             throw new ValidationException("Courier profile cannot be null for a CourierUser.");
         }
-        // Opsional: validasi objek courierProfile itu sendiri
+        // Optional: validate the courierProfile object itself
         // try {
-        // this.courierProfile.validate();
-        // } catch (com.labpro.exception.CourierException e) {
-        // throw new ValidationException("Associated courier profile is invalid: " + e.getUserMessage(), e);
+        //     this.courierProfile.validate();
+        // } catch (com.labpro.exception.CourierException e) { // Assuming CourierException is the correct type
+        //     throw new ValidationException("Associated courier profile is invalid: " + e.getMessage(), e);
         // }
     }
 
@@ -74,17 +71,28 @@ public class CourierUser extends User {
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
-        CourierUser that = (CourierUser) obj;
-        return Objects.equals(getId(), that.getId()) &&
-               Objects.equals(courierProfile, that.courierProfile);
+        // If equality is based on ID only (as in User class), cast to User
+        // If specific CourierUser fields are also part of equality, cast to CourierUser
+        // For consistency with User's equals (which is abstract and relies on subclasses)
+        // and AdminUser's equals (which only checks ID), we'll keep ID check.
+        // However, if courierProfile should also be part of equality for CourierUser:
+        // CourierUser that = (CourierUser) obj;
+        // return Objects.equals(getId(), that.getId()) &&
+        // Objects.equals(courierProfile, that.courierProfile);
+        // Sticking to ID-based equality for now to align with AdminUser's override.
+        User that = (User) obj;
+        return Objects.equals(getId(), that.getId());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), courierProfile);
+        // If equals checks only ID, hashCode should also be based on ID.
+        // return Objects.hash(super.hashCode(), courierProfile); // If courierProfile included in equals
+        return super.hashCode(); // Relies on User's hashCode which uses ID
     }
 
-    public static synchronized void initializeCourierIdSequence(long highestCurrentSequence) {
-        courierIdSequence = highestCurrentSequence;
-    }
+    // This method is no longer needed here as ID generation for CR is in Courier.java
+    // public static synchronized void initializeCourierIdSequence(long highestCurrentSequence) {
+    //     courierIdSequence = highestCurrentSequence;
+    // }
 }

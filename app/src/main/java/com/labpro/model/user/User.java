@@ -16,8 +16,7 @@ public abstract class User implements Model {
 
     // Sequence untuk ID User umum (prefix "US")
     private static long generalUserIdSequence = 0;
-
-    /**
+     /**
      * Konstruktor untuk User umum yang akan mendapatkan ID dengan prefix "US".
      * Dipanggil oleh subclass yang tidak memiliki strategi ID spesifik sendiri.
      * @param username Username untuk user.
