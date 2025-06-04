@@ -46,4 +46,13 @@ public abstract class BaseRepository<T extends Model> {
     public boolean exists(String id) {
         return findById(id).isPresent();
     }
+    
+    public void save(T entity) {
+        if (entity == null) {
+            return;
+        }
+        // Logika untuk menghapus entitas lama jika ID sama, lalu menambahkan entitas baru
+        entities.removeIf(e -> e.getId().equals(entity.getId()));
+        entities.add(entity);
+    }
 }

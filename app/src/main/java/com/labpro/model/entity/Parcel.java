@@ -73,6 +73,34 @@ public class Parcel implements Model {
         return this.associatedShipment != null;
     }
 
+    public void setDimensions(Dimension3D dimensions) {
+        if (dimensions == null) {
+            throw new IllegalArgumentException("Parcel dimensions cannot be null.");
+        }
+        this.dimensions = dimensions;
+    }
+
+    public void setWeight(double weight) {
+        if (weight <= 0) {
+            throw new IllegalArgumentException("Parcel weight must be greater than zero.");
+        }
+        this.weight = weight;
+    }
+
+    public void setItemType(String itemType) {
+        if (itemType == null || itemType.trim().isEmpty()) {
+            throw new IllegalArgumentException("Item type cannot be null or empty.");
+        }
+        this.itemType = itemType.trim();
+    }
+
+    public void setStatus(ParcelStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Parcel status cannot be null.");
+        }
+        this.status = status;
+    }
+
 	@Override
     public void validate() throws ParcelException {
         if (this.id == null || this.id.trim().isEmpty()) {

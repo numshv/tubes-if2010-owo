@@ -6,7 +6,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 import com.labpro.exception.CourierException;
-import com.labpro.model.base.*;
+import com.labpro.model.base.Model;
+import com.labpro.model.base.SoftDeletable;
 import com.labpro.model.enums.Gender;
 
 public class Courier implements Model, SoftDeletable {
@@ -81,6 +82,32 @@ public class Courier implements Model, SoftDeletable {
 	public LocalDateTime getDeletedAt() {
 		return this.deletedAt;
 	}
+
+    public void setGender(Gender gender) {
+        if (gender == null) {
+            throw new IllegalArgumentException("Courier gender cannot be null.");
+        }
+        this.gender = gender;
+    }
+
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = (photoPath == null || photoPath.trim().isEmpty()) ? null : photoPath.trim();
+    }
+
+    public void setBirthDate(LocalDate birthDate) {
+        if (birthDate == null) {
+            throw new IllegalArgumentException("Courier birth date cannot be null.");
+        }
+        if (birthDate.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Courier birth date cannot be in the future.");
+        }
+        this.birthDate = birthDate;
+    }
+
+    // Di dalam kelas Courier.java
+    public void setName(String name) {
+        this.name = name;
+    }
 
     @Override
     public void validate() throws CourierException {

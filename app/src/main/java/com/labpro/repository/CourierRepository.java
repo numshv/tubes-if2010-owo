@@ -3,6 +3,7 @@ package com.labpro.repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors; // Ditambahkan untuk findActive alternatif
 
 import com.labpro.model.entity.Courier;
 
@@ -10,26 +11,38 @@ public class CourierRepository extends BaseRepository<Courier> {
 
     public CourierRepository() {
         // this.dataAdapter = new DataStoreAdapter<>(Courier.class); // xml or json
-        this.entities = new ArrayList<>();
+        // entities diinisialisasi di BaseRepository jika tidak di-override di sini
+        // Jika Anda ingin inisialisasi spesifik di sini, pastikan BaseRepository mengizinkannya
+        // atau panggil super() jika BaseRepository memiliki konstruktor yang sesuai.
+        // Untuk saat ini, kita asumsikan BaseRepository menangani inisialisasi 'entities'.
+        // Jika 'entities' di BaseRepository adalah protected, maka baris berikut valid:
+        if (this.entities == null) { // Hanya inisialisasi jika belum oleh superclass
+             this.entities = new ArrayList<>();
+        }
     }
 
-    public Optional<Courier> findByName(String name) {
-        for (Courier courier : entities) {
-            if (courier.getName().equalsIgnoreCase(name)) {
-                return Optional.of(courier);
-            }
+    /**
+     * Mencari kurir berdasarkan nama (case-insensitive).
+     * @param name Nama kurir yang dicari.
+     * @return Optional Courier jika ditemukan.
+     */
+    public Optional<Courier> findByName(String name) { //
+        if (name == null) {
+            return Optional.empty();
         }
-        return Optional.empty();
+        return this.entities.stream()
+                .filter(courier -> name.equalsIgnoreCase(courier.getName()))
+                .findFirst();
     }
 
-    public List<Courier> findActive() {
-        List<Courier> activeCouriers = new ArrayList<>();
-        for (Courier courier : entities) {
-            if (courier.isActive()) {
-                activeCouriers.add(courier);
-            }
-        }
-        return activeCouriers;
+    /**
+     * Mencari semua kurir yang aktif.
+     * @return List Courier yang aktif.
+     */
+    public List<Courier> findActive() { //
+        return this.entities.stream()
+                .filter(Courier::isActive)
+                .collect(Collectors.toList());
     }
 
     public boolean softDelete(String id) {
