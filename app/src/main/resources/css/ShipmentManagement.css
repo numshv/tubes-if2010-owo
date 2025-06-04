@@ -56,7 +56,7 @@
 .section-title {
     -fx-text-fill: #2d3436;
     -fx-font-weight: bold;
-    -fx-font-size: 70;
+    -fx-font-size: 70; /* Note: This was 70, FXML has it smaller for the table header. Assuming this is for a larger page title if used elsewhere */
 }
 
 /* Add Button */
@@ -151,10 +151,39 @@
     -fx-padding: 12 12 12 12;
     -fx-border-color: transparent;
     -fx-font-size: 13px;
+    -fx-alignment: CENTER; /* Default alignment for cells */
 }
 
+/* Styles for Tipe and Status labels in Table Cells */
+.cell-status-label, .cell-tipe-label {
+    -fx-padding: 4px 10px; /* Increased padding for better appearance */
+    -fx-background-radius: 6px; /* Slightly more rounded corners */
+    -fx-font-size: 11px;   /* Slightly smaller font for fitting in cells */
+    -fx-font-weight: bold; /* Make text bold */
+    -fx-alignment: CENTER;
+    -fx-text-alignment: CENTER;
+    -fx-pref-width: 100px; /* Give a preferred width to help with consistency */
+    -fx-max-width: Region.USE_PREF_SIZE;
+}
+
+/* Status Colors */
+.status-menunggu-konfirmasi { -fx-background-color: #FFBF69; -fx-text-fill: #6B4226; } /* Amber-ish */
+.status-diproses { -fx-background-color: #ADD8E6; -fx-text-fill: #243E36; } /* Light Blue */
+.status-menunggu-kurir { -fx-background-color: #FFEE93; -fx-text-fill: #5C5324; } /* Pale Yellow */
+.status-dikirim { -fx-background-color: #A0C4FF; -fx-text-fill: #1A2A47; } /* Sky Blue */
+.status-tiba-di-tujuan { -fx-background-color: #9BF09B; -fx-text-fill: #2A5B2A; } /* Light Green */
+.status-gagal { -fx-background-color: #FFADAD; -fx-text-fill: #7D2E2E; } /* Light Red/Pink */
+.status-default { -fx-background-color: #E0E0E0; -fx-text-fill: #333333; } /* Default Grey */
+
+
+/* Tipe Colors */
+.tipe-internasional { -fx-background-color: #C7B9FF; -fx-text-fill: #3C2F68; } /* Lavender */
+.tipe-domestik { -fx-background-color: #BDE0FE; -fx-text-fill: #284B63; } /* Light Sky Blue */
+.tipe-default { -fx-background-color: #E0E0E0; -fx-text-fill: #333333; } /* Default Grey */
+
+
 /* Action Buttons in Table */
-.edit-button {
+.edit-button { /* This class was in the original CSS but not used in FXML/Controller for table actions */
     -fx-background-color: transparent;
     -fx-text-fill: #0984e3;
     -fx-cursor: hand;
@@ -166,7 +195,7 @@
     -fx-background-color: #e8f4fd;
 }
 
-.delete-button {
+.delete-button { /* This class was in the original CSS but not used in FXML/Controller for table actions */
     -fx-background-color: transparent;
     -fx-text-fill: #e17055;
     -fx-cursor: hand;
@@ -223,9 +252,9 @@
     -fx-border-width: 1;
     -fx-border-radius: 10;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 1);
-    -fx-min-height: 30;
-    -fx-pref-height: 30;
-    -fx-max-height: 30;
+    -fx-min-height: 30; /* Was 30, FXML Button is 35, ensure consistency or check */
+    -fx-pref-height: 35; /* Matched to filter button height from FXML */
+    -fx-max-height: 35; /* Matched to filter button height from FXML */
 }
 
 /* Search Field */
@@ -236,8 +265,8 @@
     -fx-font-size: 14px;
     -fx-prompt-text-fill: #AAAAAA;
     -fx-font-family: "Segoe UI", Arial, sans-serif;
-    -fx-padding: 10 50 10 15; /* top right bottom left - extra right padding for icon */
-    -fx-background-radius: 25;
+    -fx-padding: 8 40 8 15; /* Adjusted padding: top/bottom 8, right for icon 40, left 15 */
+    -fx-background-radius: 25; /* This might conflict with parent's radius if not carefully managed */
     -fx-focus-color: transparent !important;
     -fx-faint-focus-color: transparent !important;
     -fx-background-insets: 0;
@@ -324,6 +353,7 @@
         -fx-font-size: 28px;
     }
 
+    /* Section title in FXML is small, this rule for 18px seems fine if it applies elsewhere */
     .section-title {
         -fx-font-size: 18px;
     }
@@ -336,13 +366,13 @@
 
 @media screen and (max-width: 768px) {
     .content-container {
-        -fx-padding: 0 15 15 15;
+        -fx-padding: 0 15 15 15; /* FXML padding is 30, this will override for smaller screens */
     }
 
     .greeting-label {
         -fx-font-size: 24px;
     }
-
+    /* Section title in FXML is small, this rule for 16px seems fine if it applies elsewhere */
     .section-title {
         -fx-font-size: 16px;
     }
