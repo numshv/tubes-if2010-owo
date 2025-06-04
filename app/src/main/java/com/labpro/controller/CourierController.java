@@ -1,285 +1,317 @@
 package com.labpro.controller;
 
+import java.time.LocalDate; // untuk Comparator birthDate
 import java.util.ArrayList;
-import java.util.Collections; //
-import java.util.Comparator; //
-import java.util.List; //
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors; //
+import java.util.stream.Collectors;
 
 import com.labpro.dto.CourierDTO;
-import com.labpro.exception.CourierException; //
-import com.labpro.exception.NotFoundException; //
+import com.labpro.exception.AuthenticationException; // Ditambahkan untuk authenticateCourier
+import com.labpro.exception.CourierException;
+import com.labpro.exception.NotFoundException;
 import com.labpro.exception.ValidationException;
 import com.labpro.model.entity.Courier;
 import com.labpro.model.enums.Direction;
 import com.labpro.model.user.CourierUser;
+import com.labpro.model.user.User; // Diperlukan untuk notifikasi
 import com.labpro.repository.CourierRepository;
 import com.labpro.repository.UserRepository;
 import com.labpro.service.notification.NotificationService;
 import com.labpro.util.EventBus;
 import com.labpro.util.Order;
-import com.labpro.util.Page; //
-import com.labpro.util.Pageable; //
+import com.labpro.util.Page;
+import com.labpro.util.Pageable;
 import com.labpro.util.Sort;
 
 public class CourierController extends BaseController {
 
-    private CourierRepository courierRepository; //
-    private UserRepository userRepository; //
+    private CourierRepository courierRepository;
+    private UserRepository userRepository; // Untuk autentikasi kurir
 
     /**
      * Konstruktor untuk CourierController.
      * @param courierRepository Repository untuk entitas Courier.
-     * @param userRepository Repository untuk entitas User (opsional, bisa null).
-     * @param eventBus EventBus instance, diteruskan ke BaseController.
-     * @param notificationService NotificationService instance, diteruskan ke BaseController.
+     * @param userRepository Repository untuk entitas User.
+     * @param eventBus EventBus instance.
+     * @param notificationService NotificationService instance.
      */
     public CourierController(CourierRepository courierRepository, UserRepository userRepository,
                              EventBus eventBus, NotificationService notificationService) {
-        super(eventBus, notificationService); 
+        super(eventBus, notificationService);
         
         if (courierRepository == null) {
-            throw new IllegalArgumentException("CourierRepository cannot be null.");
+            throw new IllegalArgumentException("CourierRepository tidak boleh null.");
         }
         this.courierRepository = courierRepository;
-        this.userRepository = userRepository; 
+        this.userRepository = userRepository; // userRepository bisa null jika authenticateCourier tidak digunakan
+    }
+    
+    // Konstruktor Default
+    public CourierController() {
+        super();
+        this.courierRepository = new CourierRepository(); // Contoh
+        this.userRepository = new UserRepository(); // Contoh
+    }
+
+    // Setters
+    public void setCourierRepository(CourierRepository courierRepository) {
+        if (courierRepository == null) {
+            throw new IllegalArgumentException("CourierRepository tidak boleh null.");
+        }
+        this.courierRepository = courierRepository;
+    }
+
+    public void setUserRepository(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
     /**
-     * Membuat kurir baru berdasarkan data dari DTO.
-     * @param courierDTO Data Transfer Object yang berisi informasi kurir baru.
-     * @return Objek Courier yang telah dibuat dan disimpan.
-     * @throws ValidationException jika data DTO tidak valid atau validasi Courier gagal.
-     * @throws CourierException jika terjadi kesalahan spesifik saat pembuatan Courier.
+     * Membuat kurir baru.
+     * @param courierDTO DTO dengan data kurir.
+     * @return Courier yang baru dibuat.
+     * @throws ValidationException jika data tidak valid.
+     * @throws CourierException jika ada error spesifik kurir.
      */
-    public Courier createCourier(CourierDTO courierDTO) throws ValidationException, CourierException { //
+    public Courier createCourier(CourierDTO courierDTO) throws ValidationException, CourierException {
         if (courierDTO == null) {
-            throw new ValidationException("CourierDTO cannot be null.");
+            throw new ValidationException("CourierDTO tidak boleh null.");
         }
-        // Validasi field wajib di DTO
-        if (courierDTO.name == null || courierDTO.name.trim().isEmpty()) {
-            throw new ValidationException("Courier name in DTO cannot be null or empty.");
+        if (courierDTO.name == null || courierDTO.name.trim().isEmpty()) { //
+            throw new ValidationException("Nama kurir pada DTO tidak boleh kosong.");
         }
-        if (courierDTO.gender == null) {
-            throw new ValidationException("Courier gender in DTO cannot be null.");
+        if (courierDTO.gender == null) { //
+            throw new ValidationException("Gender kurir pada DTO tidak boleh null.");
         }
-        if (courierDTO.birthDate == null) {
-            throw new ValidationException("Courier birth date in DTO cannot be null.");
+        if (courierDTO.birthDate == null) { //
+            throw new ValidationException("Tanggal lahir kurir pada DTO tidak boleh null.");
         }
 
         Courier courier = new Courier(
             courierDTO.name,
             courierDTO.gender,
             courierDTO.birthDate,
-            courierDTO.photoPath
+            courierDTO.photoPath //
         );
+        // Konstruktor Courier sudah memanggil validate()
 
-        try {
-            courier.validate(); 
-        } catch (CourierException e) {
-            throw new ValidationException("Courier data validation failed: " + e.getUserMessage());
+        this.courierRepository.save(courier); //
+        publishEvent("COURIER_CREATED", courier);
+        if (notificationService != null) {
+             notificationService.sendNotification("Kurir baru dibuat: " + courier.getName(), (User) null);
         }
-
-        this.courierRepository.save(courier);
-        publishEvent("COURIER_CREATED", courier); 
         return courier;
     }
 
     /**
-     * Memperbarui data kurir yang ada.
-     * @param id ID dari kurir yang akan diperbarui.
-     * @param courierDTO Data Transfer Object yang berisi informasi pembaruan.
-     * @return Objek Courier yang telah diperbarui.
-     * @throws NotFoundException jika kurir dengan ID tersebut tidak ditemukan.
-     * @throws ValidationException jika data DTO tidak valid atau validasi Courier gagal.
-     * @throws CourierException jika terjadi kesalahan spesifik saat pembaruan Courier.
+     * Memperbarui data kurir.
+     * @param id ID kurir yang akan diperbarui.
+     * @param courierDTO DTO dengan data baru.
+     * @return Courier yang telah diperbarui.
+     * @throws NotFoundException jika kurir tidak ditemukan.
+     * @throws ValidationException jika data tidak valid.
+     * @throws CourierException jika ada error spesifik kurir.
      */
-    public Courier updateCourier(String id, CourierDTO courierDTO) throws NotFoundException, ValidationException, CourierException { //
+    public Courier updateCourier(String id, CourierDTO courierDTO) throws NotFoundException, ValidationException, CourierException {
         if (id == null || id.trim().isEmpty()) {
-            throw new IllegalArgumentException("Courier ID cannot be null or empty for update.");
+            throw new IllegalArgumentException("ID Kurir tidak boleh kosong untuk pembaruan.");
         }
         if (courierDTO == null) {
-            throw new ValidationException("CourierDTO cannot be null for update.");
+            throw new ValidationException("CourierDTO tidak boleh null untuk pembaruan.");
         }
 
-        Optional<Courier> optionalCourier = this.courierRepository.findById(id);
+        Optional<Courier> optionalCourier = this.courierRepository.findById(id); //
         if (!optionalCourier.isPresent()) {
-            throw new NotFoundException("Courier", id);
+            throw new NotFoundException("Courier", id); //
         }
 
         Courier courier = optionalCourier.get();
         boolean updated = false;
 
-        if (courierDTO.name != null && !courierDTO.name.trim().isEmpty() && !courier.getName().equals(courierDTO.name)) {
-            courier.setName(courierDTO.name); 
+        if (courierDTO.name != null && !courierDTO.name.trim().isEmpty() && !courier.getName().equals(courierDTO.name.trim())) { //
+            courier.setName(courierDTO.name.trim()); //
             updated = true;
         }
-        if (courierDTO.gender != null && courier.getGender() != courierDTO.gender) {
-            courier.setGender(courierDTO.gender); 
+        if (courierDTO.gender != null && courier.getGender() != courierDTO.gender) { //
+            courier.setGender(courierDTO.gender); //
             updated = true;
         }
-        if (courierDTO.birthDate != null && !courier.getBirthDate().equals(courierDTO.birthDate)) {
-            courier.setBirthDate(courierDTO.birthDate); 
+        if (courierDTO.birthDate != null && !courier.getBirthDate().equals(courierDTO.birthDate)) { //
+            courier.setBirthDate(courierDTO.birthDate); //
             updated = true;
         }
-        if (courierDTO.photoPath != null && (courier.getPhotoPath() == null || !courier.getPhotoPath().equals(courierDTO.photoPath))) {
-             courier.setPhotoPath(courierDTO.photoPath); 
-             updated = true;
+        if (courierDTO.photoPath != null) { //
+            if (courier.getPhotoPath() == null || !courier.getPhotoPath().equals(courierDTO.photoPath.trim())) {
+                 courier.setPhotoPath(courierDTO.photoPath.trim()); //
+                 updated = true;
+            }
+        } else { // Jika DTO photoPath null, berarti ingin menghapus photoPath
+            if (courier.getPhotoPath() != null) {
+                courier.setPhotoPath(null); //
+                updated = true;
+            }
         }
 
         if (updated) {
-            try {
-                courier.validate();
-            } catch (CourierException e) {
-                throw new ValidationException("Updated courier data validation failed: " + e.getUserMessage());
+            courier.validate(); //
+            this.courierRepository.save(courier); //
+            publishEvent("COURIER_UPDATED", courier);
+            if (notificationService != null) {
+                notificationService.sendNotification("Data kurir diperbarui: " + courier.getName(), (User) null);
             }
-            this.courierRepository.save(courier);
-            publishEvent("COURIER_UPDATED", courier); 
         }
         return courier;
     }
 
     /**
-     * Melakukan soft delete pada kurir berdasarkan ID.
-     * @param id ID dari kurir yang akan di-soft delete.
-     * @throws NotFoundException jika kurir dengan ID tersebut tidak ditemukan.
+     * Melakukan soft delete pada kurir.
+     * @param id ID kurir.
+     * @throws NotFoundException jika kurir tidak ditemukan.
      */
     public void softDeleteCourier(String id) throws NotFoundException {
         if (id == null || id.trim().isEmpty()) {
-            throw new IllegalArgumentException("Courier ID cannot be null or empty for soft delete.");
+            throw new IllegalArgumentException("ID Kurir tidak boleh kosong untuk soft delete.");
         }
-        Optional<Courier> optionalCourier = this.courierRepository.findById(id);
+        Optional<Courier> optionalCourier = this.courierRepository.findById(id); //
         if (!optionalCourier.isPresent()) {
-            throw new NotFoundException("Courier", id);
+            throw new NotFoundException("Courier", id); //
         }
 
         Courier courier = optionalCourier.get();
-        if (courier.isActive()) { 
-            courier.softDelete(); 
-            this.courierRepository.save(courier); 
-            publishEvent("COURIER_DELETED", courier); 
+        if (courier.isActive()) { //
+            courier.softDelete(); //
+            this.courierRepository.save(courier); //
+            publishEvent("COURIER_SOFT_DELETED", courier);
+            if (notificationService != null) {
+                notificationService.sendNotification("Kurir di-soft delete: " + courier.getName(), (User) null);
+            }
         }
     }
     
-    /**
-     * Mengambil kurir berdasarkan ID.
-     * @param id ID kurir.
-     * @return Optional yang berisi Courier jika ditemukan, atau Optional kosong jika tidak.
-     */
     public Optional<Courier> getCourierById(String id) {
         if (id == null || id.trim().isEmpty()) {
             return Optional.empty();
         }
-        return this.courierRepository.findById(id);
+        return this.courierRepository.findById(id); //
     }
 
-    /**
-     * Mengambil semua kurir.
-     * @param includeInactive Jika true, sertakan kurir yang tidak aktif (telah di-soft delete).
-     * Jika false, hanya kembalikan kurir yang aktif.
-     * @return Daftar Courier.
-     */
     public List<Courier> getAllCouriers(boolean includeInactive) {
+        List<Courier> all = this.courierRepository.findAll(); //
         if (includeInactive) {
-            return this.courierRepository.findAll();
+            return all;
         } else {
-            return this.courierRepository.findAll().stream()
-                              .filter(Courier::isActive) 
-                              .collect(Collectors.toList());
+            return all.stream()
+                      .filter(Courier::isActive) //
+                      .filter(c -> c.getDeletedAt() == null) // Memastikan tidak soft-deleted
+                      .collect(Collectors.toList());
         }
     }
 
     /**
-     * Mengautentikasi kurir berdasarkan nama (atau username).
-     * @param name Nama atau username kurir.
+     * Mengautentikasi kurir berdasarkan nama.
+     * @param name Nama kurir (diasumsikan username).
      * @return Optional CourierUser jika autentikasi berhasil.
+     * @throws AuthenticationException jika autentikasi gagal.
      */
-    public Optional<CourierUser> authenticateCourier(String name) { //
-        if (this.userRepository != null && name != null && !name.trim().isEmpty()) {
-            Optional<Courier> courierOpt = this.courierRepository.findByName(name); 
-            if (courierOpt.isPresent()) {
-                // Menggunakan findByUsername (n kecil) dari UserRepository
-                List<com.labpro.model.user.User> users = this.userRepository.findByUsername(name); //
-                for (com.labpro.model.user.User user : users) {
-                    if (user instanceof CourierUser) {
-                        CourierUser courierUser = (CourierUser) user;
-                        if (courierUser.getCourierProfile() != null && 
-                            courierUser.getCourierProfile().getId().equals(courierOpt.get().getId())) {
-                            // TODO: Tambahkan validasi kredensial jika ada (misalnya password)
-                            // Asumsi jika user ditemukan dan profil kurir cocok, autentikasi berhasil untuk contoh ini
-                            if (courierUser.authenticate(name)) { // Atau credentials yang sesuai
-                                return Optional.of(courierUser);
-                            }
-                        }
-                    }
+    public Optional<CourierUser> authenticateCourier(String name) throws AuthenticationException {
+        if (name == null || name.trim().isEmpty()) {
+            throw new AuthenticationException("Nama kurir tidak boleh kosong untuk autentikasi.");
+        }
+        if (this.userRepository == null) {
+            throw new IllegalStateException("UserRepository tidak dikonfigurasi untuk autentikasi kurir.");
+        }
+
+        Optional<User> userOpt = this.userRepository.authenticate(name, name); // Menggunakan nama sebagai kredensial
+
+        if (userOpt.isPresent() && userOpt.get() instanceof CourierUser) {
+            CourierUser courierUser = (CourierUser) userOpt.get();
+            if (courierUser.getCourierProfile() != null && courierUser.getCourierProfile().isActive()) { //
+                 if (courierUser.isActive()) { //
+                    publishEvent("COURIER_AUTH_SUCCESS", courierUser);
+                    return Optional.of(courierUser);
+                } else {
+                    throw new AuthenticationException("Akun pengguna kurir '" + name + "' tidak aktif.");
                 }
+            } else {
+                throw new AuthenticationException("Profil kurir untuk '" + name + "' tidak aktif atau tidak terhubung.");
             }
         }
-        return Optional.empty();
+        return Optional.empty(); // Gagal autentikasi atau bukan CourierUser
     }
 
     /**
-     * Mengambil daftar kurir dengan paginasi.
-     * @param pageable Informasi paginasi (nomor halaman, ukuran halaman, sorting).
-     * @return Halaman (Page) yang berisi daftar Courier.
+     * Mendapatkan daftar kurir dengan paginasi.
+     * @param pageable Informasi paginasi.
+     * @return Halaman (Page) yang berisi Courier.
      */
-    public Page<Courier> getCouriersPaged(Pageable pageable) { //
+    public Page<Courier> getCouriersPaged(Pageable pageable) {
         if (pageable == null) {
-            pageable = new Pageable(0, 10); 
+            pageable = new Pageable(0, 10); // Default jika null
         }
 
-        List<Courier> allRelevantCouriers = this.courierRepository.findAll(); 
+        List<Courier> allCouriers = this.courierRepository.findAll(); //
+                                                                    // Anda mungkin ingin memfilter hanya yang aktif di sini
+                                                                    // tergantung kebutuhan view (misal, hanya kurir aktif untuk tugas)
+                                                                    // Jika untuk manajemen admin, semua kurir (termasuk non-aktif) mungkin relevan.
+                                                                    // Untuk contoh ini, kita ambil semua lalu biarkan view memfilter jika perlu.
 
-        Sort sort = pageable.getSort(); 
-        if (sort != null && sort.isSorted()) {
-            List<Courier> sortedCouriers = new ArrayList<>(allRelevantCouriers); 
-            for (Order order : sort.getOrders()) { 
+        Sort sort = pageable.getSort(); //
+        if (sort != null && sort.isSorted()) { //
+            List<Courier> sortedCouriers = new ArrayList<>(allCouriers);
+            for (Order order : sort.getOrders()) { //
                 Comparator<Courier> comparator = null;
-                String property = order.getProperty(); 
+                String property = order.getProperty(); //
 
-                if ("name".equalsIgnoreCase(property)) {
-                    comparator = Comparator.comparing(Courier::getName, String.CASE_INSENSITIVE_ORDER);
-                } else if ("birthDate".equalsIgnoreCase(property)) {
-                    comparator = Comparator.comparing(Courier::getBirthDate);
+                switch (property.toLowerCase()) {
+                    case "name":
+                        comparator = Comparator.comparing(Courier::getName, String.CASE_INSENSITIVE_ORDER); //
+                        break;
+                    case "birthdate":
+                        comparator = Comparator.comparing(Courier::getBirthDate, Comparator.nullsLast(LocalDate::compareTo)); //
+                        break;
+                    case "isactive":
+                        comparator = Comparator.comparing(Courier::isActive); //
+                        break;
+                    // Tambahkan case lain jika perlu
                 }
-                // Tambahkan properti lain untuk sorting jika perlu
 
                 if (comparator != null) {
-                    if (order.getDirection() == Direction.DESC) { 
+                    if (order.getDirection() == Direction.DESC) { //
                         comparator = comparator.reversed();
                     }
                     sortedCouriers.sort(comparator);
                 }
             }
-            allRelevantCouriers = sortedCouriers;
+            allCouriers = sortedCouriers;
         }
 
-        int totalElements = allRelevantCouriers.size();
-        int pageSize = pageable.getSize(); 
-        int pageNumber = pageable.getPage(); 
+        int totalElements = allCouriers.size();
+        int pageSize = pageable.getSize(); //
+        int pageNumber = pageable.getPage(); //
 
-        if (pageSize <= 0) pageSize = (totalElements > 0 && totalElements < Integer.MAX_VALUE) ? totalElements : 10; 
+        if (pageSize <= 0) pageSize = (totalElements > 0) ? totalElements : 10;
         if (pageNumber < 0) pageNumber = 0;
 
         int startIndex = pageNumber * pageSize;
         int endIndex = Math.min(startIndex + pageSize, totalElements);
 
         List<Courier> pageContent;
-        if (startIndex >= totalElements || startIndex < 0) {
+        if (startIndex >= totalElements) {
             pageContent = Collections.emptyList();
         } else {
-            pageContent = allRelevantCouriers.subList(startIndex, endIndex);
+            pageContent = allCouriers.subList(startIndex, endIndex);
         }
         
-        return new Page<>(pageContent, pageNumber, pageSize, totalElements);
+        return new Page<>(pageContent, pageNumber, pageSize, totalElements); //
     }
 
     /**
-     * Mengambil daftar kurir yang tersedia (aktif).
-     * @return Daftar Courier yang aktif.
+     * Mendapatkan daftar kurir yang aktif.
+     * @return List Courier yang aktif.
      */
-    public List<Courier> getAvailableCouriers() { //
-        return this.courierRepository.findActive(); 
+    public List<Courier> getAvailableCouriers() {
+        return this.courierRepository.findActive(); //
     }
 }

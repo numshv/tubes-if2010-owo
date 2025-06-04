@@ -14,13 +14,14 @@ import com.labpro.model.user.User;
 import com.labpro.repository.BaseRepository;
 import com.labpro.repository.CourierRepository;
 import com.labpro.repository.ParcelRepository;
+import com.labpro.repository.ShipmentRepository;
 import com.labpro.repository.UserRepository;
 
 
 //Singleton
 public class DataStore {
 
-    private static DataStore instance = new DataStore();
+    private static final DataStore instance = new DataStore();
     private Map<Class<? extends Model>, DataStoreAdapter<? extends Model>> adapters; // Perbaikan tipe generic
     private String basePath;
     private String format;
@@ -61,5 +62,13 @@ public class DataStore {
 
     public void setFormat(String format) {
         this.format = format;
+    }
+
+    public String getBasePath() {
+        return this.basePath;
+    }
+
+    public String getFormat() {
+        return this.format;
     }
 }
