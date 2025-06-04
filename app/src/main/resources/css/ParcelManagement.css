@@ -1,0 +1,183 @@
+.dashboard-root {
+  -fx-background-color: #f4f7fc; /* Warna latar belakang abu-abu muda */
+}
+
+.content-container {
+  -fx-padding: 24px 40px; /* Padding di sekitar konten utama */
+}
+
+.header-container {
+  -fx-alignment: center-left;
+  -fx-spacing: 20px;
+  -fx-padding: 0 0 10px 0;
+}
+
+.dashboard-title {
+  -fx-font-size: 40px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #8257bf; /* Warna ungu dari desain */
+  -fx-font-family: "Inter";
+}
+
+.dashboard-subtitle {
+  -fx-font-size: 20px;
+  -fx-text-fill: #6b7280;
+}
+
+.clock-label {
+  -fx-font-size: 30px;
+  -fx-font-weight: 500;
+  -fx-text-fill: #374151;
+}
+
+.shipment-list-card {
+  -fx-background-color: #ffffff;
+  -fx-background-radius: 12px;
+  -fx-padding: 15px 24px 24px 24px;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 10, 0, 0, 2);
+  -fx-spacing: 15px; /* Jarak antar elemen di dalam card */
+}
+
+.card-header {
+  -fx-alignment: center-left;
+  /* -fx-padding: 0 0 16px 0; */
+  -fx-spacing: 20px; /* Jarak antara judul dan filter/search */
+}
+
+.card-title {
+  -fx-font-size: 25px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #111827;
+}
+
+.shipment-table {
+  -fx-background-color: white;
+  -fx-border-color: #e5e7eb; /* Light gray border for the table */
+  -fx-border-width: 1px;
+  -fx-border-radius: 8px; /* Rounded corners for the table */
+  -fx-background-insets: 0;
+  /* -fx-margin: 10px 0 0 0; */
+}
+
+.shipment-table .column-header-background {
+  -fx-background-color: #f9fafb; /* Lighter background for headers */
+}
+
+.shipment-table .column-header,
+.shipment-table .filler {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent transparent #e5e7eb transparent; /* Bottom border for headers */
+}
+
+.shipment-table .column-header .label {
+  -fx-font-size: 15px;
+  -fx-font-weight: 600; /* Semibold */
+  -fx-text-fill: #000000; /* Darker gray text */
+  -fx-padding: 12px 5px;
+}
+
+.shipment-table .table-cell {
+  -fx-padding: 6px 5px;
+  -fx-border-color: transparent transparent #e5e7eb transparent; /* Bottom border for cells */
+  -fx-font-size: 15px;
+  -fx-text-fill: #000000;
+  /* -fx-alignment: center-left; */
+}
+
+.shipment-table .table-row-cell:empty {
+  -fx-background-color: white;
+}
+.shipment-table .table-row-cell:empty .table-cell {
+  -fx-border-width: 0;
+}
+
+.shipment-table .placeholder .label {
+  -fx-font-size: 15px;
+  -fx-text-fill: #000000;
+}
+
+.status-label {
+  -fx-padding: 3px 10px;
+  -fx-border-radius: 5px;
+  -fx-background-radius: 5px;
+  -fx-text-fill: #000000;
+  -fx-font-weight: 500; /* Medium weight */
+  -fx-font-size: 13px;
+  -fx-alignment: center;
+  -fx-max-width: 120px; /* Batasi lebar agar konsisten */
+  -fx-pref-width: 120px;
+}
+
+/* Warna spesifik berdasarkan status (gunakan nama kelas dari controller) */
+.status-waiting_courier {
+  -fx-background-color: #bbb3e2; /* Ungu */
+}
+.status-shipped {
+  -fx-background-color: #fffc9b; /* Kuning/Emas */
+}
+.status-arrived {
+  -fx-background-color: #b7e5b4; /* Hijau */
+}
+.status-failed {
+  -fx-background-color: #f28585; /* Merah */
+}
+/* Tambahkan status lain jika ada */
+
+/* Styling untuk ComboBox di dalam tabel (kolom "Edit Status") */
+.shipment-table .combo-box {
+  -fx-background-color: #f3f4f6; /* Light gray background */
+  -fx-border-color: #d1d5db; /* Gray border */
+  -fx-border-radius: 6px;
+  -fx-background-radius: 6px;
+  -fx-font-size: 12px;
+  /* -fx-padding: 4px 8px; */
+  -fx-pref-width: 140px; /* Sesuaikan lebar */
+}
+
+.shipment-table .combo-box .arrow-button {
+  -fx-padding: 3px 8px;
+}
+
+.shipment-table .combo-box:hover {
+  -fx-border-color: #8b5cf6; /* Ungu on hover */
+}
+
+/* Styling untuk Tombol Ikon di kolom "Parcels" */
+.icon-button {
+  -fx-background-color: transparent;
+  /* -fx-padding: 3px; */
+  -fx-cursor: hand;
+  -fx-border-radius: 50%;
+}
+
+.icon-button:hover {
+  -fx-background-color: #e5e7eb; /* Light gray hover */
+}
+
+.filter-label {
+  -fx-font-size: 14px;
+  -fx-text-fill: #6b7280;
+}
+
+.combo-box {
+  -fx-background-color: #f9fafb;
+  -fx-border-color: #e5e7eb;
+  -fx-border-radius: 8px;
+  -fx-background-radius: 8px;
+  -fx-font-size: 14px;
+}
+
+.combo-box:hover {
+  -fx-border-color: #8b5cf6;
+}
+
+/* Warna spesifik untuk status parsel */
+.status-registered {
+  -fx-background-color: #b7e5b4; /* Hijau */
+  -fx-text-fill: #000000;
+}
+
+.status-unregistered {
+  -fx-background-color: #f28585; /* Merah */
+  -fx-text-fill: #000000;
+}

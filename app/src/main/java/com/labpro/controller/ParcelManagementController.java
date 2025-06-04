@@ -1,4 +1,240 @@
 package com.labpro.controller;
 
-public class ParcelManagementController {
+import java.net.URL;
+import java.util.ResourceBundle;
+
+import com.labpro.model.entity.Parcel; // Ganti ke Parcel
+import com.labpro.service.threading.Clock;
+
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
+
+public class ParcelManagementController implements Initializable {
+
+    @FXML private BorderPane dashboardRoot;
+    @FXML private Label clockLabel;
+    @FXML private PaginationController paginationControlController;
+
+    // FXML Injections untuk Tabel Parsel
+    @FXML private TableView<Parcel> parcelTable;
+    @FXML private TableColumn<Parcel, String> idColumn;
+    @FXML private TableColumn<Parcel, String> dimensiColumn;
+    @FXML private TableColumn<Parcel, Integer> beratColumn;
+    @FXML private TableColumn<Parcel, String> jenisBarangColumn;
+    @FXML private TableColumn<Parcel, String> statusColumn;
+    @FXML private TableColumn<Parcel, Parcel> editColumn;
+    @FXML private TableColumn<Parcel, Parcel> deleteColumn;
+
+    // Menggunakan ObservableList dari Parcel
+    private final ObservableList<Parcel> masterData = FXCollections.observableArrayList();
+    private Clock clock;
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        setupClock();
+        loadMockData();
+        setupTableColumns();
+        setupPagination();
+    }
+
+    // Data diubah menjadi data parsel
+    private void loadMockData() {
+        masterData.add(new Parcel("#001", "25 x 25 x 25", 200, "Edodododododo", "Unregistered"));
+        masterData.add(new Parcel("#002", "30 x 20 x 15", 500, "Barang Elektronik", "Unregistered"));
+        masterData.add(new Parcel("#003", "15 x 10 x 5", 100, "Buku dan Dokumen", "Registered"));
+        masterData.add(new Parcel("#004", "40 x 30 x 20", 1200, "Pakaian dan Aksesoris", "Registered"));
+        masterData.add(new Parcel("#005", "20 x 20 x 20", 350, "Mainan Anak", "Unregistered"));
+        masterData.add(new Parcel("#006", "50 x 40 x 30", 2500, "Peralatan Rumah Tangga", "Registered"));
+        masterData.add(new Parcel("#007", "10 x 5 x 2", 50, "Kosmetik", "Registered"));
+        masterData.add(new Parcel("#008", "35 x 25 x 10", 800, "Makanan Kering", "Unregistered"));
+    }
+
+    private void setupPagination() {
+        int itemsPerPage = 10; // Jumlah item per halaman
+        int totalPages = (int) Math.ceil((double) masterData.size() / itemsPerPage);
+        totalPages = Math.max(totalPages, 1);
+
+        paginationControlController.updatePaging(totalPages, 1);
+        paginationControlController.setOnPageChange(newPage -> updateTablePage(newPage, itemsPerPage));
+        updateTablePage(1, itemsPerPage);
+    }
+    
+    private void updateTablePage(int page, int itemsPerPage) {
+        int fromIndex = (page - 1) * itemsPerPage;
+        int toIndex = Math.min(fromIndex + itemsPerPage, masterData.size());
+
+        if (fromIndex < masterData.size()) {
+            parcelTable.setItems(FXCollections.observableArrayList(masterData.subList(fromIndex, toIndex)));
+        } else {
+            parcelTable.setItems(FXCollections.emptyObservableList());
+        }
+    }
+
+    private void setupTableColumns() {
+        // Kolom data standar
+        idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+        dimensiColumn.setCellValueFactory(new PropertyValueFactory<>("dimensi"));
+        beratColumn.setCellValueFactory(new PropertyValueFactory<>("berat"));
+        jenisBarangColumn.setCellValueFactory(new PropertyValueFactory<>("jenisBarang"));
+        statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
+
+        idColumn.setCellFactory(column -> new TableCell<Parcel, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                    setAlignment(Pos.CENTER); // Atur perataan ke tengah
+                }
+            }
+        });
+
+        dimensiColumn.setCellFactory(column -> new TableCell<Parcel, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                    setAlignment(Pos.CENTER); // Atur perataan ke tengah
+                }
+            }
+        });
+
+        beratColumn.setCellFactory(column -> new TableCell<Parcel, Integer>() {
+            @Override
+            protected void updateItem(Integer item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item.toString());
+                    setAlignment(Pos.CENTER); // Atur perataan ke tengah
+                }
+            }
+        });
+
+        jenisBarangColumn.setCellFactory(column -> new TableCell<Parcel, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                    setAlignment(Pos.CENTER); // Atur perataan ke tengah
+                }
+            }
+        });
+
+        // Kustomisasi kolom Status dengan Label berwarna
+        statusColumn.setCellFactory(column -> new TableCell<Parcel, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    Label statusLabel = new Label(item);
+                    statusLabel.getStyleClass().add("status-label");
+                    // Menambahkan kelas CSS berdasarkan status
+                    statusLabel.getStyleClass().add("status-" + item.toLowerCase());
+                    setGraphic(statusLabel);
+                    setAlignment(Pos.CENTER);
+                }
+            }
+        });
+
+        // Kustomisasi kolom Edit dengan tombol ikon
+        editColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue()));
+        editColumn.setCellFactory(column -> new TableCell<Parcel, Parcel>() {
+            private final Button button = createIconButton("/assets/editIcon.png", "✎");
+
+            {
+                button.setOnAction(event -> {
+                    Parcel parcel = getItem();
+                    if (parcel != null) {
+                        System.out.println("Edit parcel: " + parcel.getId());
+                        // Tambahkan logika untuk membuka form edit di sini
+                    }
+                });
+            }
+
+            @Override
+            protected void updateItem(Parcel parcel, boolean empty) {
+                super.updateItem(parcel, empty);
+                setGraphic(empty ? null : button);
+                setAlignment(Pos.CENTER);
+            }
+        });
+
+        // Kustomisasi kolom Delete dengan tombol ikon
+        deleteColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue()));
+        deleteColumn.setCellFactory(column -> new TableCell<Parcel, Parcel>() {
+            private final Button button = createIconButton("/assets/deleteIcon.png", "🗑");
+
+            {
+                button.setOnAction(event -> {
+                    Parcel parcel = getItem();
+                    if (parcel != null) {
+                        System.out.println("Delete parcel: " + parcel.getId());
+                        // Tambahkan logika untuk konfirmasi dan hapus data di sini
+                        getTableView().getItems().remove(parcel);
+                    }
+                });
+            }
+            
+            @Override
+            protected void updateItem(Parcel parcel, boolean empty) {
+                super.updateItem(parcel, empty);
+                setGraphic(empty ? null : button);
+                setAlignment(Pos.CENTER);
+            }
+        });
+    }
+
+    // Helper method untuk membuat tombol ikon
+    private Button createIconButton(String iconPath, String fallbackText) {
+        Button button = new Button();
+        try {
+            Image icon = new Image(getClass().getResourceAsStream(iconPath));
+            ImageView iconView = new ImageView(icon);
+            iconView.setFitHeight(20);
+            iconView.setFitWidth(20);
+            button.setGraphic(iconView);
+            button.getStyleClass().add("icon-button");
+        } catch (Exception e) {
+            System.err.println("Icon not found: " + iconPath);
+            button.setText(fallbackText); // Teks cadangan jika ikon tidak ditemukan
+        }
+        return button;
+    }
+
+    private void setupClock() {
+        clock = new Clock();
+        clockLabel.textProperty().bind(clock.currentTimeProperty());
+        clock.start();
+    }
+    
+    public void shutdown() {
+        if (clock != null) {
+            clock.stop();
+        }
+    }
 }

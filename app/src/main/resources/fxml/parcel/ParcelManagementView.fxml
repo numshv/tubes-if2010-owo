@@ -1,20 +1,58 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.control.*?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.labpro.controller.ParcelManagementController"
-            prefWidth="1280.0" prefHeight="720.0">
-
+<BorderPane fx:id="dashboardRoot" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.ParcelManagementController" stylesheets="@../../css/ParcelManagement.css">
     <top>
-        <VBox>
-            <padding>
-                <Insets top="20" left="30" right="30" bottom="20"/>
-            </padding>
-            <fx:include source="../components/ParcelAdminNavbar.fxml" />
-        </VBox>
+        <fx:include source="../components/CourierNavbar.fxml" />
     </top>
+    <center>
+        <VBox styleClass="content-container" spacing="20">
+            <children>
+                <HBox styleClass="header-container" alignment="CENTER_LEFT">
+                    <VBox>
+                        <Label text="Daftar Parsel" styleClass="dashboard-title" />
+                        <Label text="Berikut adalah daftar parsel yang perlu dikelola." styleClass="dashboard-subtitle" />
+                    </VBox>
+                    <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT">
+                        <Label fx:id="clockLabel" styleClass="clock-label" />
+                    </HBox>
+                </HBox>
 
-
+                <VBox styleClass="shipment-list-card" VBox.vgrow="ALWAYS" spacing="15">
+                    <children>
+                        <HBox styleClass="card-header" alignment="CENTER_LEFT">
+                             <Label text="Daftar Parsel" styleClass="card-title" />
+                            <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT" spacing="10">
+                                <Button text="Add" style="-fx-background-color: #000000; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8;"/>
+                            </HBox>
+                        </HBox>
+                        
+                        <TableView fx:id="parcelTable" VBox.vgrow="ALWAYS" styleClass="shipment-table">
+                            <columns>
+                                <TableColumn fx:id="idColumn" prefWidth="110.0" text="ID" />
+                                <TableColumn fx:id="dimensiColumn" prefWidth="230.0" text="Dimensi (p x l x t)" />
+                                <TableColumn fx:id="beratColumn" prefWidth="150.0" text="Berat (gr)" />
+                                <TableColumn fx:id="jenisBarangColumn" prefWidth="350.0" text="Jenis Barang" />
+                                <TableColumn fx:id="statusColumn" prefWidth="250.0" text="Status" />
+                                <TableColumn fx:id="editColumn" prefWidth="140.0" text="Edit" />
+                                <TableColumn fx:id="deleteColumn" prefWidth="140.0" text="Delete" />
+                            </columns>
+                        </TableView>
+                        <HBox alignment="CENTER" style="-fx-padding: 10 0 0 0;">
+                            <fx:include fx:id="paginationControl" source="../components/PaginationControl.fxml" />
+                        </HBox>
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </center>
 </BorderPane>

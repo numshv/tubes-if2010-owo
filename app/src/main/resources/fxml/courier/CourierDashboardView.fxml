@@ -42,10 +42,10 @@
                         <TableView fx:id="shipmentTable" VBox.vgrow="ALWAYS" styleClass="shipment-table">
                             <columns>
                                 <TableColumn fx:id="noResiColumn" prefWidth="130.0" text="No. Resi" />
-                                <TableColumn fx:id="penerimaColumn" prefWidth="250.0" text="Penerima" />
-                                <TableColumn fx:id="alamatColumn" prefWidth="480.0" text="Alamat" />
-                                <TableColumn fx:id="statusColumn" prefWidth="180.0" text="Status" />
-                                <TableColumn fx:id="editStatusColumn" prefWidth="200.0" text="Edit Status" />
+                                <TableColumn fx:id="penerimaColumn" prefWidth="270.0" text="Penerima" />
+                                <TableColumn fx:id="alamatColumn" prefWidth="410.0" text="Alamat" />
+                                <TableColumn fx:id="statusColumn" prefWidth="220.0" text="Status" />
+                                <TableColumn fx:id="editStatusColumn" prefWidth="230.0" text="Edit Status" />
                                 <TableColumn fx:id="parcelsColumn" prefWidth="100.0" text="Parcels" />
                             </columns>
                         </TableView>
