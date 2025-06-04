@@ -183,7 +183,7 @@
 
 
 /* Action Buttons in Table */
-.edit-button { /* This class was in the original CSS but not used in FXML/Controller for table actions */
+.edit-button {
     -fx-background-color: transparent;
     -fx-text-fill: #0984e3;
     -fx-cursor: hand;
@@ -195,7 +195,7 @@
     -fx-background-color: #e8f4fd;
 }
 
-.delete-button { /* This class was in the original CSS but not used in FXML/Controller for table actions */
+.delete-button {
     -fx-background-color: transparent;
     -fx-text-fill: #e17055;
     -fx-cursor: hand;
@@ -242,8 +242,6 @@
     -fx-text-fill: white;
 }
 
-
-
 /* Searchbar Container */
 .searchbar-container {
     -fx-background-color: white;
@@ -252,9 +250,9 @@
     -fx-border-width: 1;
     -fx-border-radius: 10;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 1);
-    -fx-min-height: 30; /* Was 30, FXML Button is 35, ensure consistency or check */
-    -fx-pref-height: 35; /* Matched to filter button height from FXML */
-    -fx-max-height: 35; /* Matched to filter button height from FXML */
+    -fx-min-height: 30;
+    -fx-pref-height: 35;
+    -fx-max-height: 35;
 }
 
 /* Search Field */
@@ -265,8 +263,8 @@
     -fx-font-size: 14px;
     -fx-prompt-text-fill: #AAAAAA;
     -fx-font-family: "Segoe UI", Arial, sans-serif;
-    -fx-padding: 8 40 8 15; /* Adjusted padding: top/bottom 8, right for icon 40, left 15 */
-    -fx-background-radius: 25; /* This might conflict with parent's radius if not carefully managed */
+    -fx-padding: 8 40 8 15;
+    -fx-background-radius: 25;
     -fx-focus-color: transparent !important;
     -fx-faint-focus-color: transparent !important;
     -fx-background-insets: 0;
@@ -283,7 +281,6 @@
     -fx-border-insets: 0;
 }
 
-/* Force remove all default TextField styling */
 .search-field > .text-input {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
@@ -302,7 +299,6 @@
     -fx-border-insets: 0;
 }
 
-/* Remove selection highlighting that might show blue */
 .search-field .text {
     -fx-highlight-fill: rgba(130,87,191,0.2);
     -fx-highlight-text-fill: #333333;
@@ -318,25 +314,21 @@
     -fx-opacity: 0.8;
 }
 
-/* Hover behavior */
 .searchbar-container:hover {
     -fx-border-color: #CCCCCC;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 8, 0, 0, 2);
 }
 
-/* Custom focus state - only when TextField is actually focused */
 .searchbar-container.focused {
-    -fx-border-color: #8257BF !important; /* ← Tambahkan !important */
+    -fx-border-color: #8257BF !important;
     -fx-effect: dropshadow(gaussian, rgba(130,87,191,0.2), 8, 0, 0, 2) !important;
 }
 
-/* Remove focus when not focused */
 .searchbar-container.unfocused {
     -fx-border-color: #E0E0E0 !important;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 1) !important;
 }
 
-/* Override untuk semua TextField */
 .text-field {
     -fx-focus-color: transparent !important;
     -fx-faint-focus-color: transparent !important;
@@ -347,17 +339,42 @@
     -fx-faint-focus-color: transparent !important;
 }
 
+
+/* NEW STYLES TO HIDE TABLEVIEW SCROLLBARS */
+.shipment-table .scroll-bar:vertical,
+.shipment-table .scroll-bar:horizontal {
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+    -fx-min-width: 0;
+    -fx-min-height: 0;
+    -fx-max-width: 0;
+    -fx-max-height: 0;
+    -fx-opacity: 0;
+    -fx-padding: 0;
+}
+
+/* Optional: Hide the track and thumb explicitly */
+.shipment-table .scroll-bar:vertical .track,
+.shipment-table .scroll-bar:vertical .thumb,
+.shipment-table .scroll-bar:horizontal .track,
+.shipment-table .scroll-bar:horizontal .thumb {
+    -fx-background-color: transparent;
+}
+
+/* Optional: Hide the corner piece where scrollbars might meet */
+.shipment-table .corner {
+    -fx-background-color: transparent;
+}
+
+
 /* Responsive adjustments */
 @media screen and (max-width: 1024px) {
     .greeting-label {
         -fx-font-size: 28px;
     }
-
-    /* Section title in FXML is small, this rule for 18px seems fine if it applies elsewhere */
     .section-title {
         -fx-font-size: 18px;
     }
-
     .shipment-table .table-cell {
         -fx-font-size: 12px;
         -fx-padding: 10 8 10 8;
@@ -366,27 +383,22 @@
 
 @media screen and (max-width: 768px) {
     .content-container {
-        -fx-padding: 0 15 15 15; /* FXML padding is 30, this will override for smaller screens */
+        -fx-padding: 0 15 15 15;
     }
-
     .greeting-label {
         -fx-font-size: 24px;
     }
-    /* Section title in FXML is small, this rule for 16px seems fine if it applies elsewhere */
     .section-title {
         -fx-font-size: 16px;
     }
-
     .add-button {
         -fx-padding: 6 12 6 12;
         -fx-font-size: 11px;
     }
-
     .shipment-table .table-cell {
         -fx-font-size: 11px;
         -fx-padding: 8 6 8 6;
     }
-
     .shipment-table .column-header {
         -fx-font-size: 12px;
         -fx-padding: 12 8 12 8;
