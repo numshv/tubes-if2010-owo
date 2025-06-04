@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+
+import com.labpro.datastore.DataStoreAdapter;
 import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.ShipmentStatus;
@@ -11,9 +13,8 @@ import com.labpro.model.enums.ShipmentType;
 
 public class ShipmentRepository extends BaseRepository<Shipment> {
 
-    public ShipmentRepository() {
-        // this.dataAdapter = new DataStoreAdapter<>(Courier.class); // xml or json
-        this.entities = new ArrayList<>();
+    public ShipmentRepository(DataStoreAdapter<Shipment> dataAdapter, List<Shipment> entities) {
+        super(dataAdapter, entities);
     }
 
     public List<Shipment> findByStatus(ShipmentStatus status) {

@@ -18,8 +18,8 @@ import com.labpro.model.enums.SortOrder;
 public class ShipmentSearcher <T extends Shipment> {
     private ShipmentRepository repository;
 
-    public ShipmentSearcher() {
-        this.repository = new ShipmentRepository();
+    public ShipmentSearcher(ShipmentRepository sr) {
+        this.repository = sr;
     }
 
     public void setRepository(ShipmentRepository repository){

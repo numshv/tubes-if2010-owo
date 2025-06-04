@@ -2,15 +2,17 @@ package com.labpro.repository;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import com.labpro.datastore.DataStoreAdapter;
+import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.ParcelStatus;
 
 public class ParcelRepository extends BaseRepository<Parcel>{
 
-    public ParcelRepository() {
-        // this.dataAdapter = new DataStoreAdapter<>(Courier.class); // xml or json
-        this.entities = new ArrayList<>();
+    public ParcelRepository(DataStoreAdapter<Parcel> dataAdapter, List<Parcel> entities) {
+        super(dataAdapter, entities);
     }
 
     public List<Parcel> findUnassigned() {

@@ -11,6 +11,13 @@ public abstract class BaseRepository<T extends Model> {
     protected DataStoreAdapter<T> dataAdapter;
     protected List<T> entities;
 
+    public BaseRepository(DataStoreAdapter<T> dataAdapter, List<T> entities) {
+        this.dataAdapter = dataAdapter;
+        this.entities = entities;
+    }
+
+    
+
     public List<T> findAll(){
         return this.entities;
     }

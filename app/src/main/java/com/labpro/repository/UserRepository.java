@@ -4,14 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.labpro.datastore.DataStoreAdapter;
 import com.labpro.model.enums.UserRole;
 import com.labpro.model.user.User;
 
 public class UserRepository extends BaseRepository<User> {
 
-    public UserRepository() {
-         // this.dataAdapter = new DataStoreAdapter<>(Courier.class); // xml or json
-        this.entities = new ArrayList<>();
+    public UserRepository(DataStoreAdapter<User> dataAdapter, List<User> entities) {
+        super(dataAdapter, entities);
     }
 
     public List<User> findByUsername(String username) {
