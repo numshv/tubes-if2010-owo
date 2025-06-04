@@ -6,7 +6,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 import com.labpro.exception.CourierException;
-import com.labpro.model.base.*;
+import com.labpro.model.base.Model;
+import com.labpro.model.base.SoftDeletable;
 import com.labpro.model.enums.Gender;
 
 public class Courier implements Model, SoftDeletable {
@@ -103,6 +104,10 @@ public class Courier implements Model, SoftDeletable {
         this.birthDate = birthDate;
     }
 
+    // Di dalam kelas Courier.java
+    public void setName(String name) {
+        this.name = name;
+    }
 
     @Override
     public void validate() throws CourierException {

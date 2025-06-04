@@ -42,4 +42,13 @@ public abstract class BaseRepository<T extends Model> {
         }
         return false; // Not found
     }
+
+    public void save(T entity) {
+        if (entity == null) {
+            return;
+        }
+        // Logika untuk menghapus entitas lama jika ID sama, lalu menambahkan entitas baru
+        entities.removeIf(e -> e.getId().equals(entity.getId()));
+        entities.add(entity);
+    }
 }
