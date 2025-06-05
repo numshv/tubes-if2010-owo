@@ -33,10 +33,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.ResourceBundle;
+import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -179,24 +176,18 @@ public class ShipmentManagementController implements Initializable {
                 "Jl. Malioboro No. 77, Yogyakarta, DI Yogyakarta, Pusat Oleh-Oleh dan Budaya Jawa yang Kental"
         };
 
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 25; i++) {
             shipments.add(new Shipment(
                     "SH" + String.format("%03d", i + 1),
                     addresses[i % addresses.length],
                     tipes[i % tipes.length],
                     statuses[i % statuses.length],
                     String.format("%02d-06-2024", (i % 5) + 1),
-                    String.format("%02d-06-2024", (i % 5) + 2)
-            ));
-        }
-        for (int i = 10; i < 25; i++) {
-            shipments.add(new Shipment(
-                    "SH" + String.format("%03d", i + 1),
-                    addresses[i % addresses.length] + " (Tambahan " + (i + 1) + ")",
-                    tipes[i % tipes.length],
-                    statuses[i % statuses.length],
-                    String.format("%02d-06-2024", (i % 5) + 3),
-                    String.format("%02d-06-2024", (i % 5) + 4)
+                    String.format("%02d-06-2024", (i % 5) + 2),
+                    "Edododododo",
+                    "0888888",
+                    "Edodododo",
+                    "99999999"
             ));
         }
         return shipments;
@@ -658,10 +649,50 @@ public class ShipmentManagementController implements Initializable {
         allShipments.add(shipment); applyFilters();
     }
 
+    public static class Parcel{
+        private String id;
+        private Double panjangDimensi;
+        private Double lebarDimensi;
+        private Double tinggiDimensi;
+        private Double berat;
+        private String jenisBarang;
+
+        public Parcel(){
+            id = "0001";
+            panjangDimensi = 2.0;
+            lebarDimensi = 2.0;
+            tinggiDimensi = 2.0;
+            berat = 2.0;
+            jenisBarang = "Elektronik";
+        }
+
+        public String getId() {return id;}
+        public Double getPanjangDimensi() {return panjangDimensi;}
+        public Double getLebarDimensi() {return lebarDimensi;}
+        public Double getTinggiDimensi() {return tinggiDimensi;}
+        public Double getBerat() {return berat;}
+        public String getJenisBarang() {return jenisBarang;}
+    }
+
     public static class Shipment { /* ... (no changes) ... */
         private String id; private String alamat; private String tipe; private String status; private String tglKirim; private String tglDiperbarui;
-        public Shipment(String id, String alamat, String tipe, String status, String tglKirim, String tglDiperbarui) {
+        private String namaPenerima; private String nomorPenerima; private  String namaPengirim; private String nomorPengirim;
+        private Map<String, String> logStatus;
+        private List<Parcel> parcels;
+        public Shipment(String id, String alamat, String tipe, String status, String tglKirim, String tglDiperbarui, String namaPenerima, String nomorPenerima, String namaPengirim, String nomorPengirim) {
             this.id = id; this.alamat = alamat; this.tipe = tipe; this.status = status; this.tglKirim = tglKirim; this.tglDiperbarui = tglDiperbarui;
+            this.namaPenerima = namaPenerima;
+            this.nomorPenerima = nomorPenerima;
+            this.namaPengirim = namaPengirim;
+            this.nomorPengirim = nomorPengirim;
+            this.logStatus = new HashMap<>();
+            logStatus.put("Menunggu Konfirmasi", "12-12-2020");
+            logStatus.put("Diproses", "12-12-2020");
+            logStatus.put("Menunggu Kurir", "12-12-2020");
+            parcels = new ArrayList<>();
+            for(int i = 0; i<6;i++){
+                parcels.add(new Parcel());
+            }
         }
         public String getId() { return id; } public void setId(String id) { this.id = id; }
         public String getAlamat() { return alamat; } public void setAlamat(String alamat) { this.alamat = alamat; }
@@ -669,5 +700,11 @@ public class ShipmentManagementController implements Initializable {
         public String getStatus() { return status; } public void setStatus(String status) { this.status = status; }
         public String getTglKirim() { return tglKirim; } public void setTglKirim(String tglKirim) { this.tglKirim = tglKirim; }
         public String getTglDiperbarui() { return tglDiperbarui; } public void setTglDiperbarui(String tglDiperbarui) { this.tglDiperbarui = tglDiperbarui; }
+        public String getNamaPenerima() { return namaPenerima; }
+        public String getNomorPenerima() { return nomorPenerima; }
+        public String getNamaPengirim() { return namaPengirim; }
+        public String getNomorPengirim() { return nomorPengirim; }
+        public Map<String, String> getLogStatus() { return logStatus; }
+        public List<Parcel> getParcels() { return parcels; }
     }
 }
