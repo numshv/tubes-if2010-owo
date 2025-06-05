@@ -1,32 +1,32 @@
 package com.labpro.controller;
 
 import java.util.Collections;
-import java.util.List; // Diperlukan untuk assignToShipment
+import java.util.List; 
 import java.util.Optional;
 
+import com.labpro.datastore.DataStore; // Ditambahkan
 import com.labpro.dto.ParcelDTO;
 import com.labpro.exception.NotFoundException;
 import com.labpro.exception.ParcelException;
 import com.labpro.exception.ValidationException;
 import com.labpro.model.entity.Dimension3D;
-import com.labpro.model.entity.Parcel; // Diperlukan untuk assignToShipment
-import com.labpro.model.entity.Shipment; // Diperlukan untuk validasi/update status
+import com.labpro.model.entity.Parcel;
+import com.labpro.model.entity.Shipment; 
 import com.labpro.model.enums.ParcelStatus;
-import com.labpro.model.enums.ShipmentStatus; // Diperlukan untuk notifikasi
+import com.labpro.model.enums.ShipmentStatus; 
 import com.labpro.model.user.User;
 import com.labpro.repository.ParcelRepository;
 import com.labpro.repository.ShipmentRepository;
 import com.labpro.service.notification.NotificationService;
 import com.labpro.util.EventBus;
 import com.labpro.util.Page;
-import com.labpro.util.Pageable; // Untuk sorting di getParcelsPaged
+import com.labpro.util.Pageable; 
 
 public class ParcelController extends BaseController {
 
     private ParcelRepository parcelRepository;
-    private ShipmentRepository shipmentRepository; // Ditambahkan
+    private ShipmentRepository shipmentRepository; 
 
-    // Konstruktor untuk injeksi dependensi
     public ParcelController(ParcelRepository parcelRepository, ShipmentRepository shipmentRepository,
                             EventBus eventBus, NotificationService notificationService) {
         super(eventBus, notificationService);
@@ -40,12 +40,21 @@ public class ParcelController extends BaseController {
         this.shipmentRepository = shipmentRepository;
     }
 
-    // Konstruktor default
     public ParcelController() {
         super();
-        // Inisialisasi default atau tunggu setter
-        this.parcelRepository = new ParcelRepository(); // Contoh
-        this.shipmentRepository = new ShipmentRepository(); // Contoh
+        DataStore dataStore = DataStore.getInstance();
+        // Cast hasil dari getRepository ke tipe repository spesifik
+        this.parcelRepository = (ParcelRepository) dataStore.getRepository(Parcel.class); 
+        this.shipmentRepository = (ShipmentRepository) dataStore.getRepository(Shipment.class); 
+
+        if (this.parcelRepository == null) {
+            System.err.println("FATAL ERROR: ParcelRepository tidak dapat diinisialisasi dari DataStore di ParcelController. Pastikan adapter telah diregistrasi.");
+            // throw new IllegalStateException("ParcelRepository tidak dapat diinisialisasi.");
+        }
+        if (this.shipmentRepository == null) {
+            System.err.println("FATAL ERROR: ShipmentRepository tidak dapat diinisialisasi dari DataStore di ParcelController. Pastikan adapter telah diregistrasi.");
+            // throw new IllegalStateException("ShipmentRepository tidak dapat diinisialisasi.");
+        }
     }
 
     // Setters
@@ -57,18 +66,11 @@ public class ParcelController extends BaseController {
         this.shipmentRepository = shipmentRepository;
     }
 
-    /**
-     * Membuat parcel baru berdasarkan data dari DTO.
-     * @param parcelDTO DTO yang berisi informasi parcel.
-     * @return Objek Parcel yang telah dibuat.
-     * @throws ValidationException jika data DTO tidak valid.
-     * @throws ParcelException jika terjadi kesalahan spesifik saat pembuatan Parcel.
-     */
     public Parcel createParcel(ParcelDTO parcelDTO) throws ValidationException, ParcelException {
+        if (this.parcelRepository == null) throw new IllegalStateException("ParcelRepository belum diinisialisasi.");
         if (parcelDTO == null) {
             throw new ValidationException("ParcelDTO tidak boleh null.");
         }
-        // Validasi field DTO
         if (parcelDTO.length <= 0 || parcelDTO.width <= 0 || parcelDTO.height <= 0) {
             throw new ValidationException("Dimensi parcel (panjang, lebar, tinggi) harus lebih besar dari nol.");
         }
@@ -79,11 +81,10 @@ public class ParcelController extends BaseController {
             throw new ValidationException("Jenis barang tidak boleh kosong.");
         }
 
-        Dimension3D dimensions = new Dimension3D(parcelDTO.length, parcelDTO.width, parcelDTO.height); //
-        Parcel parcel = new Parcel(dimensions, parcelDTO.weight, parcelDTO.itemType); //
-        // Konstruktor Parcel sudah memanggil validate()
-
-        parcelRepository.save(parcel); //
+        Dimension3D dimensions = new Dimension3D(parcelDTO.length, parcelDTO.width, parcelDTO.height); 
+        Parcel parcel = new Parcel(dimensions, parcelDTO.weight, parcelDTO.itemType); 
+        
+        parcelRepository.save(parcel); 
         publishEvent("PARCEL_CREATED", parcel);
         if (notificationService != null) {
             notificationService.sendNotification("Parcel baru dibuat: ID " + parcel.getId(), (User) null);
@@ -91,16 +92,8 @@ public class ParcelController extends BaseController {
         return parcel;
     }
 
-    /**
-     * Memperbarui data parcel yang ada.
-     * @param id ID dari parcel yang akan diperbarui.
-     * @param parcelDTO DTO yang berisi informasi pembaruan.
-     * @return Objek Parcel yang telah diperbarui.
-     * @throws NotFoundException jika parcel dengan ID tersebut tidak ditemukan.
-     * @throws ValidationException jika data DTO tidak valid.
-     * @throws ParcelException jika terjadi kesalahan spesifik saat pembaruan Parcel.
-     */
     public Parcel updateParcel(String id, ParcelDTO parcelDTO) throws NotFoundException, ValidationException, ParcelException {
+        if (this.parcelRepository == null) throw new IllegalStateException("ParcelRepository belum diinisialisasi.");
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("ID Parcel tidak boleh kosong untuk pembaruan.");
         }
@@ -108,46 +101,38 @@ public class ParcelController extends BaseController {
             throw new ValidationException("ParcelDTO tidak boleh null untuk pembaruan.");
         }
 
-        Optional<Parcel> optionalParcel = parcelRepository.findById(id); //
+        Optional<Parcel> optionalParcel = parcelRepository.findById(id); 
         if (!optionalParcel.isPresent()) {
-            throw new NotFoundException("Parcel", id); //
+            throw new NotFoundException("Parcel", id); 
         }
 
         Parcel parcel = optionalParcel.get();
         boolean updated = false;
 
-        // Validasi dan update dimensi
         if (parcelDTO.length > 0 || parcelDTO.width > 0 || parcelDTO.height > 0) {
-            Dimension3D currentDimensions = parcel.getDimensions(); //
-            double newLength = parcelDTO.length > 0 ? parcelDTO.length : currentDimensions.getLength(); //
-            double newWidth = parcelDTO.width > 0 ? parcelDTO.width : currentDimensions.getWidth(); //
-            double newHeight = parcelDTO.height > 0 ? parcelDTO.height : currentDimensions.getHeight(); //
+            Dimension3D currentDimensions = parcel.getDimensions(); 
+            double newLength = parcelDTO.length > 0 ? parcelDTO.length : currentDimensions.getLength(); 
+            double newWidth = parcelDTO.width > 0 ? parcelDTO.width : currentDimensions.getWidth(); 
+            double newHeight = parcelDTO.height > 0 ? parcelDTO.height : currentDimensions.getHeight(); 
             
             if (newLength != currentDimensions.getLength() || newWidth != currentDimensions.getWidth() || newHeight != currentDimensions.getHeight()) {
-                parcel.setDimensions(new Dimension3D(newLength, newWidth, newHeight)); //
+                parcel.setDimensions(new Dimension3D(newLength, newWidth, newHeight)); 
                 updated = true;
             }
         }
 
-        if (parcelDTO.weight > 0 && parcel.getWeight() != parcelDTO.weight) { //
-            parcel.setWeight(parcelDTO.weight); //
+        if (parcelDTO.weight > 0 && parcel.getWeight() != parcelDTO.weight) { 
+            parcel.setWeight(parcelDTO.weight); 
             updated = true;
         }
-        if (parcelDTO.itemType != null && !parcelDTO.itemType.trim().isEmpty() && !parcel.getItemType().equals(parcelDTO.itemType.trim())) { //
-            parcel.setItemType(parcelDTO.itemType.trim()); //
+        if (parcelDTO.itemType != null && !parcelDTO.itemType.trim().isEmpty() && !parcel.getItemType().equals(parcelDTO.itemType.trim())) { 
+            parcel.setItemType(parcelDTO.itemType.trim()); 
             updated = true;
         }
-        // Update status jika diperlukan (biasanya status parcel tidak diubah manual di sini, tapi oleh sistem)
-        // Jika ada parcelDTO.status, Anda bisa menambahkannya:
-        // if (parcelDTO.status != null && parcel.getStatus() != parcelDTO.status) {
-        // parcel.updateStatus(parcelDTO.status);
-        // updated = true;
-        // }
-
 
         if (updated) {
-            parcel.validate(); //
-            parcelRepository.save(parcel); //
+            parcel.validate(); 
+            parcelRepository.save(parcel); 
             publishEvent("PARCEL_UPDATED", parcel);
             if (notificationService != null) {
                 notificationService.sendNotification("Data parcel diperbarui: ID " + parcel.getId(), (User) null);
@@ -156,30 +141,24 @@ public class ParcelController extends BaseController {
         return parcel;
     }
 
-    /**
-     * Menghapus parcel berdasarkan ID.
-     * @param id ID dari parcel yang akan dihapus.
-     * @return true jika penghapusan berhasil.
-     * @throws NotFoundException jika parcel dengan ID tersebut tidak ditemukan.
-     * @throws ParcelException jika parcel sudah terkait dengan pengiriman.
-     */
     public boolean deleteParcel(String id) throws NotFoundException, ParcelException {
+        if (this.parcelRepository == null) throw new IllegalStateException("ParcelRepository belum diinisialisasi.");
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("ID Parcel tidak boleh kosong untuk penghapusan.");
         }
-        Optional<Parcel> optionalParcel = parcelRepository.findById(id); //
+        Optional<Parcel> optionalParcel = parcelRepository.findById(id); 
         if (!optionalParcel.isPresent()) {
-            throw new NotFoundException("Parcel", id); //
+            throw new NotFoundException("Parcel", id); 
         }
 
         Parcel parcel = optionalParcel.get();
-        if (parcel.isAssigned()) { //
-            throw new ParcelException("Parcel dengan ID " + id + " sudah terkait dengan pengiriman dan tidak dapat dihapus."); //
+        if (parcel.isAssigned()) { 
+            throw new ParcelException("Parcel dengan ID " + id + " sudah terkait dengan pengiriman dan tidak dapat dihapus."); 
         }
 
-        boolean deleted = parcelRepository.delete(id); //
+        boolean deleted = parcelRepository.delete(id); 
         if (deleted) {
-            publishEvent("PARCEL_DELETED", id); // Kirim ID atau objek parcel yang dihapus
+            publishEvent("PARCEL_DELETED", id); 
             if (notificationService != null) {
                 notificationService.sendNotification("Parcel dihapus: ID " + id, (User) null);
             }
@@ -187,101 +166,89 @@ public class ParcelController extends BaseController {
         return deleted;
     }
 
-    /**
-     * Mendapatkan daftar parcel yang belum ditugaskan ke pengiriman.
-     * @return List Parcel yang belum ditugaskan.
-     */
     public List<Parcel> getUnassignedParcels() {
-        return parcelRepository.findUnassigned(); //
+        if (this.parcelRepository == null) { System.err.println("WARN: ParcelRepository is null in getUnassignedParcels"); return Collections.emptyList(); }
+        return parcelRepository.findUnassigned(); 
     }
 
-    /**
-     * Mendapatkan daftar parcel dengan paginasi.
-     * @param pageable Informasi paginasi (nomor halaman, ukuran halaman, sorting).
-     * @return Halaman (Page) yang berisi daftar Parcel.
-     */
     public Page<Parcel> getParcelsPaged(Pageable pageable) {
+        if (this.parcelRepository == null) { 
+             System.err.println("WARN: ParcelRepository is null in getParcelsPaged. Returning empty page.");
+            return new Page<>(Collections.emptyList(), pageable != null ? pageable.getPage() : 0, pageable != null ? pageable.getSize() : 10, 0L);
+        }
         if (pageable == null) {
-            pageable = new Pageable(0, 10); // Default
+            pageable = new Pageable(0, 10); 
         }
 
-        List<Parcel> allParcels = parcelRepository.findAll(); //
-
-        // Implementasi sorting jika diperlukan (mirip CourierController)
-        // Untuk contoh, kita tidak implementasikan sorting di sini, tapi bisa ditambahkan
-        // if (pageable.getSort() != null && pageable.getSort().isSorted()) { ... }
+        List<Parcel> allParcels = parcelRepository.findAll(); 
 
         int totalElements = allParcels.size();
-        int pageSize = pageable.getSize(); //
-        int pageNumber = pageable.getPage(); //
+        int pageSize = pageable.getSize(); 
+        int pageNumber = pageable.getPage(); 
 
-        if (pageSize <= 0) pageSize = (totalElements > 0) ? totalElements : 10;
+        if (pageSize <= 0) pageSize = (totalElements > 0 && totalElements < Integer.MAX_VALUE) ? totalElements : 10; // Handle Integer.MAX_VALUE
         if (pageNumber < 0) pageNumber = 0;
 
         int startIndex = pageNumber * pageSize;
         int endIndex = Math.min(startIndex + pageSize, totalElements);
 
         List<Parcel> pageContent;
-        if (startIndex >= totalElements) {
+        if (startIndex >= totalElements || startIndex < 0) { // Tambahkan cek startIndex < 0
             pageContent = Collections.emptyList();
         } else {
             pageContent = allParcels.subList(startIndex, endIndex);
         }
         
-        return new Page<>(pageContent, pageNumber, pageSize, totalElements); //
+        return new Page<>(pageContent, pageNumber, pageSize, totalElements); 
     }
 
-    /**
-     * Menugaskan parcel ke sebuah pengiriman.
-     * @param parcelId ID parcel.
-     * @param shipmentId ID pengiriman.
-     * @return Parcel yang telah diperbarui.
-     * @throws NotFoundException jika parcel atau pengiriman tidak ditemukan.
-     * @throws ParcelException jika parcel sudah ditugaskan atau status pengiriman tidak valid.
-     */
     public Parcel assignToShipment(String parcelId, String shipmentId) throws NotFoundException, ParcelException {
+        if (this.parcelRepository == null) throw new IllegalStateException("ParcelRepository belum diinisialisasi.");
+        if (this.shipmentRepository == null) throw new IllegalStateException("ShipmentRepository belum diinisialisasi.");
+
         if (parcelId == null || parcelId.trim().isEmpty() || shipmentId == null || shipmentId.trim().isEmpty()) {
             throw new IllegalArgumentException("ID Parcel dan ID Pengiriman tidak boleh kosong.");
         }
 
-        Optional<Parcel> parcelOpt = parcelRepository.findById(parcelId); //
+        Optional<Parcel> parcelOpt = parcelRepository.findById(parcelId); 
         if (!parcelOpt.isPresent()) {
-            throw new NotFoundException("Parcel", parcelId); //
+            throw new NotFoundException("Parcel", parcelId); 
         }
         Parcel parcel = parcelOpt.get();
 
-        if (parcel.isAssigned()) { //
-            throw new ParcelException("Parcel dengan ID " + parcelId + " sudah ditugaskan ke pengiriman lain (ID: " + parcel.getAssociatedShipment().getId() + ")."); //
+        if (parcel.isAssigned() && parcel.getAssociatedShipment() != null) { 
+            // Cek apakah sudah diassign ke shipment yang sama, jika iya, tidak masalah.
+            if (parcel.getAssociatedShipment().getId().equals(shipmentId)) {
+                System.out.println("Info: Parcel " + parcelId + " sudah ditugaskan ke shipment " + shipmentId + ".");
+                return parcel; // Tidak perlu proses ulang jika sudah benar
+            }
+            throw new ParcelException("Parcel dengan ID " + parcelId + " sudah ditugaskan ke pengiriman lain (ID: " + parcel.getAssociatedShipment().getId() + ")."); 
         }
 
-        Optional<Shipment> shipmentOpt = shipmentRepository.findById(shipmentId); //
+        Optional<Shipment> shipmentOpt = shipmentRepository.findById(shipmentId); 
         if (!shipmentOpt.isPresent()) {
-            throw new NotFoundException("Shipment", shipmentId); //
+            throw new NotFoundException("Shipment", shipmentId); 
         }
         Shipment shipment = shipmentOpt.get();
 
-        // Validasi status pengiriman (misalnya, hanya bisa tambah parcel jika statusnya WAITING_CONFIRMATION atau PROCESSING)
-        if (shipment.getStatus() != ShipmentStatus.WAITING_CONFIRMATION && shipment.getStatus() != ShipmentStatus.PROCESSING) { //
-            throw new ParcelException("Tidak dapat menugaskan parcel ke pengiriman dengan status " + shipment.getStatus() + "."); //
+        if (shipment.getStatus() != ShipmentStatus.WAITING_CONFIRMATION && shipment.getStatus() != ShipmentStatus.PROCESSING) { 
+            throw new ParcelException("Tidak dapat menugaskan parcel ke pengiriman dengan status " + shipment.getStatus() + "."); 
         }
 
-        // Lakukan penugasan
         try {
-            shipment.addParcel(parcel); // Ini akan mengatur associatedShipment di parcel juga
+            shipment.addParcel(parcel); 
         } catch (IllegalArgumentException e) {
-            throw new ParcelException("Gagal menambahkan parcel ke pengiriman: " + e.getMessage(), e); //
+            throw new ParcelException("Gagal menambahkan parcel ke pengiriman: " + e.getMessage(), e); 
         }
         
-        // Update status parcel menjadi REGISTERED (jika sebelumnya UNREGISTERED) atau status lain yang relevan
-        if (parcel.getStatus() == ParcelStatus.UNREGISTERED) { //
-             parcel.updateStatus(ParcelStatus.REGISTERED); //
+        if (parcel.getStatus() == ParcelStatus.UNREGISTERED) { 
+             parcel.updateStatus(ParcelStatus.REGISTERED); 
         }
-        // Atau bisa jadi status parcel tidak diubah di sini, tergantung alur bisnis
 
-        parcelRepository.save(parcel); //
-        shipmentRepository.save(shipment); //
+        parcelRepository.save(parcel); 
+        shipmentRepository.save(shipment); 
 
-        publishEvent("PARCEL_ASSIGNED_TO_SHIPMENT", parcel); // kirim parcel atau Map berisi parcelId dan shipmentId
+        publishEvent("PARCEL_ASSIGNED_TO_SHIPMENT", parcel); 
         if (notificationService != null) {
             notificationService.sendNotification("Parcel ID " + parcel.getId() + " ditugaskan ke Pengiriman ID " + shipment.getId(), (User) null);
         }
