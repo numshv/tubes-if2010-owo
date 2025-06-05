@@ -150,10 +150,6 @@
   -fx-border-radius: 50%;
 }
 
-.icon-button:hover {
-  -fx-background-color: #e5e7eb; /* Light gray hover */
-}
-
 .filter-label {
   -fx-font-size: 14px;
   -fx-text-fill: #6b7280;
