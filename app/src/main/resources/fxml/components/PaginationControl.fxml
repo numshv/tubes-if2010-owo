@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.Button?>
+
+<HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.labpro.controller.PaginationController"
+      fx:id="paginationContainer"
+      alignment="CENTER" spacing="5" styleClass="pagination-container">
+    </HBox>

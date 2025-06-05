@@ -1,0 +1,127 @@
+/* Navbar Container */
+.navbar-container {
+  -fx-background-color: white;
+  -fx-background-radius: 10;
+}
+
+/* Logo Styling */
+.navbar-logo {
+  -fx-font-size: 24px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #333333;
+  -fx-font-family: "System Bold", "Arial Bold", sans-serif;
+}
+
+/* Navigation Button Base */
+.nav-button {
+  -fx-background-color: transparent;
+  -fx-font-size: 14px;
+  -fx-cursor: hand;
+  -fx-border-color: transparent;
+  -fx-border-width: 0 0 2 0;
+  -fx-background-radius: 0;
+  -fx-border-radius: 0;
+  -fx-padding: 10 0 10 0;
+  -fx-font-family: "System", "Arial", sans-serif;
+}
+
+/* Active Navigation Button */
+.nav-button.active {
+  -fx-text-fill: #333333;
+  -fx-font-weight: bold;
+  -fx-border-color: #333333;
+}
+
+/* Inactive Navigation Button */
+.nav-button.inactive {
+  -fx-text-fill: #999999;
+  -fx-font-weight: normal;
+  -fx-border-color: transparent;
+}
+
+/* Navigation Button Hover Effects */
+.nav-button.inactive:hover {
+  -fx-text-fill: #666666;
+  -fx-border-color: #cccccc;
+}
+
+.nav-button.active:hover {
+  -fx-text-fill: #000000;
+  -fx-border-color: #000000;
+}
+
+/* User Name Label */
+.user-name {
+  -fx-font-size: 16px;
+  -fx-text-fill: #333333;
+  -fx-font-weight: 600;
+  -fx-font-family: "System", "Arial", sans-serif;
+}
+
+/* Profile Button */
+.profile-button {
+  -fx-background-color: transparent;
+  -fx-cursor: hand;
+  -fx-padding: 4;
+  -fx-background-radius: 50%;
+}
+
+.profile-button:hover {
+  -fx-background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Profile Image */
+.profile-image {
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 4, 0, 0, 1);
+}
+
+/* Hamburger Button */
+.hamburger-button {
+  -fx-background-color: transparent;
+  -fx-cursor: hand;
+  -fx-padding: 8;
+  -fx-background-radius: 4;
+}
+
+.hamburger-button:hover {
+  -fx-background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* User Section */
+.user-section {
+  -fx-spacing: 10;
+}
+
+/* Logo Section */
+.logo-section {
+  -fx-spacing: 0;
+}
+
+/* Responsive adjustments for smaller screens */
+@media screen and (max-width: 768px) {
+  .nav-section {
+    -fx-spacing: 20;
+  }
+
+  .nav-button {
+    -fx-font-size: 12px;
+  }
+
+  .navbar-logo {
+    -fx-font-size: 20px;
+  }
+
+  .user-name {
+    -fx-font-size: 12px;
+  }
+}
+
+/* Animation for smooth transitions */
+.nav-button {
+  -fx-transition: -fx-text-fill 0.2s ease, -fx-border-color 0.2s ease;
+}
+
+.profile-button,
+.hamburger-button {
+  -fx-transition: -fx-background-color 0.2s ease;
+}

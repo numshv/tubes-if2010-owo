@@ -4,7 +4,7 @@ import com.labpro.model.entity.Shipment;
 
 public interface ShippingCostStrategy {
 
-    public double  calculateCost(Shipment shipment);
+   public double  calculateCost(Shipment shipment);
 
-    public String getStrategyName();
+   public String getStrategyName();
 }
