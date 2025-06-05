@@ -10,8 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.List;
+import com.labpro.model.base.Model;
 
-public class JsonDataStoreAdapter<T> implements DataStoreAdapter<T> { // Perbaikan: Menggunakan generic T dari interface
+public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> { // Perbaikan: Menggunakan generic T dari interface
 
     private final ObjectMapper objectMapper;
     private final Class<T> entityClass;
@@ -68,8 +69,6 @@ public class JsonDataStoreAdapter<T> implements DataStoreAdapter<T> { // Perbaik
 
     @Override
     public boolean validateData(List<T> data) {
-        // Untuk saat ini, validasi sederhana bahwa data tidak null.
-        // Anda bisa menambahkan validasi yang lebih kompleks jika diperlukan.
         return data != null;
     }
 }

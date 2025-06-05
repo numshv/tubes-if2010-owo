@@ -1,10 +1,9 @@
 package com.labpro.datastore;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-
-import com.labpro.model.base.Model; 
-import com.labpro.repository.BaseRepository; 
 
 import com.labpro.model.base.Model;
 import com.labpro.model.entity.Courier;
@@ -12,23 +11,19 @@ import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.user.User;
 import com.labpro.repository.BaseRepository;
-import com.labpro.repository.CourierRepository;
-import com.labpro.repository.ParcelRepository;
-import com.labpro.repository.ShipmentRepository;
-import com.labpro.repository.UserRepository;
 
 
 //Singleton
 public class DataStore {
 
     private static final DataStore instance = new DataStore();
-    private Map<Class<? extends Model>, DataStoreAdapter<? extends Model>> adapters; // Perbaikan tipe generic
+    private Map<Class<? extends Model>, BaseRepository<? extends Model>> repositories; // Perbaikan tipe generic
     private String basePath;
     private String format;
 
     private DataStore() {
-        this.adapters = new HashMap<>();
-        this.basePath = "/";
+        this.repositories = new HashMap<>();
+        this.basePath = "app/src/main/data";
         this.format = "json";
     }
 
@@ -36,25 +31,83 @@ public class DataStore {
         return instance;
     }
 
-    public <T extends Model> void register(Class<T> entityClass, DataStoreAdapter<T> adapter) {
-        this.adapters.put(entityClass, adapter);
+    public <T extends Model> void register(Class<T> entityClass, BaseRepository<T> repository) {
+        this.repositories.put(entityClass, repository);
     }
 
-    public void load() {
-        // TODO: Implementasi metode ini
+    public void load(String fileType) {
+        loadEntity(Parcel.class, fileType);
+        loadEntity(Courier.class, fileType);
+        loadEntity(Shipment.class, fileType);
+        loadEntity(User.class, fileType);
     }
 
-    public void save() {
-        // TODO: Implementasi metode ini
+    private <T extends Model> void loadEntity(Class<T> entityClass, String fileType) {
+        DataStoreAdapter<T> adapter;
+
+        if ("json".equalsIgnoreCase(fileType)) adapter = new JsonDataStoreAdapter<>(entityClass);
+        else if ("xml".equalsIgnoreCase(fileType)) adapter = new XmlDataStoreAdapter<>(entityClass);
+        else {
+            System.err.println("Unsupported format type: " + fileType + " for entity " + entityClass.getSimpleName());
+            return;
+        }
+
+        BaseRepository<T> repository = getRepository(entityClass);
+        if (repository == null) {
+            System.err.println("Repository not found for: " + entityClass.getSimpleName() + ". Cannot load data.");
+            return;
+        }
+
+        String fileName = entityClass.getSimpleName().toLowerCase() + "s";
+        String filePath = this.basePath + fileName + "." + fileType.toLowerCase();
+
+        List<T> loadedData = adapter.read(filePath);
+
+        if (loadedData != null) {
+            repository.setEntities(loadedData);
+        } else {
+            repository.setEntities(new ArrayList<>());
+            System.err.println("No data loaded (or error) for: " + entityClass.getSimpleName() + " from " + filePath + ". Repository entities set to empty.");
+        }
+    }
+
+    public void save(String fileType) {
+        saveEntity(Parcel.class, fileType);
+        saveEntity(Courier.class, fileType);
+        saveEntity(Shipment.class, fileType);
+        saveEntity(User.class, fileType);
+    }
+
+    private <T extends Model> void saveEntity(Class<T> entityClass, String fileType){
+        DataStoreAdapter<T> adapter;
+
+        if ("json".equalsIgnoreCase(fileType)) adapter = new JsonDataStoreAdapter<>(entityClass);
+        else if ("xml".equalsIgnoreCase(fileType)) adapter = new XmlDataStoreAdapter<>(entityClass);
+        else {
+            System.err.println("Unsupported format type: " + fileType + " for entity " + entityClass.getSimpleName());
+            return;
+        }
+
+        BaseRepository<T> repository = getRepository(entityClass);
+        if (repository == null) {
+            System.err.println("Repository not found for: " + entityClass.getSimpleName() + ". Cannot load data.");
+            return;
+        }
+
+        String fileName = entityClass.getSimpleName().toLowerCase() + "s";
+        String filePath = this.basePath + fileName + "." + fileType.toLowerCase();
+
+        try {
+            adapter.write(filePath, repository.getEntities());
+        } catch (Exception e){
+            System.err.println("Error writing to file!");
+        }
+
     }
 
     @SuppressWarnings ("unchecked")
     public <T extends Model>  BaseRepository<T> getRepository(Class<T> entityClass) {
-        if (entityClass == Courier.class) return (BaseRepository<T>) new CourierRepository();
-        if (entityClass == Parcel.class) return (BaseRepository<T>) new ParcelRepository();
-        if (entityClass == Shipment.class) return (BaseRepository<T>) new ShipmentRepository();
-        if (entityClass == User.class) return (BaseRepository<T>) new UserRepository();
-        return null;
+        return (BaseRepository<T>) this.repositories.get(entityClass) ;
     }
 
     public void setBasePath(String path) {

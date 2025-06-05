@@ -1,22 +1,30 @@
 package com.labpro.repository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import com.labpro.datastore.DataStoreAdapter;
 import com.labpro.model.base.Model;
 
 
 public abstract class BaseRepository<T extends Model> {
-    protected DataStoreAdapter<T> dataAdapter;
     protected List<T> entities;
 
-    public BaseRepository(DataStoreAdapter<T> dataAdapter, List<T> entities) {
-        this.dataAdapter = dataAdapter;
+    public BaseRepository(List<T> entities) {
         this.entities = entities;
     }
 
-    
+    public BaseRepository() {
+        this.entities = new ArrayList<>();
+    }
+
+    public List<T> getEntities() {
+        return entities;
+    }
+
+    public void setEntities(List<T> entities) {
+        this.entities = entities;
+    }
 
     public List<T> findAll(){
         return this.entities;
