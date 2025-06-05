@@ -105,6 +105,12 @@
     -fx-text-fill: #2d3436;
 }
 
+.bottom-main-container {
+    -fx-background-color: white;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-margin: 20 30 20 30;
+}
 
 /* Details Pane */
 .details-pane {
