@@ -10,39 +10,39 @@ import javax.xml.bind.JAXBContext;
 
 public class XmlDataStoreAdapter<T> implements DataStoreAdapter<T> {
 
-    private JAXBContext jaxbContext;
-    private Class<T> entityClass;
+   private JAXBContext jaxbContext;
+   private Class<T> entityClass;
 
-    public XmlDataStoreAdapter() {
-        // TODO: Implementasi konstruktor default
-    }
+   public XmlDataStoreAdapter() {
+       // TODO: Implementasi konstruktor default
+   }
 
-    // Konstruktor yang mungkin diperlukan
-    public XmlDataStoreAdapter(Class<T> entityClass) {
-        this.entityClass = entityClass;
-        try {
-            this.jaxbContext = JAXBContext.newInstance(entityClass); // Ini mungkin error jika T adalah List
-        } catch (Exception e) {
-            // Handle exception
-        }
-    }
+   // Konstruktor yang mungkin diperlukan
+   public XmlDataStoreAdapter(Class<T> entityClass) {
+       this.entityClass = entityClass;
+       try {
+           this.jaxbContext = JAXBContext.newInstance(entityClass); // Ini mungkin error jika T adalah List
+       } catch (Exception e) {
+           // Handle exception
+       }
+   }
 
-    public List<T> read(String filePath) {
-        // TODO: Implementasi metode ini
-        return null;
-    }
+   public List<T> read(String filePath) {
+       // TODO: Implementasi metode ini
+       return null;
+   }
 
-    public void write(String filePath, List<T> data) {
-        // TODO: Implementasi metode ini
-    }
+   public void write(String filePath, List<T> data) {
+       // TODO: Implementasi metode ini
+   }
 
-    public String getFormat() {
-        // TODO: Implementasi metode ini
-        return "xml";
-    }
+   public String getFormat() {
+       // TODO: Implementasi metode ini
+       return "xml";
+   }
 
-    public boolean validateData(List<T> data) {
-        // TODO: Implementasi metode ini
-        return false;
-    }
+   public boolean validateData(List<T> data) {
+       // TODO: Implementasi metode ini
+       return false;
+   }
 }

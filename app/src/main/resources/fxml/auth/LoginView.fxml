@@ -1,12 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.control.Label?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.labpro.view.auth.LoginView">
+<VBox xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.labpro.controller.LoginViewController"
+      alignment="CENTER" spacing="30.0"
+      prefWidth="1280.0" prefHeight="720.0"
+      style="-fx-background-color: #f5f5f5;">
+
     <children>
-        <Label text="Konten untuk LoginView.fxml" layoutX="20" layoutY="20" />
-        </children>
-</AnchorPane>
+        <!-- Login Container -->
+        <VBox alignment="CENTER" spacing="20.0" maxWidth="400.0" maxHeight="300.0"
+              style="-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);">
+
+            <padding>
+                <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
+            </padding>
+
+            <children>
+                <!-- Logo/Title -->
+                <Label text="OWO" style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #333333;" />
+
+                <!-- Subtitle -->
+                <Label text="Admin Login" style="-fx-font-size: 16px; -fx-text-fill: #666666;" />
+
+                <!-- Spacer -->
+                <Region prefHeight="20.0" />
+
+                <!-- Login Button -->
+                <Button fx:id="loginBtn" text="Login to Dashboard"
+                        onAction="#handleLogin"
+                        prefWidth="200.0" prefHeight="45.0"
+                        style="-fx-background-color: #333333; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;" />
+            </children>
+        </VBox>
+    </children>
+</VBox>
