@@ -14,7 +14,7 @@
    <children>
       <Button fx:id="dialogCloseButton" layoutX="338.0" layoutY="10.0" mnemonicParsing="false" onAction="#handleDialogCloseAction" styleClass="dialog-close-button" AnchorPane.rightAnchor="12.0" AnchorPane.topAnchor="12.0">
          <graphic>
-            <ImageView fitHeight="12.0" fitWidth="12.0" pickOnBounds="true" preserveRatio="true">
+            <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
                <image>
                   <Image url="@../../assets/Close.png" />
                </image>
@@ -23,7 +23,7 @@
       </Button>
       <VBox fx:id="confirmationContentBox" alignment="CENTER" spacing="10.0" styleClass="confirmation-content-box-new" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="30.0">
          <children>
-            <ImageView fx:id="iconImageView" fitHeight="60.0" fitWidth="60.0" pickOnBounds="true" preserveRatio="true" styleClass="confirmation-icon-new">
+            <ImageView fx:id="iconImageView" fitHeight="90.0" fitWidth="90.0" pickOnBounds="true" preserveRatio="true" styleClass="confirmation-icon-new">
                <image>
                   <Image url="@../../assets/add_confirm_icon.png" /> 
                </image>
