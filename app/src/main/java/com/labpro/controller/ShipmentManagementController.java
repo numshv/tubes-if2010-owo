@@ -1,5 +1,6 @@
 package com.labpro.controller;
 
+import com.labpro.controller.MainViewController;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
@@ -7,22 +8,28 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Point2D; // Make sure this is imported
 import javafx.geometry.Pos;
-import javafx.scene.Cursor; // IMPORT THIS for Cursor.HAND
+import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.IOException;
 import java.net.URL;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -59,19 +66,28 @@ public class ShipmentManagementController implements Initializable {
     @FXML private Button tipeFilterButton;
     @FXML private VBox tipeDropdownMenu;
     @FXML private ImageView tipeDropdownIcon;
+    // Updated FXML IDs for Tipe options
     @FXML private HBox tipeAllOption;
-    @FXML private HBox tipeRegularOption;
-    @FXML private HBox tipeExpressOption;
-    @FXML private HBox tipeSameDayOption;
+    @FXML private HBox tipeDomestikOption; // Changed from tipeRegularOption
+    @FXML private HBox tipeInternasionalOption; // Changed from tipeExpressOption
+    // @FXML private HBox tipeSameDayOption; // This was in your old FXML, remove if not used
 
     @FXML private Button statusFilterButton;
     @FXML private VBox statusDropdownMenu;
     @FXML private ImageView statusDropdownIcon;
+    // Updated FXML IDs for Status options
     @FXML private HBox statusAllOption;
-    @FXML private HBox statusPendingOption;
-    @FXML private HBox statusInTransitOption;
-    @FXML private HBox statusDeliveredOption;
-    @FXML private HBox statusCancelledOption;
+    @FXML private HBox statusMenungguKonfirmasiOption;
+    @FXML private HBox statusDiprosesOption;
+    @FXML private HBox statusMenungguKurirOption;
+    @FXML private HBox statusDikirimOption;
+    @FXML private HBox statusTibaDiTujuanOption;
+    @FXML private HBox statusGagalOption;
+    // Remove old status options like statusPendingOption if no longer in FXML
+
+    @FXML private StackPane overlayContainer; // Ensure this is injected
+
+    private MainViewController mainViewController;
 
     private boolean isTipeDropdownOpen = false;
     private boolean isStatusDropdownOpen = false;
@@ -104,10 +120,11 @@ public class ShipmentManagementController implements Initializable {
         statusDropdownMenu.setVisible(false);
         statusDropdownMenu.setManaged(false);
 
-        // Ensure dropdowns are brought to front initially if they were ever visible by default from FXML
-        // (though setVisible(false) makes this less critical until they are shown)
-        tipeDropdownMenu.toFront();
-        statusDropdownMenu.toFront();
+        // Initial toFront() call, useful if they were ever visible by FXML default.
+        // With setVisible(false), their main effect is when they are actually shown.
+        if (tipeDropdownMenu != null) tipeDropdownMenu.toFront();
+        if (statusDropdownMenu != null) statusDropdownMenu.toFront();
+
 
         setupClickAwayListeners();
 
@@ -124,8 +141,12 @@ public class ShipmentManagementController implements Initializable {
                 }
             }
         });
-        updateTipeSelection(selectedTipeFilter);
-        updateStatusSelection(selectedStatusFilter);
+        updateTipeSelection(selectedTipeFilter); // This will now use new options
+        updateStatusSelection(selectedStatusFilter); // This will now use new options
+    }
+
+    public void setMainViewController(MainViewController mainViewController) {
+        this.mainViewController = mainViewController;
     }
 
     private void setupTimeLabel() {
@@ -145,7 +166,6 @@ public class ShipmentManagementController implements Initializable {
         List<Shipment> shipments = new ArrayList<>();
         String[] tipes = {"Domestik", "Internasional"};
         String[] statuses = {"Menunggu konfirmasi", "Diproses", "Menunggu kurir", "Dikirim", "Tiba di tujuan", "Gagal"};
-        // Add some longer addresses to test ellipsis
         String[] addresses = {
                 "Jl. Merdeka No. 10, Bandung, Jawa Barat, Indonesia",
                 "Jl. Asia Afrika No. 112, Bandung, Jawa Barat, Kode Pos 40112, Ini adalah alamat yang sangat panjang sekali dan kemungkinan akan membutuhkan ellipsis untuk ditampilkan dengan benar di dalam kolom tabel.",
@@ -182,6 +202,7 @@ public class ShipmentManagementController implements Initializable {
         return shipments;
     }
 
+
     private String getStatusStyleClass(String status) {
         if (status == null) return "status-default";
         switch (status.toLowerCase()) {
@@ -206,17 +227,14 @@ public class ShipmentManagementController implements Initializable {
 
     private void setupTableColumns() {
         setupGenericColumn(idColumn, "id");
-        // setupGenericColumn(alamatColumn, "alamat"); // We will use a specific setup for alamat
-        setupAlamatColumn(); // NEW: Dedicated setup for alamat column
+        setupAlamatColumn();
         setupGenericColumn(tglKirimColumn, "tglKirim");
         setupGenericColumn(tglDiperbaruiColumn, "tglDiperbarui");
-
         setupTipeColumn();
         setupStatusColumn();
-        setupActionColumns(); // MODIFIED: Will add cursor changes here
+        setupActionColumns();
     }
 
-    // User's original setupGenericColumn, slightly modified to NOT handle "alamat"
     private void setupGenericColumn(TableColumn<Shipment, String> column, String property) {
         column.setCellValueFactory(new PropertyValueFactory<>(property));
         column.setCellFactory(col -> new TableCell<Shipment, String>() {
@@ -230,52 +248,39 @@ public class ShipmentManagementController implements Initializable {
                     setText(item);
                     setGraphic(null);
                 }
-                // Original alignment logic from user's code for non-alamat generic columns
                 setAlignment(Pos.CENTER);
             }
         });
     }
 
-    // NEW: Dedicated method for setting up the alamatColumn with ellipsis
     private void setupAlamatColumn() {
         alamatColumn.setCellValueFactory(new PropertyValueFactory<>("alamat"));
         alamatColumn.setCellFactory(col -> new TableCell<Shipment, String>() {
             private final Label alamatLabel = new Label();
-
-            { // Instance initializer block for the TableCell
+            {
                 alamatLabel.setWrapText(false);
                 alamatLabel.setTextOverrun(OverrunStyle.ELLIPSIS);
-                // Bind the label's max width to the column's actual width minus some padding
-                // This makes the ellipsis more reliable as the column resizes.
-                // The subtraction value (e.g., 15-20) should roughly account for cell padding.
-                alamatLabel.maxWidthProperty().bind(alamatColumn.widthProperty().subtract(20));
-                alamatLabel.setAlignment(Pos.CENTER_LEFT); // Align alamat text to left
+                alamatLabel.maxWidthProperty().bind(alamatColumn.widthProperty().subtract(20)); // Buffer for padding
+                alamatLabel.setAlignment(Pos.CENTER_LEFT);
             }
-
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
-                    setText(null);
-                    setGraphic(null);
+                    setText(null); setGraphic(null);
                 } else {
                     alamatLabel.setText(item);
-                    setGraphic(alamatLabel);
-                    setText(null); // Text is on the label
+                    setGraphic(alamatLabel); setText(null);
                 }
-                // Cell's own alignment for the graphic (the label)
                 setAlignment(Pos.CENTER_LEFT);
             }
         });
     }
 
-
     private void setupTipeColumn() {
         tipeColumn.setCellValueFactory(new PropertyValueFactory<>("tipe"));
         tipeColumn.setCellFactory(col -> new TableCell<Shipment, String>() {
             private final Label tipeLabel = new Label();
-            private final List<String> allTipeStyles = Arrays.asList("tipe-internasional", "tipe-domestik", "tipe-default");
-
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
@@ -298,11 +303,6 @@ public class ShipmentManagementController implements Initializable {
         statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
         statusColumn.setCellFactory(col -> new TableCell<Shipment, String>() {
             private final Label statusLabel = new Label();
-            private final List<String> allStatusStyles = Arrays.asList(
-                    "status-menunggu-konfirmasi", "status-diproses", "status-menunggu-kurir",
-                    "status-dikirim", "status-tiba-di-tujuan", "status-gagal", "status-default"
-            );
-
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
@@ -321,49 +321,33 @@ public class ShipmentManagementController implements Initializable {
         });
     }
 
-    // MODIFIED setupActionColumns for CURSOR
     private void setupActionColumns() {
         parcelsColumn.setCellFactory(param -> new TableCell<Shipment, Void>() {
             private final ImageView parcelsIconView = new ImageView(new Image(getClass().getResourceAsStream("/assets/parcelsIcon.png"), 16, 16, true, true));
             private final Button parcelsBtn = new Button("", parcelsIconView);
-
             {
-                // parcelsBtn.getStyleClass().add("parcel-button"); // Kept from your code
                 parcelsBtn.setStyle("-fx-background-color: transparent; -fx-padding: 4px;");
-                parcelsBtn.setCursor(Cursor.HAND); // MODIFIED: Set hand cursor
-                parcelsBtn.setOnAction(event -> {
-                    Shipment shipment = getTableView().getItems().get(getIndex());
-                    handleViewParcels(shipment);
-                });
+                parcelsBtn.setCursor(Cursor.HAND);
+                parcelsBtn.setOnAction(event -> handleViewParcels(getTableView().getItems().get(getIndex())));
             }
-
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : parcelsBtn);
-                setAlignment(Pos.CENTER);
+                setGraphic(empty ? null : parcelsBtn); setAlignment(Pos.CENTER);
             }
         });
-
         moreInfoColumn.setCellFactory(param -> new TableCell<Shipment, Void>() {
             private final ImageView moreInfoIconView = new ImageView(new Image(getClass().getResourceAsStream("/assets/moreInfoIcon.png"), 16, 16, true, true));
             private final Button moreInfoBtn = new Button("", moreInfoIconView);
-
             {
-                // moreInfoBtn.getStyleClass().add("more-info-button"); // Kept from your code
                 moreInfoBtn.setStyle("-fx-background-color: transparent; -fx-padding: 4px;");
-                moreInfoBtn.setCursor(Cursor.HAND); // MODIFIED: Set hand cursor
-                moreInfoBtn.setOnAction(event -> {
-                    Shipment shipment = getTableView().getItems().get(getIndex());
-                    handleViewTracking(shipment);
-                });
+                moreInfoBtn.setCursor(Cursor.HAND);
+                moreInfoBtn.setOnAction(event -> handleViewTracking(getTableView().getItems().get(getIndex())));
             }
-
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : moreInfoBtn);
-                setAlignment(Pos.CENTER);
+                setGraphic(empty ? null : moreInfoBtn); setAlignment(Pos.CENTER);
             }
         });
     }
@@ -371,140 +355,137 @@ public class ShipmentManagementController implements Initializable {
     private void setupTableProperties() {
         shipmentTable.setRowFactory(tv -> new TableRow<>());
         shipmentTable.setFixedCellSize(60);
-        // Consider if getPadding() is reliably giving small values or if headerHeight needs adjustment
-        double headerHeight = shipmentTable.lookup(".column-header-background") != null ? shipmentTable.lookup(".column-header-background").getBoundsInLocal().getHeight() : 32;
-        if (headerHeight <=0) headerHeight = 32; // Fallback
-
-        shipmentTable.setPrefHeight(itemsPerPage * shipmentTable.getFixedCellSize() + headerHeight + 2); // +2 for border/padding
+        double headerHeight = 32;
+        Node headerNode = shipmentTable.lookup(".column-header-background");
+        if (headerNode != null && headerNode.getBoundsInLocal().getHeight() > 0) {
+            headerHeight = headerNode.getBoundsInLocal().getHeight();
+        }
+        shipmentTable.setPrefHeight(itemsPerPage * shipmentTable.getFixedCellSize() + headerHeight + 2);
         shipmentTable.setMaxHeight(itemsPerPage * shipmentTable.getFixedCellSize() + headerHeight + 2);
         shipmentTable.setMinHeight(itemsPerPage * shipmentTable.getFixedCellSize() + headerHeight + 2);
     }
 
-    private void updateTableData() {
+    private void updateTableData() { /* ... (no changes from your provided code) ... */
         int totalFilteredItems = filteredShipments.size();
         int startIndex = (currentPage - 1) * itemsPerPage;
         int endIndex = Math.min(startIndex + itemsPerPage, totalFilteredItems);
-
         currentPageShipments.clear();
-        if (startIndex < totalFilteredItems && startIndex < endIndex) { // check endIndex > startIndex
+        if (startIndex < totalFilteredItems && startIndex < endIndex) {
             currentPageShipments.addAll(filteredShipments.subList(startIndex, endIndex));
         }
         shipmentTable.setItems(currentPageShipments);
         shipmentTable.refresh();
     }
 
-    private void updatePagination() {
+    private void updatePagination() { /* ... (no changes from your provided code) ... */
         int totalItems = filteredShipments.size();
         if (totalItems == 0) {
-            currentPage = 1;
-            pageLabel.setText("1");
-            prevButton.setDisable(true);
-            nextButton.setDisable(true);
-            updateTableData(); // To clear table if empty
-            return;
+            currentPage = 1; pageLabel.setText("1");
+            prevButton.setDisable(true); nextButton.setDisable(true);
+            updateTableData(); return;
         }
         int totalPages = (int) Math.ceil((double) totalItems / itemsPerPage);
-
         if (currentPage > totalPages) currentPage = totalPages;
         if (currentPage < 1) currentPage = 1;
-
         pageLabel.setText(String.valueOf(currentPage));
         prevButton.setDisable(currentPage <= 1);
         nextButton.setDisable(currentPage >= totalPages);
         updateTableData();
     }
 
-    @FXML
-    private void handleAddShipment() {
-        System.out.println("Add Shipment clicked");
-    }
-
-    private void handleViewParcels(Shipment shipment) {
-        System.out.println("View parcels for shipment: " + shipment.getId());
-    }
-
     private void handleViewTracking(Shipment shipment) {
-        System.out.println("View tracking for shipment: " + shipment.getId());
-    }
+        System.out.println("ShipmentManagementController: View tracking for shipment: " + shipment.getId()); // Good for debugging
 
-    @FXML
-    private void handlePrevPage() {
-        if (currentPage > 1) {
-            currentPage--;
-            updatePagination();
+        if (this.mainViewController != null) {
+            // Now, call the method on your MainViewController instance
+            this.mainViewController.showShipmentTrackingView(shipment);
+        } else {
+            // This case should ideally not happen if MainViewController correctly calls setMainViewController()
+            System.err.println("Error: MainViewController reference is not set in ShipmentManagementController.");
+            System.err.println("Navigation to tracking view will not work. Ensure MainViewController calls setMainViewController().");
+            // Optionally, show an error alert to the user here
+            // Alert alert = new Alert(Alert.AlertType.ERROR);
+            // alert.setTitle("Navigation Error");
+            // alert.setHeaderText("Cannot open tracking view.");
+            // alert.setContentText("The main application controller is not available.");
+            // alert.showAndWait();
         }
     }
 
-    @FXML
-    private void handleNextPage() {
+    @FXML private void handleAddShipment() { System.out.println("Add Shipment clicked"); }
+    private void handleViewParcels(Shipment shipment) { System.out.println("View parcels for shipment: " + shipment.getId()); }
+
+    @FXML private void handlePrevPage() { if (currentPage > 1) { currentPage--; updatePagination(); } }
+    @FXML private void handleNextPage() {
         int totalPages = (int) Math.ceil((double) filteredShipments.size() / itemsPerPage);
-        if (currentPage < totalPages) {
-            currentPage++;
-            updatePagination();
-        }
+        if (currentPage < totalPages) { currentPage++; updatePagination(); }
     }
 
-    private void setupSearchField() {
-        searchField.setOnKeyReleased(this::handleKeyReleased);
-    }
-
+    private void setupSearchField() { searchField.setOnKeyReleased(this::handleKeyReleased); }
     private void setupSearchIcon() {
         searchIcon.setOnMouseClicked(this::handleSearchIconClick);
         searchIcon.setOnMouseEntered(e -> searchIcon.setOpacity(0.8));
         searchIcon.setOnMouseExited(e -> searchIcon.setOpacity(0.6));
     }
-
-    @FXML
-    private void handleKeyReleased(KeyEvent event) {
+    @FXML private void handleKeyReleased(KeyEvent event) {
         onSearchTextChanged(searchField.getText());
-        if (event.getCode().toString().equals("ENTER")) {
-            performSearch(searchField.getText());
-        }
+        if (event.getCode().toString().equals("ENTER")) performSearch(searchField.getText());
     }
-
-    @FXML
-    private void handleSearchIconClick(MouseEvent event) {
-        performSearch(searchField.getText());
-    }
-
-    private void onSearchTextChanged(String searchText) {
-        applyFilters();
-    }
-
-    private void performSearch(String searchText) {
-        System.out.println("Explicit search performed for: " + (searchText.isEmpty() ? "[empty]" : searchText));
-    }
+    @FXML private void handleSearchIconClick(MouseEvent event) { performSearch(searchField.getText()); }
+    private void onSearchTextChanged(String searchText) { applyFilters(); }
+    private void performSearch(String searchText) { System.out.println("Explicit search: " + searchText); }
 
     private void setupClickAwayListeners() {
         javafx.application.Platform.runLater(() -> {
             Node rootNode = tipeFilterButton.getScene().getRoot();
-            if (rootNode != null) {
-                rootNode.addEventFilter(MouseEvent.MOUSE_CLICKED, this::handleGlobalClick);
-            }
+            if (rootNode != null) rootNode.addEventFilter(MouseEvent.MOUSE_CLICKED, this::handleGlobalClick);
         });
     }
-
     private void handleGlobalClick(MouseEvent event) {
         Node target = (Node) event.getTarget();
-        if (isTipeDropdownOpen && !isNodeOrChildOf(tipeFilterButton, target) && !isNodeOrChildOf(tipeDropdownMenu, target)) {
-            hideTipeDropdown();
-        }
-        if (isStatusDropdownOpen && !isNodeOrChildOf(statusFilterButton, target) && !isNodeOrChildOf(statusDropdownMenu, target)) {
-            hideStatusDropdown();
-        }
+        if (isTipeDropdownOpen && !isNodeOrChildOf(tipeFilterButton, target) && !isNodeOrChildOf(tipeDropdownMenu, target)) hideTipeDropdown();
+        if (isStatusDropdownOpen && !isNodeOrChildOf(statusFilterButton, target) && !isNodeOrChildOf(statusDropdownMenu, target)) hideStatusDropdown();
     }
-
-    private boolean isNodeOrChildOf(Node parentNode, Node targetNode) {
+    private boolean isNodeOrChildOf(Node parentNode, Node targetNode) { /* ... (no changes) ... */
         if (targetNode == null || parentNode == null) return false;
         if (targetNode.equals(parentNode)) return true;
         Parent p = targetNode.getParent();
-        while (p != null) {
-            if (p.equals(parentNode)) return true;
-            p = p.getParent();
-        }
+        while (p != null) { if (p.equals(parentNode)) return true; p = p.getParent(); }
         return false;
     }
 
+    // MODIFIED: positionDropdown helper method
+    private void positionDropdown(Node dropdownNode, Node anchorButton, StackPane parentOverlayPane) {
+        if (anchorButton == null || parentOverlayPane == null || dropdownNode == null || anchorButton.getScene() == null) {
+            // Defer if nodes aren't ready or not in scene
+            if (anchorButton != null && anchorButton.getScene() == null) {
+                javafx.application.Platform.runLater(() -> positionDropdown(dropdownNode, anchorButton, parentOverlayPane));
+            } else {
+                System.err.println("Cannot position dropdown, critical nodes are null or anchor not in scene.");
+                // Position at default or hide if critical error
+                dropdownNode.setLayoutX(0); // Fallback position
+                dropdownNode.setLayoutY(0); // Fallback position
+            }
+            return;
+        }
+
+        Point2D anchorSceneCoords = anchorButton.localToScene(0, anchorButton.getLayoutBounds().getHeight());
+        if (anchorSceneCoords == null) {
+            System.err.println("Cannot get scene coordinates for anchorButton.");
+            return;
+        }
+        Point2D dropdownPositionInOverlay = parentOverlayPane.sceneToLocal(anchorSceneCoords);
+        if (dropdownPositionInOverlay == null) {
+            System.err.println("Cannot convert to overlayContainer's local coordinates.");
+            return;
+        }
+
+        dropdownNode.setLayoutX(dropdownPositionInOverlay.getX());
+        dropdownNode.setLayoutY(dropdownPositionInOverlay.getY() + 2); // Small offset
+    }
+
+
+    // MODIFIED: showTipeDropdown and showStatusDropdown to call positionDropdown
     @FXML
     private void toggleTipeDropdown() {
         if (isStatusDropdownOpen) hideStatusDropdown();
@@ -513,9 +494,20 @@ public class ShipmentManagementController implements Initializable {
     }
 
     private void showTipeDropdown() {
+        if (tipeDropdownMenu == null || tipeFilterButton == null || overlayContainer == null) {
+            System.err.println("Cannot show Tipe dropdown: critical FXML elements are null.");
+            return;
+        }
+        // Defer if button is not yet in scene for coordinate calculation
+        if (tipeFilterButton.getScene() == null) {
+            javafx.application.Platform.runLater(this::showTipeDropdown);
+            return;
+        }
+
+        positionDropdown(tipeDropdownMenu, tipeFilterButton, overlayContainer); // Position first
         tipeDropdownMenu.setVisible(true);
-        tipeDropdownMenu.setManaged(true);
-        tipeDropdownMenu.toFront(); // Ensure it's on top of siblings
+        tipeDropdownMenu.setManaged(true); // Make it participate in layout if StackPane needs
+        tipeDropdownMenu.toFront();    // Then bring to front
 
         FadeTransition fadeIn = new FadeTransition(Duration.millis(150), tipeDropdownMenu);
         fadeIn.setFromValue(0.0); fadeIn.setToValue(1.0);
@@ -526,6 +518,7 @@ public class ShipmentManagementController implements Initializable {
     }
 
     private void hideTipeDropdown() {
+        // Removed positionDropdown and toFront from here
         FadeTransition fadeOut = new FadeTransition(Duration.millis(100), tipeDropdownMenu);
         fadeOut.setFromValue(1.0); fadeOut.setToValue(0.0);
         ScaleTransition scaleOut = new ScaleTransition(Duration.millis(100), tipeDropdownMenu);
@@ -547,9 +540,20 @@ public class ShipmentManagementController implements Initializable {
     }
 
     private void showStatusDropdown() {
+        if (statusDropdownMenu == null || statusFilterButton == null || overlayContainer == null) {
+            System.err.println("Cannot show Status dropdown: critical FXML elements are null.");
+            return;
+        }
+        // Defer if button is not yet in scene for coordinate calculation
+        if (statusFilterButton.getScene() == null) {
+            javafx.application.Platform.runLater(this::showStatusDropdown);
+            return;
+        }
+
+        positionDropdown(statusDropdownMenu, statusFilterButton, overlayContainer); // Position first
         statusDropdownMenu.setVisible(true);
         statusDropdownMenu.setManaged(true);
-        statusDropdownMenu.toFront(); // Ensure it's on top of siblings
+        statusDropdownMenu.toFront();   // Then bring to front
 
         FadeTransition fadeIn = new FadeTransition(Duration.millis(150), statusDropdownMenu);
         fadeIn.setFromValue(0.0); fadeIn.setToValue(1.0);
@@ -560,6 +564,7 @@ public class ShipmentManagementController implements Initializable {
     }
 
     private void hideStatusDropdown() {
+        // Removed positionDropdown and toFront from here
         FadeTransition fadeOut = new FadeTransition(Duration.millis(100), statusDropdownMenu);
         fadeOut.setFromValue(1.0); fadeOut.setToValue(0.0);
         ScaleTransition scaleOut = new ScaleTransition(Duration.millis(100), statusDropdownMenu);
@@ -573,55 +578,64 @@ public class ShipmentManagementController implements Initializable {
         isStatusDropdownOpen = false;
     }
 
+    // MODIFIED: Click handlers for Tipe dropdown
     @FXML private void onTipeAllClicked(MouseEvent event) { updateTipeSelection("Semua tipe"); hideTipeDropdown(); applyFilters(); }
-    @FXML private void onTipeRegularClicked(MouseEvent event) { updateTipeSelection("Regular"); hideTipeDropdown(); applyFilters(); }
-    @FXML private void onTipeExpressClicked(MouseEvent event) { updateTipeSelection("Express"); hideTipeDropdown(); applyFilters(); }
-    @FXML private void onTipeSameDayClicked(MouseEvent event) { updateTipeSelection("Same Day"); hideTipeDropdown(); applyFilters(); }
+    @FXML private void onTipeDomestikClicked(MouseEvent event) { updateTipeSelection("Domestik"); hideTipeDropdown(); applyFilters(); }    // Was onTipeRegularClicked
+    @FXML private void onTipeInternasionalClicked(MouseEvent event) { updateTipeSelection("Internasional"); hideTipeDropdown(); applyFilters(); } // Was onTipeExpressClicked
+    // Remove onTipeSameDayClicked if "Same Day" option is removed from FXML
 
+    // MODIFIED: Click handlers for Status dropdown (add new ones, remove old ones not in FXML)
     @FXML private void onStatusAllClicked(MouseEvent event) { updateStatusSelection("Semua status"); hideStatusDropdown(); applyFilters(); }
-    @FXML private void onStatusPendingClicked(MouseEvent event) { updateStatusSelection("Pending"); hideStatusDropdown(); applyFilters(); }
-    @FXML private void onStatusInTransitClicked(MouseEvent event) { updateStatusSelection("In Transit"); hideStatusDropdown(); applyFilters(); }
-    @FXML private void onStatusDeliveredClicked(MouseEvent event) { updateStatusSelection("Delivered"); hideStatusDropdown(); applyFilters(); }
-    @FXML private void onStatusCancelledClicked(MouseEvent event) { updateStatusSelection("Cancelled"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusMenungguKonfirmasiClicked(MouseEvent event) { updateStatusSelection("Menunggu Konfirmasi"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusDiprosesClicked(MouseEvent event) { updateStatusSelection("Diproses"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusMenungguKurirClicked(MouseEvent event) { updateStatusSelection("Menunggu Kurir"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusDikirimClicked(MouseEvent event) { updateStatusSelection("Dikirim"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusTibaDiTujuanClicked(MouseEvent event) { updateStatusSelection("Tiba di Tujuan"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusGagalClicked(MouseEvent event) { updateStatusSelection("Gagal"); hideStatusDropdown(); applyFilters(); }
+    // Remove onStatusPendingClicked, onStatusInTransitClicked, etc. if those options are removed from FXML
 
+    // MODIFIED: updateTipeSelection to reflect new options
     private void updateTipeSelection(String selectedOption) {
         selectedTipeFilter = selectedOption;
         tipeFilterButton.setText(selectedOption);
-        Stream.of(tipeAllOption, tipeRegularOption, tipeExpressOption, tipeSameDayOption)
+        // Ensure all @FXML HBox options are non-null before using Stream
+        // Add null checks or ensure FXML IDs match controller fields.
+        // For this example, assuming tipeAllOption, tipeDomestikOption, tipeInternasionalOption are valid.
+        Stream.of(tipeAllOption, tipeDomestikOption, tipeInternasionalOption) // Removed tipeRegularOption, tipeExpressOption, tipeSameDayOption
                 .filter(java.util.Objects::nonNull)
                 .forEach(opt -> removeStyleClass(opt, "selected"));
+
         if ("Semua tipe".equals(selectedOption) && tipeAllOption != null) addStyleClass(tipeAllOption, "selected");
-        else if ("Regular".equals(selectedOption) && tipeRegularOption != null) addStyleClass(tipeRegularOption, "selected");
-        else if ("Express".equals(selectedOption) && tipeExpressOption != null) addStyleClass(tipeExpressOption, "selected");
-        else if ("Same Day".equals(selectedOption) && tipeSameDayOption != null) addStyleClass(tipeSameDayOption, "selected");
+        else if ("Domestik".equals(selectedOption) && tipeDomestikOption != null) addStyleClass(tipeDomestikOption, "selected");
+        else if ("Internasional".equals(selectedOption) && tipeInternasionalOption != null) addStyleClass(tipeInternasionalOption, "selected");
     }
 
+    // MODIFIED: updateStatusSelection to reflect new options
     private void updateStatusSelection(String selectedOption) {
         selectedStatusFilter = selectedOption;
         statusFilterButton.setText(selectedOption);
-        Stream.of(statusAllOption, statusPendingOption, statusInTransitOption, statusDeliveredOption, statusCancelledOption)
+        Stream.of(statusAllOption, statusMenungguKonfirmasiOption, statusDiprosesOption, statusMenungguKurirOption,
+                        statusDikirimOption, statusTibaDiTujuanOption, statusGagalOption) // Add all new status FXML HBox IDs
                 .filter(java.util.Objects::nonNull)
                 .forEach(opt -> removeStyleClass(opt, "selected"));
+
         if ("Semua status".equals(selectedOption) && statusAllOption != null) addStyleClass(statusAllOption, "selected");
-        else if ("Pending".equals(selectedOption) && statusPendingOption != null) addStyleClass(statusPendingOption, "selected");
-        else if ("In Transit".equals(selectedOption) && statusInTransitOption != null) addStyleClass(statusInTransitOption, "selected");
-        else if ("Delivered".equals(selectedOption) && statusDeliveredOption != null) addStyleClass(statusDeliveredOption, "selected");
-        else if ("Cancelled".equals(selectedOption) && statusCancelledOption != null) addStyleClass(statusCancelledOption, "selected");
+        else if ("Menunggu Konfirmasi".equals(selectedOption) && statusMenungguKonfirmasiOption != null) addStyleClass(statusMenungguKonfirmasiOption, "selected");
+        else if ("Diproses".equals(selectedOption) && statusDiprosesOption != null) addStyleClass(statusDiprosesOption, "selected");
+        else if ("Menunggu Kurir".equals(selectedOption) && statusMenungguKurirOption != null) addStyleClass(statusMenungguKurirOption, "selected");
+        else if ("Dikirim".equals(selectedOption) && statusDikirimOption != null) addStyleClass(statusDikirimOption, "selected");
+        else if ("Tiba di Tujuan".equals(selectedOption) && statusTibaDiTujuanOption != null) addStyleClass(statusTibaDiTujuanOption, "selected");
+        else if ("Gagal".equals(selectedOption) && statusGagalOption != null) addStyleClass(statusGagalOption, "selected");
     }
 
-    private void addStyleClass(Node node, String styleClass) {
-        if (node != null && !node.getStyleClass().contains(styleClass)) {
-            node.getStyleClass().add(styleClass);
-        }
-    }
 
-    private void removeStyleClass(Node node, String styleClass) {
-        if (node != null) {
-            node.getStyleClass().remove(styleClass);
-        }
+    private void addStyleClass(Node node, String styleClass) { /* ... (no changes) ... */
+        if (node != null && !node.getStyleClass().contains(styleClass)) node.getStyleClass().add(styleClass);
     }
-
-    private void applyFilters() {
+    private void removeStyleClass(Node node, String styleClass) { /* ... (no changes) ... */
+        if (node != null) node.getStyleClass().remove(styleClass);
+    }
+    private void applyFilters() { /* ... (no changes, but ensure selectedTipeFilter/selectedStatusFilter match new values) ... */
         String searchText = searchField.getText() != null ? searchField.getText().toLowerCase().trim() : "";
         Predicate<Shipment> combinedFilter = shipment -> {
             boolean tipeMatch = selectedTipeFilter.equals("Semua tipe") || (shipment.getTipe() != null && shipment.getTipe().equalsIgnoreCase(selectedTipeFilter));
@@ -636,15 +650,15 @@ public class ShipmentManagementController implements Initializable {
         updatePagination();
     }
 
-    public void setShipmentList(List<Shipment> shipments) {
+    public void setShipmentList(List<Shipment> shipments) { /* ... (no changes) ... */
         allShipments.clear(); allShipments.addAll(shipments);
         currentPage = 1; applyFilters();
     }
-    public void addShipment(Shipment shipment) {
+    public void addShipment(Shipment shipment) { /* ... (no changes) ... */
         allShipments.add(shipment); applyFilters();
     }
 
-    public static class Shipment {
+    public static class Shipment { /* ... (no changes) ... */
         private String id; private String alamat; private String tipe; private String status; private String tglKirim; private String tglDiperbarui;
         public Shipment(String id, String alamat, String tipe, String status, String tglKirim, String tglDiperbarui) {
             this.id = id; this.alamat = alamat; this.tipe = tipe; this.status = status; this.tglKirim = tglKirim; this.tglDiperbarui = tglDiperbarui;

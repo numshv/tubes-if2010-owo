@@ -1,13 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.control.*?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.text.Font?>
-<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.labpro.controller.ShipmentManagementController"
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.ShipmentManagementController"
             prefWidth="1280.0" prefHeight="720.0" stylesheets="@../../css/ShipmentManagement.css" styleClass="main-container">
 
     <top>
@@ -18,7 +27,6 @@
             <fx:include source="../components/ShipmentAdminNavbar.fxml" />
         </VBox>
     </top>
-
 
     <center>
         <BorderPane styleClass="bottom-main-container">
@@ -34,38 +42,31 @@
                     <HBox styleClass="greeting-container" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
                         <VBox spacing="3" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
                             <Label fx:id="greetingLabel" text="Hi, Edo!" styleClass="greeting-label">
-                                <font>
-                                    <Font name="System Bold" size="40"/>
-                                </font>
+                                <font><Font name="System Bold" size="40"/></font>
                             </Label>
                             <Label fx:id="welcomeText" text="Lorem ipsum dolor sit amet" styleClass="welcome-label">
-                                <font>
-                                    <Font size="15"/>
-                                </font>
+                                <font><Font size="15"/></font>
                             </Label>
                         </VBox>
-                        <HBox alignment="CENTER_RIGHT" HBox.hgrow="NEVER"> <Label fx:id="timeLabel" text="22:30" styleClass="time-label">
-                            <font>
-                                <Font name="System Bold" size="25"/>
-                            </font>
-                        </Label>
+                        <HBox alignment="CENTER_RIGHT">
+                            <Label fx:id="timeLabel" text="22:30" styleClass="time-label">
+                                <font><Font name="System Bold" size="25"/></font>
+                            </Label>
                         </HBox>
                     </HBox>
 
+                    <StackPane fx:id="overlayContainer" VBox.vgrow="ALWAYS">
 
-                    <VBox spacing="15" VBox.vgrow="ALWAYS" styleClass="info-container">
-                        <HBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
-                            <Label text="Daftar Pengiriman" styleClass="section-title" style="-fx-font-size: 20px;"/> <Region HBox.hgrow="ALWAYS"/>
-                            <Label text="Filter by: " >
-                                <font>
-                                    <Font size="15"/>
-                                </font>
-                                <HBox.margin>
-                                    <Insets right="5.0" /> </HBox.margin>
-                            </Label>
-                            <AnchorPane prefWidth="150.0" prefHeight="35.0" maxWidth="150.0" maxHeight="35.0"
-                                        minWidth="150.0" minHeight="35.0" stylesheets="@../../css/CustomDropdown.css">
-                                <children>
+                        <VBox fx:id="mainContentLayer" spacing="15" styleClass="info-container" VBox.vgrow="ALWAYS" alignment="TOP_LEFT">
+                            <HBox fx:id="filterBarHBox" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                                <Label text="Daftar Pengiriman" styleClass="section-title" style="-fx-font-size: 20px;"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="Filter by:">
+                                    <font><Font size="15"/></font>
+                                    <HBox.margin><Insets right="5.0" /></HBox.margin>
+                                </Label>
+                                <AnchorPane prefWidth="150.0" prefHeight="35.0" maxWidth="150.0" maxHeight="35.0"
+                                            minWidth="150.0" minHeight="35.0">
                                     <StackPane prefWidth="150.0" prefHeight="35.0" styleClass="dropdown-button-container"
                                                AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0"
                                                AnchorPane.rightAnchor="0.0" AnchorPane.bottomAnchor="0.0">
@@ -76,38 +77,16 @@
                                                 <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
                                                     <ImageView fx:id="tipeDropdownIcon" fitHeight="12.0" fitWidth="12.0"
                                                                pickOnBounds="true" preserveRatio="true">
-                                                        <image>
-                                                            <Image url="@../../assets/DropdownDownIcon.png" />
-                                                        </image>
+                                                        <image><Image url="@../../assets/DropdownDownIcon.png" /></image>
                                                     </ImageView>
                                                 </HBox>
                                             </graphic>
                                         </Button>
                                     </StackPane>
-                                    <VBox fx:id="tipeDropdownMenu" styleClass="dropdown-menu" visible="false" managed="false"
-                                          prefWidth="150.0" maxWidth="150.0"
-                                          AnchorPane.topAnchor="40.0" AnchorPane.leftAnchor="0.0">
-                                        <children>
-                                            <HBox styleClass="menu-item" onMouseClicked="#onTipeAllClicked" fx:id="tipeAllOption">
-                                                <children><Label text="Semua tipe" styleClass="menu-label" /></children>
-                                            </HBox>
-                                            <HBox styleClass="menu-item" onMouseClicked="#onTipeRegularClicked" fx:id="tipeRegularOption">
-                                                <children><Label text="Regular" styleClass="menu-label" /></children>
-                                            </HBox>
-                                            <HBox styleClass="menu-item" onMouseClicked="#onTipeExpressClicked" fx:id="tipeExpressOption">
-                                                <children><Label text="Express" styleClass="menu-label" /></children>
-                                            </HBox>
-                                            <HBox styleClass="menu-item" onMouseClicked="#onTipeSameDayClicked" fx:id="tipeSameDayOption">
-                                                <children><Label text="Same Day" styleClass="menu-label" /></children>
-                                            </HBox>
-                                        </children>
-                                    </VBox>
-                                </children>
-                            </AnchorPane>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <AnchorPane prefWidth="150.0" prefHeight="35.0" maxWidth="150.0" maxHeight="35.0"
-                                        minWidth="150.0" minHeight="35.0" stylesheets="@../../css/CustomDropdown.css">
-                                <children>
+                                </AnchorPane>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <AnchorPane prefWidth="150.0" prefHeight="35.0" maxWidth="150.0" maxHeight="35.0"
+                                            minWidth="150.0" minHeight="35.0">
                                     <StackPane prefWidth="150.0" prefHeight="35.0" styleClass="dropdown-button-container"
                                                AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0"
                                                AnchorPane.rightAnchor="0.0" AnchorPane.bottomAnchor="0.0">
@@ -118,102 +97,95 @@
                                                 <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
                                                     <ImageView fx:id="statusDropdownIcon" fitHeight="12.0" fitWidth="12.0"
                                                                pickOnBounds="true" preserveRatio="true">
-                                                        <image>
-                                                            <Image url="@../../assets/DropdownDownIcon.png" />
-                                                        </image>
+                                                        <image><Image url="@../../assets/DropdownDownIcon.png" /></image>
                                                     </ImageView>
                                                 </HBox>
                                             </graphic>
                                         </Button>
                                     </StackPane>
-                                    <VBox fx:id="statusDropdownMenu" styleClass="dropdown-menu" visible="false" managed="false"
-                                          prefWidth="150.0" maxWidth="150.0"
-                                          AnchorPane.topAnchor="40.0" AnchorPane.leftAnchor="0.0">
-                                        <children>
-                                            <HBox styleClass="menu-item" onMouseClicked="#onStatusAllClicked" fx:id="statusAllOption">
-                                                <children><Label text="Semua status" styleClass="menu-label" /></children>
-                                            </HBox>
-                                            <HBox styleClass="menu-item" onMouseClicked="#onStatusPendingClicked" fx:id="statusPendingOption">
-                                                <children><Label text="Pending" styleClass="menu-label" /></children>
-                                            </HBox>
-                                            <HBox styleClass="menu-item" onMouseClicked="#onStatusInTransitClicked" fx:id="statusInTransitOption">
-                                                <children><Label text="In Transit" styleClass="menu-label" /></children>
-                                            </HBox>
-                                            <HBox styleClass="menu-item" onMouseClicked="#onStatusDeliveredClicked" fx:id="statusDeliveredOption">
-                                                <children><Label text="Delivered" styleClass="menu-label" /></children>
-                                            </HBox>
-                                            <HBox styleClass="menu-item" onMouseClicked="#onStatusCancelledClicked" fx:id="statusCancelledOption">
-                                                <children><Label text="Cancelled" styleClass="menu-label" /></children>
-                                            </HBox>
-                                        </children>
-                                    </VBox>
-                                </children>
-                            </AnchorPane>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <StackPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-                                       stylesheets="@../../css/Searchbar.css"
-                                       styleClass="searchbar-container"
-                                       fx:id="searchbarContainer"
-                                       prefWidth="250.0" maxWidth="300.0"> <TextField fx:id="searchField"
-                                                                                      promptText="Cari ID atau Alamat..."
-                                                                                      styleClass="search-field">
-                                <font>
-                                    <Font size="14.0" />
-                                </font>
-                            </TextField>
-                                <HBox alignment="CENTER_RIGHT" mouseTransparent="true">
-                                    <padding>
-                                        <Insets right="10.0" /> </padding>
-                                    <ImageView fx:id="searchIcon"
-                                               fitHeight="18.0" fitWidth="18.0" preserveRatio="true" styleClass="search-icon"
-                                               mouseTransparent="false">
-                                        <image>
-                                            <Image url="@../../assets/SearchIcon.png" />
-                                        </image>
-                                    </ImageView>
+                                </AnchorPane>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <StackPane fx:id="searchbarContainer" styleClass="searchbar-container"
+                                           prefWidth="250.0" maxWidth="300.0">
+                                    <TextField fx:id="searchField" promptText="Cari ID atau Alamat..." styleClass="search-field">
+                                        <font><Font size="14.0" /></font>
+                                    </TextField>
+                                    <HBox alignment="CENTER_RIGHT" mouseTransparent="true">
+                                        <padding><Insets right="10.0" /></padding>
+                                        <ImageView fx:id="searchIcon" fitHeight="18.0" fitWidth="18.0" preserveRatio="true" styleClass="search-icon" mouseTransparent="false">
+                                            <image><Image url="@../../assets/SearchIcon.png" /></image>
+                                        </ImageView>
+                                    </HBox>
+                                </StackPane>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="addButton" text="Add Shipment" styleClass="add-button" onAction="#handleAddShipment">
+                                    <font><Font name="System Bold" size="12"/></font>
+                                </Button>
+                            </HBox>
+
+                            <VBox styleClass="table-container" VBox.vgrow="ALWAYS">
+                                <TableView fx:id="shipmentTable" styleClass="shipment-table" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="idColumn" text="ID" minWidth="60" prefWidth="60" maxWidth="60" sortable="false"/>
+                                        <TableColumn fx:id="alamatColumn" text="Alamat" prefWidth="350"/>
+                                        <TableColumn fx:id="tipeColumn" text="Tipe" prefWidth="110"/>
+                                        <TableColumn fx:id="statusColumn" text="Status" prefWidth="140"/>
+                                        <TableColumn fx:id="tglKirimColumn" text="Tgl Kirim" prefWidth="80" sortable="false"/>
+                                        <TableColumn fx:id="tglDiperbaruiColumn" text="Tgl Diperbarui" prefWidth="90" sortable="false"/>
+                                        <TableColumn fx:id="moreInfoColumn" text="Info" minWidth="70" prefWidth="70" maxWidth="70" sortable="false"/>
+                                        <TableColumn fx:id="parcelsColumn" text="Parcels" minWidth="70" prefWidth="70" maxWidth="70" sortable="false"/>
+                                    </columns>
+                                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                </TableView>
+                            </VBox>
+
+                            <HBox alignment="CENTER" spacing="5" styleClass="pagination-container">
+                                <Button fx:id="prevButton" text="‹" styleClass="pagination-button" onAction="#handlePrevPage"/>
+                                <Label fx:id="pageLabel" text="1" styleClass="page-number active-page"/>
+                                <Button fx:id="nextButton" text="›" styleClass="pagination-button" onAction="#handleNextPage"/>
+                            </HBox>
+                        </VBox>
+                        <VBox fx:id="tipeDropdownMenu" styleClass="dropdown-menu" visible="false" managed="false"
+                              prefWidth="150.0" maxWidth="150.0" StackPane.alignment="TOP_LEFT">
+                            <children>
+                                <HBox styleClass="menu-item" onMouseClicked="#onTipeAllClicked" fx:id="tipeAllOption">
+                                    <children><Label text="Semua tipe" styleClass="menu-label" /></children>
                                 </HBox>
-                            </StackPane>
-                            <Region HBox.hgrow="ALWAYS"/> <Button fx:id="addButton" text="Add Shipment" styleClass="add-button" onAction="#handleAddShipment">
-                            <font>
-                                <Font name="System Bold" size="12"/>
-                            </font>
-                        </Button>
-                        </HBox>
-
-                        <VBox styleClass="table-container" VBox.vgrow="ALWAYS">
-                            <TableView fx:id="shipmentTable" styleClass="shipment-table" VBox.vgrow="ALWAYS">
-                                <columns>
-                                    <TableColumn fx:id="idColumn" text="ID"
-                                                 minWidth="60" prefWidth="60" maxWidth="60"
-                                                 sortable="false"/>
-
-                                    <TableColumn fx:id="alamatColumn" text="Alamat" prefWidth="350"/>
-
-                                    <TableColumn fx:id="tipeColumn" text="Tipe" prefWidth="110"/>
-
-                                    <TableColumn fx:id="statusColumn" text="Status" prefWidth="140"/>
-
-                                    <TableColumn fx:id="tglKirimColumn" text="Tgl Kirim"
-                                                 prefWidth="80" sortable="false"/>
-                                    <TableColumn fx:id="tglDiperbaruiColumn" text="Tgl Diperbarui"
-                                                 prefWidth="90" sortable="false"/>
-                                    <TableColumn fx:id="moreInfoColumn" text="Info"
-                                                 minWidth="70" prefWidth="70" maxWidth="70"
-                                                 sortable="false"/>
-                                    <TableColumn fx:id="parcelsColumn" text="Parcels"
-                                                 minWidth="70" prefWidth="70" maxWidth="70"
-                                                 sortable="false"/>
-                                </columns>
-                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
-                            </TableView>
+                                <HBox styleClass="menu-item" onMouseClicked="#onTipeDomestikClicked" fx:id="tipeDomestikOption">
+                                    <children><Label text="Domestik" styleClass="menu-label" /></children>
+                                </HBox>
+                                <HBox styleClass="menu-item" onMouseClicked="#onTipeInternasionalClicked" fx:id="tipeInternasionalOption">
+                                    <children><Label text="Internasional" styleClass="menu-label" /></children>
+                                </HBox>
+                            </children>
                         </VBox>
 
-                        <HBox alignment="CENTER" spacing="5" styleClass="pagination-container">
-                            <Button fx:id="prevButton" text="‹" styleClass="pagination-button" onAction="#handlePrevPage"/>
-                            <Label fx:id="pageLabel" text="1" styleClass="page-number active-page"/>
-                            <Button fx:id="nextButton" text="›" styleClass="pagination-button" onAction="#handleNextPage"/>
-                        </HBox>
-                    </VBox>
+                        <VBox fx:id="statusDropdownMenu" styleClass="dropdown-menu" visible="false" managed="false"
+                              prefWidth="180.0" maxWidth="180.0" StackPane.alignment="TOP_LEFT"> <children>
+                            <HBox styleClass="menu-item" onMouseClicked="#onStatusAllClicked" fx:id="statusAllOption">
+                                <children><Label text="Semua status" styleClass="menu-label" /></children>
+                            </HBox>
+                            <HBox styleClass="menu-item" onMouseClicked="#onStatusMenungguKonfirmasiClicked" fx:id="statusMenungguKonfirmasiOption">
+                                <children><Label text="Menunggu Konfirmasi" styleClass="menu-label" /></children>
+                            </HBox>
+                            <HBox styleClass="menu-item" onMouseClicked="#onStatusDiprosesClicked" fx:id="statusDiprosesOption">
+                                <children><Label text="Diproses" styleClass="menu-label" /></children>
+                            </HBox>
+                            <HBox styleClass="menu-item" onMouseClicked="#onStatusMenungguKurirClicked" fx:id="statusMenungguKurirOption">
+                                <children><Label text="Menunggu Kurir" styleClass="menu-label" /></children>
+                            </HBox>
+                            <HBox styleClass="menu-item" onMouseClicked="#onStatusDikirimClicked" fx:id="statusDikirimOption">
+                                <children><Label text="Dikirim" styleClass="menu-label" /></children>
+                            </HBox>
+                            <HBox styleClass="menu-item" onMouseClicked="#onStatusTibaDiTujuanClicked" fx:id="statusTibaDiTujuanOption">
+                                <children><Label text="Tiba di Tujuan" styleClass="menu-label" /></children>
+                            </HBox>
+                            <HBox styleClass="menu-item" onMouseClicked="#onStatusGagalClicked" fx:id="statusGagalOption">
+                                <children><Label text="Gagal" styleClass="menu-label" /></children>
+                            </HBox>
+                        </children>
+                        </VBox>
+                    </StackPane>
                 </VBox>
             </center>
         </BorderPane>
