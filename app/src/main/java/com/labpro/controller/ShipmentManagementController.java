@@ -26,7 +26,9 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 import javafx.util.Duration;
 
 import java.io.IOException;
@@ -403,7 +405,87 @@ public class ShipmentManagementController implements Initializable {
         }
     }
 
-    @FXML private void handleAddShipment() { System.out.println("Add Shipment clicked"); }
+    @FXML
+    private void handleAddShipment() {
+        System.out.println("ShipmentManagementController: Attempting to open Add Shipment dialog.");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/AddShipmentDialog.fxml"));
+            Parent dialogRoot = loader.load();
+
+            // Get the controller for the dialog
+            AddShipmentDialogController dialogController = loader.getController();
+            // You might want to pass the ShipmentManagementController instance or other data
+            // to the dialog controller if needed, e.g.:
+            // dialogController.setShipmentManagementController(this);
+            // dialogController.setExistingParcels(this.getAllAvailableParcels()); // Example
+
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("Add New Shipment");
+
+            // If you want a transparent dialog, uncomment the next line
+            // AND ensure your FXML root pane has a styled background and radius in CSS.
+            // dialogStage.initStyle(StageStyle.TRANSPARENT);
+
+            Scene scene = new Scene(dialogRoot);
+            // If using StageStyle.TRANSPARENT, uncomment the next line
+            // scene.setFill(null);
+
+            dialogStage.setScene(scene);
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+
+            // Set the owner window for proper modal behavior
+            if (addButton != null && addButton.getScene() != null && addButton.getScene().getWindow() != null) {
+                dialogStage.initOwner(addButton.getScene().getWindow());
+            } else {
+                System.err.println("Warning: Could not set dialog owner. Add button or its scene/window is null.");
+            }
+
+            System.out.println("Showing Add Shipment dialog and waiting for input...");
+            dialogStage.showAndWait(); // This line blocks execution until the dialog is closed.
+
+            // After the dialog is closed, get the new shipment object from its controller
+            Shipment newShipment = dialogController.getNewShipment(); // IMPORTANT: Implement this method in AddShipmentDialogController
+
+            if (newShipment != null) {
+                System.out.println("New shipment received from dialog: ID " + newShipment.getId());
+                this.addShipment(newShipment); // Use your existing method to add to the list and update UI
+                System.out.println("New shipment added to the table.");
+            } else {
+                System.out.println("Add Shipment dialog was cancelled or no shipment was created.");
+            }
+
+        } catch (IOException e) {
+            System.err.println("Error loading or showing the Add Shipment dialog:");
+            e.printStackTrace();
+            // Optionally, show an error alert to the user
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Dialog Error");
+            alert.setHeaderText("Could not open the Add Shipment dialog.");
+            alert.setContentText("An error occurred: " + e.getMessage());
+            alert.showAndWait();
+        } catch (Exception e) {
+            System.err.println("An unexpected error occurred in handleAddShipment:");
+            e.printStackTrace();
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Unexpected Error");
+            alert.setHeaderText("An unexpected error occurred.");
+            alert.setContentText("Details: " + e.getMessage());
+            alert.showAndWait();
+        }
+    }
+
+    /**
+     * Adds a shipment to the main list and updates filters and pagination.
+     * This method is already in your code.
+     * @param shipment The shipment to add.
+     */
+    public void addShipment(Shipment shipment) {
+        if (shipment != null) {
+            allShipments.add(0, shipment); // Add to the beginning of the list for better visibility
+            applyFilters(); // This should re-apply filters and update pagination
+        }
+    }
+
     private void handleViewParcels(Shipment shipment) { System.out.println("View parcels for shipment: " + shipment.getId()); }
 
     @FXML private void handlePrevPage() { if (currentPage > 1) { currentPage--; updatePagination(); } }
@@ -645,9 +727,7 @@ public class ShipmentManagementController implements Initializable {
         allShipments.clear(); allShipments.addAll(shipments);
         currentPage = 1; applyFilters();
     }
-    public void addShipment(Shipment shipment) { /* ... (no changes) ... */
-        allShipments.add(shipment); applyFilters();
-    }
+
 
     public static class Kurir{
         private String nama;
