@@ -25,7 +25,7 @@
         </VBox>
 
         <!-- Navigation Tabs -->
-        <HBox alignment="CENTER_LEFT" styleClass="nav-section">
+        <HBox alignment="CENTER_LEFT" styleClass="nav-section" fx:id="navigationTabs">
             <children>
                 <Button fx:id="manajemenPengirimanBtn" text="Manajemen pengiriman"
                         onAction="#handleManajemenPengiriman" styleClass="nav-button, active" />
