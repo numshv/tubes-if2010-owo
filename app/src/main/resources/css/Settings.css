@@ -87,7 +87,10 @@
 .profile-picture-container {
   -fx-padding: 4px; /* Sedikit border untuk StackPane */
   -fx-background-color: #f1f3f5;
-  -fx-background-radius: 50%; /* Membuat StackPane bulat */
+  -fx-background-radius: 50%;
+  -fx-border-color: #b9bdc1;
+  -fx-border-width: 3px;
+  -fx-border-radius: 50%;
   -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 5, 0, 0, 1);
   -fx-pref-width: 128px; /* ukuran container = ukuran image + 2 * padding */
   -fx-pref-height: 128px;
@@ -95,6 +98,13 @@
   -fx-min-height: 128px;
   -fx-max-width: 128px;
   -fx-max-height: 128px;
+}
+
+.profile-image {
+  -fx-fit-width: 120px; /* Ukuran image */
+  -fx-fit-height: 120px;
+  -fx-preserve-ratio: true; /* Mempertahankan rasio aspek */
+  -fx-background-radius: 50%; /* Membuat gambar bulat */
 }
 
 .upload-button {
