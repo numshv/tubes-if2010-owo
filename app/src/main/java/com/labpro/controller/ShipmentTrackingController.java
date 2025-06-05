@@ -1,8 +1,5 @@
 package com.labpro.controller; // Sesuaikan dengan struktur paket Anda
 
-// Impor kelas Shipment dan Parcel dari ShipmentManagementController
-// Jika Parcel adalah kelas top-level, impor seperti biasa.
-// Jika Parcel adalah kelas publik statis di dalam ShipmentManagementController:
 import com.labpro.controller.ShipmentManagementController.Shipment;
 import com.labpro.controller.ShipmentManagementController.Parcel; // << PASTIKAN INI BENAR
 
@@ -12,31 +9,27 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.net.URL;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList; // Digunakan untuk membuat list baru dari map
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map; // Untuk logStatus
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
 public class ShipmentTrackingController implements Initializable {
 
     @FXML private Button backButton;
-    @FXML private Label entryIdLabel; // Ditambahkan dari FXML yang Anda berikan di pertanyaan lain
-    @FXML private Label pageTitle;    // Ditambahkan dari FXML yang Anda berikan di pertanyaan lain
+    @FXML private Label entryIdLabel;
+    @FXML private Label pageTitle;
 
 
     @FXML private Label overallStatusLabel;
@@ -304,8 +297,67 @@ public class ShipmentTrackingController implements Initializable {
 
     @FXML
     private void handleEditShipment() {
-        System.out.println("Edit shipment: " + (currentShipment != null ? currentShipment.getId() : "null"));
-        // Implementasi navigasi ke view edit atau dialog
+        if (this.currentShipment == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Tidak Ada Data");
+            alert.setHeaderText(null);
+            alert.setContentText("Tidak ada shipment yang dipilih untuk diedit.");
+            alert.showAndWait();
+            return;
+        }
+
+        System.out.println("Attempting to open Edit Shipment dialog for: " + currentShipment.getId());
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/EditShipmentDialog.fxml"));
+            Parent dialogRoot = loader.load();
+
+            // Dapatkan controller yang benar
+            EditShipmentDialogController dialogController = loader.getController();
+            dialogController.setShipmentToEdit(this.currentShipment); // Kirim data shipment yang akan diedit
+
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("Edit Shipment");
+            // dialogStage.initStyle(StageStyle.TRANSPARENT); // Jika Anda menggunakan style transparan
+            Scene scene = new Scene(dialogRoot);
+            // if (dialogStage.getStyle() == StageStyle.TRANSPARENT) scene.setFill(null);
+
+            dialogStage.setScene(scene);
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+
+            if (editButton != null && editButton.getScene() != null && editButton.getScene().getWindow() != null) {
+                dialogStage.initOwner(editButton.getScene().getWindow());
+            }
+
+            dialogStage.showAndWait(); // Tunggu dialog ditutup
+
+            if (dialogController.isSaveClicked()) {
+                System.out.println("Shipment " + this.currentShipment.getId() + " updated.");
+                // Muat ulang data di halaman tracking untuk merefleksikan perubahan
+                initializeData(this.currentShipment);
+                // Jika Anda perlu memberitahu ShipmentManagementController bahwa data telah berubah,
+                // Anda mungkin perlu mekanisme callback atau event.
+                // Untuk sekarang, kita hanya update tampilan di controller ini.
+            } else {
+                System.out.println("Edit Shipment dialog was cancelled.");
+            }
+
+        } catch (IOException e) {
+            System.err.println("Error loading or showing the Edit Shipment dialog:");
+            e.printStackTrace();
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Dialog Error");
+            alert.setHeaderText("Could not open the Edit Shipment dialog.");
+            alert.setContentText("An error occurred: " + e.getMessage());
+            alert.showAndWait();
+        } catch (Exception e) {
+            System.err.println("An unexpected error occurred in handleEditShipment:");
+            e.printStackTrace();
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Unexpected Error");
+            alert.setHeaderText("An unexpected error occurred.");
+            alert.setContentText("Details: " + e.getMessage());
+            alert.showAndWait();
+        }
     }
 
     @FXML
