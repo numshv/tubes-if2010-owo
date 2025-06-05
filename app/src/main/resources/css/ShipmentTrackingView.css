@@ -8,6 +8,9 @@
     -fx-background-color: transparent;
     -fx-padding: 5px;
     -fx-cursor: hand;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2d3436; /* From section-title */
 }
 
 .back-button:hover {
@@ -51,10 +54,20 @@
 
 .progress-step {
     -fx-display: flex;
-    -fx-flex-direction: column; /* Changed to column for dot and label */
+    -fx-flex-direction: column;
     -fx-align-items: center;
-    -fx-padding: 5px 0; /* Adjust padding */
-    -fx-min-width: 120px; /* Give some minimum width to steps */
+    -fx-padding: 5px 0;
+    /* Coba kurangi min-width ini secara signifikan */
+    -fx-min-width: 70px; /* Misalnya, atau bahkan lebih kecil jika memungkinkan */
+    /* Anda mungkin juga perlu mengatur -fx-pref-width dan -fx-max-width di sini
+       atau pada HBox progressBar di FXML */
+}
+
+.progress-step-label {
+    -fx-font-size: 10px; /* Font lebih kecil agar muat */
+    -fx-text-fill: #636e72;
+    -fx-text-alignment: center;
+    -fx-wrap-text: true; /* Tambahkan ini jika label bisa panjang */
 }
 
 .progress-step-dot {
@@ -70,11 +83,7 @@
     -fx-margin-bottom: 5px; /* Space between dot and label */
 }
 
-.progress-step-label {
-    -fx-font-size: 11px;
-    -fx-text-fill: #636e72;
-    -fx-text-alignment: center;
-}
+
 
 .progress-connector {
     -fx-min-height: 3px;
@@ -191,6 +200,19 @@
     -fx-table-cell-border-color: transparent;
     -fx-background-radius: 0 0 8px 8px; /* Radius at bottom as title is separate */
     -fx-border-width: 0px; /* Border is on container */
+}
+
+/* NEW STYLES TO HIDE TABLEVIEW SCROLLBARS */
+.tracking-table-view .scroll-bar:vertical,
+.tracking-table-view .scroll-bar:horizontal {
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+    -fx-min-width: 0;
+    -fx-min-height: 0;
+    -fx-max-width: 0;
+    -fx-max-height: 0;
+    -fx-opacity: 0;
+    -fx-padding: 0;
 }
 
 .tracking-table-view .column-header-background {

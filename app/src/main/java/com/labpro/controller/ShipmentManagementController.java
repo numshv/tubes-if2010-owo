@@ -649,6 +649,18 @@ public class ShipmentManagementController implements Initializable {
         allShipments.add(shipment); applyFilters();
     }
 
+    public static class Kurir{
+        private String nama;
+
+        public Kurir(String v){
+            nama = v;
+        }
+
+        public String getNama(){
+            return nama;
+        }
+    }
+
     public static class Parcel{
         private String id;
         private Double panjangDimensi;
@@ -679,6 +691,7 @@ public class ShipmentManagementController implements Initializable {
         private String namaPenerima; private String nomorPenerima; private  String namaPengirim; private String nomorPengirim;
         private Map<String, String> logStatus;
         private List<Parcel> parcels;
+        private Kurir kurir;
         public Shipment(String id, String alamat, String tipe, String status, String tglKirim, String tglDiperbarui, String namaPenerima, String nomorPenerima, String namaPengirim, String nomorPengirim) {
             this.id = id; this.alamat = alamat; this.tipe = tipe; this.status = status; this.tglKirim = tglKirim; this.tglDiperbarui = tglDiperbarui;
             this.namaPenerima = namaPenerima;
@@ -689,10 +702,13 @@ public class ShipmentManagementController implements Initializable {
             logStatus.put("Menunggu Konfirmasi", "12-12-2020");
             logStatus.put("Diproses", "12-12-2020");
             logStatus.put("Menunggu Kurir", "12-12-2020");
+            logStatus.put("Menunggu Kurir", "12-12-2020");
+            logStatus.put("Menunggu Kurir", "12-12-2020");
             parcels = new ArrayList<>();
             for(int i = 0; i<6;i++){
                 parcels.add(new Parcel());
             }
+            this.kurir = new Kurir("mas edo");
         }
         public String getId() { return id; } public void setId(String id) { this.id = id; }
         public String getAlamat() { return alamat; } public void setAlamat(String alamat) { this.alamat = alamat; }
@@ -706,5 +722,6 @@ public class ShipmentManagementController implements Initializable {
         public String getNomorPengirim() { return nomorPengirim; }
         public Map<String, String> getLogStatus() { return logStatus; }
         public List<Parcel> getParcels() { return parcels; }
+        public Kurir getKurir() { return kurir; }
     }
 }
