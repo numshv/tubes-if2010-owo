@@ -1,14 +1,14 @@
 package com.labpro.controller;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Consumer;
 
 public class PaginationController {
 
@@ -125,5 +125,9 @@ public class PaginationController {
                 onPageChangeCallback.accept(currentPage);
             }
         }
+    }
+
+    public int getCurrentPage() {
+        return this.currentPage;
     }
 }

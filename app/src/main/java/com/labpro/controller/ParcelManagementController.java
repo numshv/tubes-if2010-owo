@@ -201,19 +201,18 @@ public class ParcelManagementController implements Initializable {
         // Kustomisasi kolom Delete dengan tombol ikon
         deleteColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue()));
         deleteColumn.setCellFactory(column -> new TableCell<Parcel, Parcel>() {
-            private final Button button = createIconButton("/assets/deleteIcon.png", "🗑");
+            private final Button button = createIconButton("/assets/delete_icon.png", "🗑"); // Ikon tombol di tabel
 
             {
                 button.setOnAction(event -> {
-                    Parcel parcel = getItem();
+                    Parcel parcel = getItem(); // atau getTableView().getItems().get(getIndex());
                     if (parcel != null) {
-                        System.out.println("Delete parcel: " + parcel.getId());
-                        // Tambahkan logika untuk konfirmasi dan hapus data di sini
-                        getTableView().getItems().remove(parcel);
+                        // Panggil metode untuk menampilkan modal konfirmasi hapus
+                        handleShowDeleteConfirmationModal(parcel, event);
                     }
                 });
             }
-            
+
             @Override
             protected void updateItem(Parcel parcel, boolean empty) {
                 super.updateItem(parcel, empty);
@@ -360,6 +359,77 @@ public class ParcelManagementController implements Initializable {
             // Tampilkan pesan error ke pengguna jika gagal memuat modal
             System.err.println("Gagal memuat EditParcelModal.fxml: " + e.getMessage());
             // Anda bisa menggunakan Alert di sini
+        }
+    }
+
+    private void handleShowDeleteConfirmationModal(Parcel parcelToDelete, ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/confirmation/DeleteConfirmationModal.fxml"));
+            Parent modalRoot = loader.load();
+
+            DeleteConfirmationModalController deleteConfirmController = loader.getController();
+            deleteConfirmController.setDialogData(parcelToDelete.getId()); // Kirim ID parsel untuk pesan konfirmasi
+
+            Stage modalStage = new Stage();
+            modalStage.initModality(Modality.APPLICATION_MODAL);
+            Node sourceNode = (Node) event.getSource();
+            if (sourceNode != null && sourceNode.getScene() != null) {
+                modalStage.initOwner(sourceNode.getScene().getWindow());
+            } else if (addParcelButton != null && addParcelButton.getScene() != null) { // Fallback
+                modalStage.initOwner(addParcelButton.getScene().getWindow());
+            }
+            modalStage.initStyle(StageStyle.TRANSPARENT);
+            // Anda bisa set judul window di sini jika mau, tapi biasanya modal konfirmasi tidak ber-title window
+            // modalStage.setTitle("Konfirmasi Hapus"); 
+
+
+            Scene modalScene = new Scene(modalRoot);
+            modalScene.setFill(null);
+            modalStage.setScene(modalScene);
+
+            deleteConfirmController.setStage(modalStage); // Penting: berikan referensi Stage
+
+            // Terapkan efek blur jika ada (opsional, tapi konsisten dengan add/edit)
+            if (dashboardRoot != null) {
+                dashboardRoot.setEffect(new GaussianBlur(10));
+            }
+
+            modalStage.showAndWait();
+
+            // Hapus efek blur
+            if (dashboardRoot != null) {
+                dashboardRoot.setEffect(null);
+            }
+
+            if (deleteConfirmController.isConfirmed()) {
+                System.out.println("Penghapusan parsel #" + parcelToDelete.getId() + " dikonfirmasi.");
+                // Logika penghapusan data dari masterData
+                masterData.remove(parcelToDelete);
+
+                // Perbarui paginasi dan tabel
+                // Hitung ulang total halaman berdasarkan masterData yang baru
+                int itemsPerPage = 10; // Sesuaikan dengan nilai itemsPerPage Anda
+                int newTotalPages = (int) Math.ceil((double) masterData.size() / itemsPerPage);
+                newTotalPages = Math.max(newTotalPages, 1);
+
+                // Dapatkan halaman saat ini dari pagination controller
+                int currentPage = paginationControlController.getCurrentPage(); // Anda mungkin perlu menambahkan metode getCurrentPage() ke PaginationController
+                if (currentPage > newTotalPages) {
+                    currentPage = newTotalPages;
+                }
+
+                paginationControlController.updatePaging(newTotalPages, currentPage); // Update kontrol paginasi
+                updateTablePage(currentPage, itemsPerPage); // Update data tabel untuk halaman yang mungkin berubah
+
+                System.out.println("Parsel #" + parcelToDelete.getId() + " berhasil dihapus.");
+            } else {
+                System.out.println("Penghapusan parsel #" + parcelToDelete.getId() + " dibatalkan.");
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.err.println("Gagal memuat DeleteConfirmationModal.fxml: " + e.getMessage());
+            // Tampilkan Alert error jika perlu
         }
     }
 }
