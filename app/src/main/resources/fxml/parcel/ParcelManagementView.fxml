@@ -9,6 +9,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
 <BorderPane fx:id="dashboardRoot" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.ParcelManagementController" stylesheets="@../../css/ParcelManagement.css">
     <top>
@@ -32,7 +33,12 @@
                         <HBox styleClass="card-header" alignment="CENTER_LEFT">
                              <Label text="Daftar Parsel" styleClass="card-title" />
                             <HBox HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT" spacing="10">
-                                <Button text="Add" style="-fx-background-color: #000000; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8;"/>
+                                <Button fx:id="addParcelButton" text="Add Parcel" onAction="#handleAddParcelAction" style="-fx-background-color: #2d3436; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;">
+                                    <font> <Font name="System Bold" size="15.0" /> </font>
+                                    <HBox.margin>
+                                        <Insets left="20.0" />
+                                    </HBox.margin>
+                                </Button>
                             </HBox>
                         </HBox>
                         

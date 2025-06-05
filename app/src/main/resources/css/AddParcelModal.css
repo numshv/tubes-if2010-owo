@@ -1,0 +1,88 @@
+/* --- Styling untuk AddParcelModal --- */
+
+.add-parcel-modal-root {
+  -fx-background-color: white; /* Sesuai gambar, background modal putih */
+  -fx-background-radius: 10px; /* Sudut membulat */
+  -fx-border-radius: 10px;
+  -fx-border-color: #000000;
+  -fx-border-width: 1px; /* Border hitam tipis */
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 15, 0, 0, 3); /* Shadow lebih halus */
+}
+
+.modal-content-wrapper {
+  /* Padding sudah diatur di FXML, bisa juga di sini jika VBox adalah root dari FXML */
+}
+
+.add-parcel-modal-title {
+  -fx-font-size: 28px; /* Lebih besar */
+  -fx-font-weight: bold;
+  -fx-text-fill: #8257bf;
+  -fx-font-family: "Inter"; /* Ganti dengan font yang sesuai jika ada */
+  -fx-padding: 20px 0 10px 0; /* Padding atas untuk jarak dari border */
+}
+
+.close-button-modal-icon {
+  -fx-background-color: transparent; /* Tidak ada background default */
+  -fx-padding: 5px; /* Sedikit padding di sekitar ikon */
+  -fx-border-color: transparent; /* Tidak ada border default */
+  -fx-border-radius: 50%; /* Membuatnya bulat jika ada hover/focus background */
+  -fx-background-radius: 50%;
+  -fx-cursor: hand;
+}
+
+.close-button-modal-icon:hover {
+  -fx-background-color: #f0f0f0; /* Warna hover yang lembut */
+}
+
+.close-button-modal-icon .image-view {
+  /* Untuk menarget ImageView di dalam tombol jika perlu */
+  /* Jika Anda perlu styling spesifik pada ikonnya, bisa ditambahkan di sini */
+}
+
+.form-label {
+  -fx-font-size: 14px;
+  -fx-text-fill: #000000; /* Warna teks abu-abu gelap */
+  -fx-font-weight: normal;
+  -fx-padding: 5px 0 0 0; /* Padding atas agar align dengan baseline textfield */
+  -fx-font-family: "Inter", sans-serif;
+}
+
+.form-text-field {
+  -fx-font-size: 14px;
+  -fx-background-color: #f9f9f9; /* Background sangat terang, hampir putih */
+  -fx-border-color: #dcdcdc; /* Border abu-abu sangat muda */
+  -fx-border-width: 1px;
+  -fx-border-radius: 6px;
+  -fx-background-radius: 6px;
+  -fx-padding: 8px 10px;
+  -fx-prompt-text-fill: #aaaaaa;
+  -fx-text-fill: #333333;
+  -fx-font-family: "Inter", sans-serif;
+}
+
+.form-text-field:focused {
+  -fx-border-color: #8257bf; /* Border ungu saat fokus */
+  -fx-background-color: white;
+  -fx-effect: dropshadow(gaussian, rgba(106, 13, 173, 0.2), 5, 0, 0, 1);
+}
+
+/* Tombol "Add" baru sesuai desain gambar */
+.add-button-modal-new {
+  -fx-background-color: #000000; /* Hitam/gelap */
+  -fx-text-fill: white;
+  -fx-font-size: 15px;
+  -fx-font-weight: bold;
+  -fx-padding: 8px 25px;
+  -fx-background-radius: 5px;
+  -fx-cursor: hand;
+  -fx-font-family: "Inter", sans-serif;
+}
+
+.add-button-modal-new:hover {
+  -fx-background-color: #454c4f; /* Sedikit lebih terang saat hover */
+}
+
+.action-buttons-container {
+  -fx-padding-top: 15px;
+  /* Spacing dan alignment di FXML */
+}

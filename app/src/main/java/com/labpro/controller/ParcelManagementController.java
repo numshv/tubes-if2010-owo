@@ -1,26 +1,35 @@
 package com.labpro.controller;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
-import com.labpro.model.entity.Parcel; // Ganti ke Parcel
-import com.labpro.service.threading.Clock;
+import com.labpro.model.entity.Parcel;
+import com.labpro.service.threading.Clock; // Ganti ke Parcel
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 public class ParcelManagementController implements Initializable {
 
@@ -37,6 +46,8 @@ public class ParcelManagementController implements Initializable {
     @FXML private TableColumn<Parcel, String> statusColumn;
     @FXML private TableColumn<Parcel, Parcel> editColumn;
     @FXML private TableColumn<Parcel, Parcel> deleteColumn;
+
+    @FXML private Button addParcelButton;
 
     // Menggunakan ObservableList dari Parcel
     private final ObservableList<Parcel> masterData = FXCollections.observableArrayList();
@@ -235,6 +246,54 @@ public class ParcelManagementController implements Initializable {
     public void shutdown() {
         if (clock != null) {
             clock.stop();
+        }
+    }
+
+    @FXML
+    private void handleAddParcelAction(ActionEvent event) {
+        try {
+            // 1. Load FXML untuk modal
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/parcel/AddParcelModal.fxml"));
+            Parent modalRoot = loader.load();
+
+            // (Opsional) Dapatkan controller modal jika perlu interaksi sebelum ditampilkan
+            // AddParcelModalController addParcelModalController = loader.getController();
+
+            // 2. Buat Stage baru untuk modal
+            Stage modalStage = new Stage();
+            modalStage.initModality(Modality.APPLICATION_MODAL); // Blokir window utama
+            // Tentukan owner dari modal ini adalah stage dari tombol yang diklik (atau scene utama)
+            modalStage.initOwner(addParcelButton.getScene().getWindow()); 
+            
+            // Gunakan StageStyle.TRANSPARENT agar style dari AnchorPane (radius, shadow) di FXML modal terlihat
+            modalStage.initStyle(StageStyle.TRANSPARENT);
+
+            Scene modalScene = new Scene(modalRoot);
+            // Agar background transparan dari AnchorPane di FXML modal berfungsi
+            modalScene.setFill(null); 
+            modalStage.setScene(modalScene);
+
+            // 3. Terapkan efek blur pada background
+            if (dashboardRoot != null) {
+                dashboardRoot.setEffect(new GaussianBlur(10)); // Angka 10 adalah radius blur, bisa disesuaikan
+            }
+
+            // 4. Tampilkan modal dan tunggu sampai ditutup
+            modalStage.showAndWait();
+
+            // 5. Hapus efek blur setelah modal ditutup
+            if (dashboardRoot != null) {
+                dashboardRoot.setEffect(null);
+            }
+
+            // TODO: Tambahkan logika untuk merefresh tabel parsel jika parsel baru berhasil ditambahkan
+            // refreshTableData(); 
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            // Tampilkan pesan error ke pengguna jika gagal memuat modal
+            System.err.println("Gagal memuat AddParcelModal.fxml: " + e.getMessage());
+            // Anda bisa menggunakan Alert di sini
         }
     }
 }

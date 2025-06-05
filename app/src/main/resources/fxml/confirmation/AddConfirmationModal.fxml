@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefWidth="550.0" prefHeight="430.0" styleClass="confirmation-modal-root-new" stylesheets="@/css/AddConfirmationModal.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.AddConfirmationModalController">
+   <children>
+      <Button fx:id="dialogCloseButton" layoutX="338.0" layoutY="10.0" mnemonicParsing="false" onAction="#handleDialogCloseAction" styleClass="dialog-close-button" AnchorPane.rightAnchor="12.0" AnchorPane.topAnchor="12.0">
+         <graphic>
+            <ImageView fitHeight="12.0" fitWidth="12.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../assets/Close.png" />
+               </image>
+            </ImageView>
+         </graphic>
+      </Button>
+      <VBox fx:id="confirmationContentBox" alignment="CENTER" spacing="10.0" styleClass="confirmation-content-box-new" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="30.0">
+         <children>
+            <ImageView fx:id="iconImageView" fitHeight="60.0" fitWidth="60.0" pickOnBounds="true" preserveRatio="true" styleClass="confirmation-icon-new">
+               <image>
+                  <Image url="@../../assets/add_confirm_icon.png" /> 
+               </image>
+            </ImageView>
+            <Label fx:id="titleLabel" styleClass="confirmation-title-label-new" text="Add">
+               <VBox.margin>
+                  <Insets top="5.0" />
+               </VBox.margin>
+            </Label>
+            <Label fx:id="messageLabel" styleClass="confirmation-message-label-new" text="Are you sure about this action?" textAlignment="CENTER" wrapText="true" />
+            
+            <HBox fx:id="confirmationButtonsContainer" alignment="CENTER_LEFT" spacing="10.0" styleClass="confirmation-buttons-container-new" maxWidth="Infinity">
+                <children>
+                  <Pane HBox.hgrow="ALWAYS" /> <Button fx:id="cancelButton" mnemonicParsing="false" onAction="#handleCancelAction" styleClass="cancel-button-new-style" text="Cancel" />
+                  <Button fx:id="confirmButton" mnemonicParsing="false" onAction="#handleConfirmAction" styleClass="confirm-button-new-style" text="Confirm" />
+               </children>
+               <VBox.margin>
+                  <Insets top="15.0" />
+               </VBox.margin>
+            </HBox>
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>
