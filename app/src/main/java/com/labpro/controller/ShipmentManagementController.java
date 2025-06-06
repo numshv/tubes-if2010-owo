@@ -101,6 +101,7 @@ public class ShipmentManagementController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        navbar.setClip(null);
         setupTimeLabel();
         setupDummyData();
         setupTableColumns();

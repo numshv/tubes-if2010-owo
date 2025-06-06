@@ -12,9 +12,7 @@
 <?import javafx.scene.text.Font?>
 
 <BorderPane fx:id="dashboardRoot" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.ParcelManagementController" stylesheets="@../../css/ParcelManagement.css">
-    <top>
-        <fx:include source="../components/ParcelAdminNavbar.fxml" />
-    </top>
+
     <center>
         <VBox styleClass="content-container" spacing="20">
             <children>
@@ -61,4 +59,7 @@
             </children>
         </VBox>
     </center>
+    <top>
+        <fx:include source="../components/ParcelAdminNavbar.fxml" />
+    </top>
 </BorderPane>
