@@ -6,8 +6,10 @@ public interface Model {
 
     public String getId();
 
+    @Override
     public boolean equals(Object obj);
 
+    @Override
     public int hashCode();
 
     public void validate() throws LogisticsException;

@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+import com.labpro.model.entity.Dimension3D;
 import com.labpro.model.entity.Parcel;
+import com.labpro.model.enums.ParcelStatus;
 import com.labpro.service.threading.Clock; // Ganti ke Parcel
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -75,16 +77,68 @@ public class ParcelManagementController implements Initializable {
         deleteColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.10)); // 10%
     }
 
+    private Dimension3D parseDimensions(String dimStr) {
+        if (dimStr == null || dimStr.trim().isEmpty()) {
+            System.err.println("Dimension string cannot be null or empty. Using default (1,1,1).");
+            return new Dimension3D(1, 1, 1);
+        }
+        String[] parts = dimStr.split("x");
+        if (parts.length == 3) {
+            try {
+                double length = Double.parseDouble(parts[0].trim());
+                double width = Double.parseDouble(parts[1].trim());
+                double height = Double.parseDouble(parts[2].trim());
+                return new Dimension3D(length, width, height);
+            } catch (NumberFormatException e) {
+                System.err.println("Error parsing dimension string numbers: '" + dimStr + "' - " + e.getMessage() + ". Using default (1,1,1).");
+                return new Dimension3D(1, 1, 1);
+            } catch (IllegalArgumentException e) {
+                 System.err.println("Error creating Dimension3D with parsed values from '" + dimStr + "': " + e.getMessage() + ". Using default (1,1,1).");
+                return new Dimension3D(1,1,1);
+            }
+        }
+        System.err.println("Invalid dimension string format: '" + dimStr + "'. Expected 'length x width x height'. Using default (1,1,1).");
+        return new Dimension3D(1,1,1);
+    }
     // Data diubah menjadi data parsel
-    private void loadMockData() {
-        masterData.add(new Parcel("#001", "25 x 25 x 25", 200, "Edodododododo", "Unregistered"));
-        masterData.add(new Parcel("#002", "30 x 20 x 15", 500, "Barang Elektronik", "Unregistered"));
-        masterData.add(new Parcel("#003", "15 x 10 x 5", 100, "Buku dan Dokumen", "Registered"));
-        masterData.add(new Parcel("#004", "40 x 30 x 20", 1200, "Pakaian dan Aksesoris", "Registered"));
-        masterData.add(new Parcel("#005", "20 x 20 x 20", 350, "Mainan Anak", "Unregistered"));
-        masterData.add(new Parcel("#006", "50 x 40 x 30", 2500, "Peralatan Rumah Tangga", "Registered"));
-        masterData.add(new Parcel("#007", "10 x 5 x 2", 50, "Kosmetik", "Registered"));
-        masterData.add(new Parcel("#008", "35 x 25 x 10", 800, "Makanan Kering", "Unregistered"));
+     private void loadMockData() {
+        masterData.clear(); // Bersihkan data lama jika ada
+
+        try {
+            Parcel parcel1 = new Parcel(parseDimensions("25 x 25 x 25"), 200.0, "Edodododododo");
+            parcel1.setStatus(ParcelStatus.UNREGISTERED); // Status diatur setelah pembuatan objek
+            masterData.add(parcel1);
+
+            Parcel parcel2 = new Parcel(parseDimensions("30 x 20 x 15"), 500.0, "Barang Elektronik");
+            parcel2.setStatus(ParcelStatus.UNREGISTERED);
+            masterData.add(parcel2);
+
+            Parcel parcel3 = new Parcel(parseDimensions("15 x 10 x 5"), 100.0, "Buku dan Dokumen");
+            // Status default dari constructor adalah REGISTERED, jadi tidak perlu diubah jika targetnya REGISTERED
+            // parcel3.setStatus(ParcelStatus.REGISTERED); // Ini sudah default
+            masterData.add(parcel3);
+
+            Parcel parcel4 = new Parcel(parseDimensions("40 x 30 x 20"), 1200.0, "Pakaian dan Aksesoris");
+            masterData.add(parcel4); // Default REGISTERED
+
+            Parcel parcel5 = new Parcel(parseDimensions("20 x 20 x 20"), 350.0, "Mainan Anak");
+            parcel5.setStatus(ParcelStatus.UNREGISTERED);
+            masterData.add(parcel5);
+
+            Parcel parcel6 = new Parcel(parseDimensions("50 x 40 x 30"), 2500.0, "Peralatan Rumah Tangga");
+            masterData.add(parcel6); // Default REGISTERED
+
+            Parcel parcel7 = new Parcel(parseDimensions("10 x 5 x 2"), 50.0, "Kosmetik");
+            masterData.add(parcel7); // Default REGISTERED
+
+            Parcel parcel8 = new Parcel(parseDimensions("35 x 25 x 10"), 800.0, "Makanan Kering");
+            parcel8.setStatus(ParcelStatus.UNREGISTERED);
+            masterData.add(parcel8);
+
+        } catch (Exception e) { // Menangkap ParcelException jika terjadi dari constructor Parcel
+            System.err.println("Error loading mock data: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     private void setupPagination() {

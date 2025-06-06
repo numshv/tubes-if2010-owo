@@ -1,28 +1,44 @@
 package com.labpro.repository;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 import com.labpro.model.enums.UserRole;
 import com.labpro.model.user.User;
 
 public class UserRepository extends BaseRepository<User> {
 
-    public UserRepository() {
-        // TODO: Implementasi konstruktor default
+    public UserRepository(List<User> entities) {
+        super(entities);
     }
 
-    public Optional<User> findByUsername(String username) {
-        // TODO: Implementasi metode ini
-        return null;
+    public List<User> findByUsername(String username) {
+        List<User> usersByUsername = new ArrayList<>();
+        for (User user : entities) {
+            if (user.getUsername().equalsIgnoreCase(username)) {
+                usersByUsername.add(user);
+            }
+        }
+        return usersByUsername;
     }
 
-    public List<User> findByRole(UserRole role) {
-        // TODO: Implementasi metode ini
-        return null;
+    public List<User>  findByRole(UserRole role) {
+        List<User> usersByRole = new ArrayList<>();
+        for (User user : entities) {
+            if (user.getRole() == role) {
+                usersByRole.add(user);
+            }
+        }
+        return usersByRole;
     }
 
     public Optional<User> authenticate(String username, String credentials) {
-        // TODO: Implementasi metode ini
-        return null;
+        for (User user : entities) {
+            if (user.getUsername().equalsIgnoreCase(username) && user.authenticate(credentials)) {
+                return Optional.of(user);
+            }
+        }
+        return Optional.empty();
     }
 }
