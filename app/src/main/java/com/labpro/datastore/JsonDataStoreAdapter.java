@@ -3,15 +3,15 @@ package com.labpro.datastore;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Paths; // Pastikan exception ini sudah dibuat
-import java.util.Collections; // Ditambahkan
+import java.nio.file.Paths;
+import java.util.Collections;
 import java.util.List;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.labpro.exception.DataStoreException; // Pastikan exception ini sudah dibuat
+import com.labpro.exception.DataStoreException;
 import com.labpro.model.base.Model;
 
 public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> { // Perbaikan: Menggunakan generic T dari interface
@@ -19,7 +19,9 @@ public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T
     private final ObjectMapper objectMapper;
     private final Class<T> entityClass;
 
+
     public JsonDataStoreAdapter(Class<T> entityClass) {
+
         this.entityClass = entityClass;
         this.objectMapper = new ObjectMapper();
         this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
@@ -33,12 +35,13 @@ public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T
 
         if (!file.exists()) {
             try {
+
                 File parentDir = file.getParentFile();
                 if (parentDir != null && !parentDir.exists()) {
                     Files.createDirectories(parentDir.toPath());
                 }
-                // Buat file JSON kosong dengan array
-                Files.write(Paths.get(filePath), "[]".getBytes());
+                Files.write(Paths.get(filePath), "<ArrayList/>".getBytes());
+
             } catch (IOException e) {
                 throw new DataStoreException("Failed to create new data file: " + filePath, e);
             }
@@ -82,5 +85,7 @@ public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T
     public boolean validateData(List<T> data) {
         return data != null;
     }
+
     // implement a more thorough validation
 }
+

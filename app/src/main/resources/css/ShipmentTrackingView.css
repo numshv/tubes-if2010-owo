@@ -39,6 +39,7 @@
     -fx-border-radius: 8px;
     -fx-border-color: #e0e0e0;
     -fx-border-width: 1px;
+    -fx-min-width: 400;
 }
 
 .overall-status-label {
@@ -50,51 +51,109 @@
 
 .progress-bar-container {
     -fx-alignment: center;
+    -fx-padding: 10 0;
 }
 
-.progress-step {
-    -fx-display: flex;
-    -fx-flex-direction: column;
-    -fx-align-items: center;
-    -fx-padding: 5px 0;
-    /* Coba kurangi min-width ini secara signifikan */
-    -fx-min-width: 70px; /* Misalnya, atau bahkan lebih kecil jika memungkinkan */
-    /* Anda mungkin juga perlu mengatur -fx-pref-width dan -fx-max-width di sini
-       atau pada HBox progressBar di FXML */
+.progress-background-bar {
+    -fx-min-height: 12px;
+    -fx-pref-height: 12px;
+    -fx-max-height: 12px;
+    -fx-background-color: #e9ecef; /* Warna abu-abu muda */
+    -fx-background-radius: 6px;
 }
 
-.progress-step-label {
-    -fx-font-size: 10px; /* Font lebih kecil agar muat */
-    -fx-text-fill: #636e72;
+.progress-foreground-bar {
+    -fx-min-height: 12px;
+    -fx-pref-height: 12px;
+    -fx-max-height: 12px;
+    -fx-background-color: linear-gradient(to right, #ffc966, #d4de4c);
+    -fx-background-radius: 6px;
+    -fx-alignment: center-left;
+}
+
+.labels-container {
+    -fx-padding: 35px 0 0 0; /* Padding atas untuk memberi jarak dari bar */
+    -fx-alignment: space-between;
+}
+
+.progress-label {
+    -fx-pref-width: 80px; /* Lebar setiap label agar posisinya pas dengan dot */
     -fx-text-alignment: center;
-    -fx-wrap-text: true; /* Tambahkan ini jika label bisa panjang */
+    -fx-font-size: 11px;
+    -fx-text-fill: #adb5bd; /* Warna abu-abu untuk teks yang belum aktif */
+    -fx-line-spacing: 1px;
+    -fx-wrap-text: true;
 }
 
-.progress-step-dot {
-    -fx-min-width: 15px;
-    -fx-max-width: 15px;
-    -fx-min-height: 15px;
-    -fx-max-height: 15px;
-    -fx-background-radius: 15px; /* Circular dot */
-    -fx-background-color: #dfe6e9; /* Default inactive color */
-    -fx-border-color: #b2bec3;
-    -fx-border-width: 1px;
-    -fx-border-radius: 15px;
-    -fx-margin-bottom: 5px; /* Space between dot and label */
+.progress-label.completed {
+    -fx-text-fill: #495057; /* Warna abu-abu tua */
 }
 
-
-
-.progress-connector {
-    -fx-min-height: 3px;
-    -fx-max-height: 3px;
-    -fx-background-color: #dfe6e9; /* Default inactive color */
-    -fx-flex-grow: 1; /* Make connector fill space */
-    -fx-alignment: center;
-    -fx-margin-top: -28px; /* Align with the middle of the dot roughly */
-    -fx-margin-left: -2px;
-    -fx-margin-right: -2px;
+/* Style khusus untuk label yang sedang aktif */
+.progress-label.active {
+    -fx-font-weight: bold;
+    -fx-text-fill: black; /* Warna hitam */
 }
+
+/* --- STYLE UNTUK STATUS GAGAL --- */
+.progress-foreground-bar.failed {
+    -fx-background-color: #e74c3c; /* Warna merah untuk kegagalan */
+    -fx-background-image: none; /* Hapus gradient jika ada */
+}
+
+.progress-dot.failed {
+    -fx-fill: #c0392b; /* Merah lebih tua */
+    -fx-stroke: white;
+}
+
+.progress-label.failed {
+    -fx-text-fill: #c0392b; /* Warna teks merah */
+    -fx-font-weight: bold;
+}
+
+/*.progress-step {*/
+/*    -fx-display: flex;*/
+/*    -fx-flex-direction: column;*/
+/*    -fx-align-items: center;*/
+/*    -fx-padding: 5px 0;*/
+/*    !* Coba kurangi min-width ini secara signifikan *!*/
+/*    -fx-min-width: 70px; !* Misalnya, atau bahkan lebih kecil jika memungkinkan *!*/
+/*    !* Anda mungkin juga perlu mengatur -fx-pref-width dan -fx-max-width di sini*/
+/*       atau pada HBox progressBar di FXML *!*/
+/*}*/
+
+/*.progress-step-label {*/
+/*    -fx-font-size: 10px; !* Font lebih kecil agar muat *!*/
+/*    -fx-text-fill: #636e72;*/
+/*    -fx-text-alignment: center;*/
+/*    -fx-wrap-text: true; !* Tambahkan ini jika label bisa panjang *!*/
+/*}*/
+
+/*.progress-step-dot {*/
+/*    -fx-min-width: 15px;*/
+/*    -fx-max-width: 15px;*/
+/*    -fx-min-height: 15px;*/
+/*    -fx-max-height: 15px;*/
+/*    -fx-background-radius: 15px; !* Circular dot *!*/
+/*    -fx-background-color: #dfe6e9; !* Default inactive color *!*/
+/*    -fx-border-color: #b2bec3;*/
+/*    -fx-border-width: 1px;*/
+/*    -fx-border-radius: 15px;*/
+/*    -fx-margin-bottom: 5px; !* Space between dot and label *!*/
+/*}*/
+
+
+
+/*.progress-connector {*/
+/*    -fx-min-height: 3px;*/
+/*    -fx-max-height: 3px;*/
+/*    -fx-background-color: #dfe6e9; !* Default inactive color *!*/
+/*    -fx-flex-grow: 1; !* Make connector fill space *!*/
+/*    -fx-alignment: center;*/
+/*    -fx-margin-top: -28px; !* Align with the middle of the dot roughly *!*/
+/*    -fx-margin-left: -2px;*/
+/*    -fx-margin-right: -2px;*/
+/*}*/
 
 /* Active/Completed States for Progress Bar */
 .progress-step.completed .progress-step-dot,

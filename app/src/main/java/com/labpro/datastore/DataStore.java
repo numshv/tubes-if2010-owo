@@ -1,7 +1,7 @@
 package com.labpro.datastore;
 
-import java.io.File; // SOLUSI 2: Menambahkan import yang hilang
-import java.util.ArrayList;
+import java.io.File;
+import java.util.ArrayList; // SOLUSI 2: Menambahkan import yang hilang
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -130,13 +130,15 @@ public class DataStore {
 
     public void setDefaultFormat(String format) {
         if ("json".equalsIgnoreCase(format) || "xml".equalsIgnoreCase(format)) {
+            this.defaultFormat = format.toLowerCase();
             this.defaultFormat = format.toLowerCase(); // SOLUSI 1: Menggunakan nama variabel yang benar
         } else {
+            System.err.println("Format default tidak valid, harus 'json' atau 'xml'. Menggunakan default saat ini: " + this.defaultFormat);
             System.err.println("Format default tidak valid, harus 'json' atau 'xml'. Menggunakan default saat ini: " + this.defaultFormat); // SOLUSI 1
         }
     }
 
-    public String getDefaultFormat() {
-        return this.defaultFormat; // SOLUSI 1: Menggunakan nama variabel yang benar
+    public String getDefaultFormat() { // Mengganti nama method getFormat menjadi getDefaultFormat
+        return this.defaultFormat;
     }
 }

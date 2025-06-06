@@ -7,12 +7,14 @@ import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.List;
 
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule; // Import XmlMapper
 import com.labpro.exception.DataStoreException;
 import com.labpro.model.base.Model;
+
 
 public class XmlDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> {
    private XmlMapper objectMapper;
@@ -67,6 +69,7 @@ public class XmlDataStoreAdapter<T extends Model> implements DataStoreAdapter<T>
     }
 
     @Override
+
    public String getFormat() {
        return "xml";
    }
@@ -74,5 +77,6 @@ public class XmlDataStoreAdapter<T extends Model> implements DataStoreAdapter<T>
    @Override
    public boolean validateData(List<T> data) {
        return data != null;
+
    }
 }

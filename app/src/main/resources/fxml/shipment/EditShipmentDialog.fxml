@@ -22,21 +22,12 @@
             <children>
                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                     <children>
-                        <Label styleClass="dialog-title" text="Edit Pengiriman" HBox.hgrow="ALWAYS" />
-                        <Button fx:id="closeButton" onAction="#handleClose" styleClass="close-button">
-                            <graphic>
-                                <ImageView fitHeight="12.0" fitWidth="12.0" pickOnBounds="true" preserveRatio="true">
-                                    <image>
-                                        <Image url="@../../assets/CloseIcon.png" />
-                                    </image>
-                                </ImageView>
-                            </graphic>
-                        </Button>
+                        <Label fx:id="dialogTitleLabel"  styleClass="dialog-title" text="Edit Pengiriman" HBox.hgrow="ALWAYS" />
                     </children>
                 </HBox>
 
                 <Label text="Tipe" styleClass="form-label" />
-                <ComboBox fx:id="tipeComboBox" promptText="Pilih tipe..." styleClass="form-combo-box" prefWidth="Infinity" />
+                <ComboBox fx:id="tipeField" promptText="Pilih tipe..." styleClass="form-combo-box" prefWidth="Infinity" />
 
                 <Label text="Assigned courier" styleClass="form-label" />
                 <ComboBox fx:id="courierComboBox" promptText="Pilih kurir..." styleClass="form-combo-box" prefWidth="Infinity" />
