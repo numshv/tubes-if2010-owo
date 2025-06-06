@@ -9,6 +9,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -39,7 +40,14 @@ public class ShipmentAdminNavbarController implements Initializable {
     private ImageView userProfileImage;
 
     @FXML
+    private HBox navigationTabs;
+
+    @FXML
     private Button hamburgerBtn;
+
+    @FXML
+    private HBox userSection;
+
 
     // Enum for navigation options
     public enum NavigationPage {
@@ -58,6 +66,7 @@ public class ShipmentAdminNavbarController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Set initial active tab
+        userSection.setClip(null);
         setActiveTab(manajemenPengirimanBtn);
 
         // Set placeholder user data

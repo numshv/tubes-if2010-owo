@@ -65,19 +65,20 @@
 
 .shipment-table .column-header,
 .shipment-table .filler {
-  -fx-background-color: transparent;
+  -fx-background-color: #f1f1f1;
   -fx-border-color: transparent transparent #e5e7eb transparent; /* Bottom border for headers */
 }
 
 .shipment-table .column-header .label {
   -fx-font-size: 15px;
-  -fx-font-weight: 600; /* Semibold */
+  -fx-font-weight: bold; /* Semibold */
   -fx-text-fill: #000000; /* Darker gray text */
   -fx-padding: 12px 5px;
 }
 
 .shipment-table .table-cell {
   -fx-padding: 6px 5px;
+  -fx-background-color: white; /* White background for cells */
   -fx-border-color: transparent transparent #e5e7eb transparent; /* Bottom border for cells */
   -fx-font-size: 15px;
   -fx-text-fill: #000000;
@@ -169,4 +170,21 @@
 
 .combo-box:hover {
   -fx-border-color: #8b5cf6;
+}
+
+.combo-box-popup .list-view .list-cell {
+  -fx-background-color: white; /* Warna latar belakang normal item */
+  -fx-text-fill: #333333; /* Warna teks normal item */
+  -fx-padding: 8px 12px; /* Sedikit padding agar tidak terlalu mepet */
+  -fx-font-size: 14px;
+}
+
+.combo-box-popup .list-view .list-cell:hover {
+  -fx-background-color: #bbb3e2ac;
+  -fx-text-fill: black;
+}
+
+.combo-box-popup .list-view .list-cell:filled:selected {
+  -fx-background-color: #bbb3e2;
+  -fx-text-fill: white;
 }

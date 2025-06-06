@@ -1,5 +1,9 @@
 package com.labpro.controller;
 
+import java.io.IOException;
+import java.net.URL;
+import java.util.ResourceBundle;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -10,10 +14,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
-
-import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
 
 public class ParcelAdminNavbarController implements Initializable {
 
@@ -145,24 +145,24 @@ public class ParcelAdminNavbarController implements Initializable {
         if (navigationListener != null) {
             navigationListener.onNavigate(NavigationPage.MANAJEMEN_PARSEL);
         }
-        // Alternative: Direct scene switching
-        // loadScene("ManajemenParsel.fxml", event);
-
+        
         try {
+            // Menggunakan MainViewController untuk mengganti konten di tengah
+            Stage stage = (Stage) manajemenParselBtn.getScene().getWindow();
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main.fxml"));
             Parent mainViewRoot = loader.load();
             MainViewController mainController = loader.getController();
 
-            // Load the shipment view into the center of the main layout
+            // Mengatur view pusat ke halaman manajemen parsel yang baru
             mainController.setView("/fxml/parcel/ParcelManagementView.fxml");
 
-            // Switch the scene ONCE, but stay in the same stage for future view changes
-            Stage stage = (Stage) manajemenPengirimanBtn.getScene().getWindow();
+            // Mengganti scene
             stage.setScene(new Scene(mainViewRoot));
             stage.setMaximized(true);
 
         } catch (IOException e) {
             e.printStackTrace();
+            System.err.println("Gagal memuat ParcelManagementView.fxml");
         }
     }
 

@@ -3,14 +3,15 @@ package com.labpro.controller;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap; //
+import java.util.HashMap; 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.labpro.datastore.DataStore; 
 import com.labpro.dto.ShipmentDTO;
-import com.labpro.exception.NotFoundException; //
+import com.labpro.exception.NotFoundException; 
 import com.labpro.exception.ShipmentException;
 import com.labpro.exception.ValidationException;
 import com.labpro.model.entity.Courier;
@@ -19,8 +20,8 @@ import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.Direction;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
-import com.labpro.model.enums.SortOrder; // Import SortOrder
-import com.labpro.model.user.User;   // Import Direction
+import com.labpro.model.enums.SortOrder;
+import com.labpro.model.user.User;   
 import com.labpro.repository.CourierRepository;
 import com.labpro.repository.ParcelRepository;
 import com.labpro.repository.SearchCriteria;
@@ -41,11 +42,10 @@ public class ShipmentController extends BaseController {
     private ShipmentRepository shipmentRepository;
     private ParcelRepository parcelRepository;
     private CourierRepository courierRepository;
-    private ShipmentFactory shipmentFactory;
+    private ShipmentFactory shipmentFactory; 
     private StatusNotifier statusNotifier;
     private ShipmentSearcher<Shipment> shipmentSearcher;
 
-    // Konstruktor untuk injeksi dependensi
     public ShipmentController(ShipmentRepository shipmentRepository, ParcelRepository parcelRepository,
                               CourierRepository courierRepository, ShipmentFactory shipmentFactory,
                               StatusNotifier statusNotifier, ShipmentSearcher<Shipment> shipmentSearcher,
@@ -54,136 +54,164 @@ public class ShipmentController extends BaseController {
         if (shipmentRepository == null) throw new IllegalArgumentException("ShipmentRepository tidak boleh null.");
         if (parcelRepository == null) throw new IllegalArgumentException("ParcelRepository tidak boleh null.");
         if (courierRepository == null) throw new IllegalArgumentException("CourierRepository tidak boleh null.");
-        if (shipmentFactory == null) throw new IllegalArgumentException("ShipmentFactory tidak boleh null.");
         if (statusNotifier == null) throw new IllegalArgumentException("StatusNotifier tidak boleh null.");
         if (shipmentSearcher == null) throw new IllegalArgumentException("ShipmentSearcher tidak boleh null.");
 
         this.shipmentRepository = shipmentRepository;
         this.parcelRepository = parcelRepository;
         this.courierRepository = courierRepository;
-        this.shipmentFactory = shipmentFactory;
+        this.shipmentFactory = shipmentFactory; // Bisa null jika akan di-set dari luar atau factory konkret dibuat di createShipment
         this.statusNotifier = statusNotifier;
         this.shipmentSearcher = shipmentSearcher;
-        this.shipmentSearcher.setRepository(this.shipmentRepository);
+        if (this.shipmentRepository != null && this.shipmentSearcher != null) {
+             this.shipmentSearcher.setRepository(this.shipmentRepository);
+        }
     }
     
     public ShipmentController() {
         super();
-        this.shipmentRepository = new ShipmentRepository();
-        this.parcelRepository = new ParcelRepository();
-        this.courierRepository = new CourierRepository();
-        this.shipmentFactory = null; 
+        DataStore dataStore = DataStore.getInstance();
+        // Cast hasil dari getRepository ke tipe repository spesifik
+        this.shipmentRepository = (ShipmentRepository) dataStore.getRepository(Shipment.class);
+        this.parcelRepository = (ParcelRepository) dataStore.getRepository(Parcel.class);
+        this.courierRepository = (CourierRepository) dataStore.getRepository(Courier.class);
+        
         this.statusNotifier = new StatusNotifier();
-        this.shipmentSearcher = new ShipmentSearcher<>(); //
-        this.shipmentSearcher.setRepository(this.shipmentRepository);
+
+        if (this.shipmentRepository != null) {
+            this.shipmentSearcher = new ShipmentSearcher<>(this.shipmentRepository); 
+        } else {
+            System.err.println("FATAL ERROR: ShipmentRepository tidak dapat diinisialisasi dari DataStore di ShipmentController. ShipmentSearcher tidak akan berfungsi.");
+            // Anda mungkin ingin melempar exception di sini atau menangani kasus di mana searcher adalah null
+            // this.shipmentSearcher = new ShipmentSearcher<>(null); // Atau biarkan null dan tangani di metode yang menggunakannya
+        }
+        // shipmentFactory akan dibuat on-the-fly di createShipment
+        this.shipmentFactory = null; 
     }
 
     // Setters
-    public void setShipmentRepository(ShipmentRepository sr) { this.shipmentRepository = sr; if(this.shipmentSearcher!=null) this.shipmentSearcher.setRepository(sr); }
+    public void setShipmentRepository(ShipmentRepository sr) { 
+        this.shipmentRepository = sr; 
+        if(this.shipmentSearcher!=null && sr != null) this.shipmentSearcher.setRepository(sr); 
+    }
     public void setParcelRepository(ParcelRepository pr) { this.parcelRepository = pr; }
     public void setCourierRepository(CourierRepository cr) { this.courierRepository = cr; }
     public void setShipmentFactory(ShipmentFactory sf) { this.shipmentFactory = sf; }
     public void setStatusNotifier(StatusNotifier sn) { this.statusNotifier = sn; }
-    public void setShipmentSearcher(ShipmentSearcher<Shipment> ss) { this.shipmentSearcher = ss; if(this.shipmentRepository!=null) this.shipmentSearcher.setRepository(this.shipmentRepository); }
+    public void setShipmentSearcher(ShipmentSearcher<Shipment> ss) { 
+        this.shipmentSearcher = ss; 
+        if(this.shipmentRepository!=null && ss != null) this.shipmentSearcher.setRepository(this.shipmentRepository); 
+    }
 
     public Shipment createShipment(ShipmentDTO shipmentDTO) throws ValidationException, ShipmentException, NotFoundException {
+        if (this.shipmentRepository == null) throw new IllegalStateException("ShipmentRepository belum diinisialisasi.");
+        if (this.parcelRepository == null) throw new IllegalStateException("ParcelRepository belum diinisialisasi.");
+        if (this.courierRepository == null) throw new IllegalStateException("CourierRepository belum diinisialisasi.");
+
         if (shipmentDTO == null) {
             throw new ValidationException("ShipmentDTO tidak boleh null.");
         }
-        if (shipmentFactory == null) {
-            throw new IllegalStateException("ShipmentFactory tidak terinisialisasi di ShipmentController.");
+        
+        ShipmentFactory concreteFactory;
+        if (shipmentDTO.type == ShipmentType.DOMESTIC) { 
+            concreteFactory = new DomesticShipmentFactory(); 
+        } else if (shipmentDTO.type == ShipmentType.INTERNATIONAL) { 
+            concreteFactory = new InternationalShipmentFactory(); 
+        } else {
+            throw new ValidationException("Tipe pengiriman tidak didukung: " + shipmentDTO.type); 
         }
 
-        if (shipmentDTO.destination == null || shipmentDTO.destination.trim().isEmpty()) { //
+        if (shipmentDTO.destination == null || shipmentDTO.destination.trim().isEmpty()) { 
             throw new ValidationException("Destinasi pengiriman tidak boleh kosong.");
         }
-        if (shipmentDTO.type == null) { //
+        if (shipmentDTO.type == null) { 
             throw new ValidationException("Tipe pengiriman tidak boleh null.");
         }
-        if (shipmentDTO.senderName == null || shipmentDTO.senderName.trim().isEmpty()) { //
+        if (shipmentDTO.senderName == null || shipmentDTO.senderName.trim().isEmpty()) { 
             throw new ValidationException("Nama pengirim tidak boleh kosong.");
         }
-        if (shipmentDTO.recipientName == null || shipmentDTO.recipientName.trim().isEmpty()) { //
+        if (shipmentDTO.recipientName == null || shipmentDTO.recipientName.trim().isEmpty()) { 
             throw new ValidationException("Nama penerima tidak boleh kosong.");
         }
 
         Map<String, Object> params = new HashMap<>();
-        params.put("destination", shipmentDTO.destination); //
-        params.put("senderName", shipmentDTO.senderName); //
-        params.put("senderPhone", shipmentDTO.senderPhone); //
-        params.put("recipientName", shipmentDTO.recipientName); //
-        params.put("recipientPhone", shipmentDTO.recipientPhone); //
+        params.put("destination", shipmentDTO.destination); 
+        params.put("senderName", shipmentDTO.senderName); 
+        params.put("senderPhone", shipmentDTO.senderPhone); 
+        params.put("recipientName", shipmentDTO.recipientName); 
+        params.put("recipientPhone", shipmentDTO.recipientPhone); 
         
-        if (shipmentDTO.type == ShipmentType.INTERNATIONAL) { //
-            if (shipmentDTO.customInformation != null) { //
-                params.put("customsInformation", shipmentDTO.customInformation); //
-                // Anda mungkin perlu menambahkan countryCode ke params jika factory membutuhkannya
-                // params.put("countryCode", shipmentDTO.getCountryCode()); // Jika ada di DTO
+        if (shipmentDTO.type == ShipmentType.INTERNATIONAL) { 
+            if (shipmentDTO.customInformation != null) { 
+                params.put("customsInformation", shipmentDTO.customInformation); 
+                // Asumsi countryCode dapat diekstrak atau tersedia di DTO
+                // Ini contoh sederhana, sesuaikan dengan bagaimana Anda menyimpan/mendapatkan countryCode
+                if (shipmentDTO.customInformation.getTaxCode() != null && shipmentDTO.customInformation.getTaxCode().length() >=2 ) {
+                     params.put("countryCode", "XX"); // Placeholder, ini harus dari DTO atau logika lain yang valid
+                     // Contoh: params.put("countryCode", shipmentDTO.countryCode); // jika ada fieldnya
+                } else {
+                     params.put("countryCode", "XX"); // Default jika tidak ada
+                }
             } else {
                 throw new ValidationException("Informasi pabean (CustomsInformation) diperlukan untuk pengiriman internasional.");
             }
-        }
-        // Untuk DOMESTIC, mungkin perlu provinceCode
-        // else if (shipmentDTO.type == ShipmentType.DOMESTIC) {
-        // params.put("provinceCode", shipmentDTO.getProvinceCode()); // Jika ada di DTO
-        // }
-
-
-        ShipmentFactory concreteFactory;
-        if (shipmentDTO.type == ShipmentType.DOMESTIC) { //
-            concreteFactory = new DomesticShipmentFactory(); //
-        } else if (shipmentDTO.type == ShipmentType.INTERNATIONAL) { //
-            concreteFactory = new InternationalShipmentFactory(); //
-        } else {
-            throw new ValidationException("Tipe pengiriman tidak didukung: " + shipmentDTO.type); //
+        } else if (shipmentDTO.type == ShipmentType.DOMESTIC) {
+            // Asumsi provinceCode ada di DTO atau bisa di-derive
+            // params.put("provinceCode", shipmentDTO.provinceCode); // Jika ada fieldnya
+            params.put("provinceCode", "JAB"); // Placeholder, ini harus dari DTO atau logika lain
         }
         
-        Shipment shipment = concreteFactory.createShipment(shipmentDTO.type, params); //
+        Shipment shipment = concreteFactory.createShipment(shipmentDTO.type, params); 
         if (shipment == null) {
-            throw new ShipmentException("Gagal membuat objek pengiriman melalui factory."); //
+            throw new ShipmentException("Gagal membuat objek pengiriman melalui factory."); 
         }
 
-        if (shipmentDTO.parcelIds != null && !shipmentDTO.parcelIds.isEmpty()) { //
-            for (String parcelId : shipmentDTO.parcelIds) { //
-                Optional<Parcel> parcelOpt = parcelRepository.findById(parcelId); //
+        if (shipmentDTO.parcelIds != null && !shipmentDTO.parcelIds.isEmpty()) { 
+            for (String parcelId : shipmentDTO.parcelIds) { 
+                if (parcelId == null || parcelId.trim().isEmpty()) continue; // Lewati ID parcel yang kosong
+                Optional<Parcel> parcelOpt = parcelRepository.findById(parcelId); 
                 if (parcelOpt.isPresent()) {
                     Parcel parcel = parcelOpt.get();
-                    if (parcel.isAssigned()) { //
+                    if (parcel.isAssigned() && parcel.getAssociatedShipment() != null) { 
                         throw new ValidationException("Parcel ID " + parcelId + " sudah ditugaskan ke pengiriman lain.");
                     }
-                    shipment.addParcel(parcel); //
+                    shipment.addParcel(parcel); 
                 } else {
-                    throw new NotFoundException("Parcel", parcelId); //
+                    throw new NotFoundException("Parcel", parcelId); 
                 }
             }
         }
 
-        if (shipmentDTO.courierId != null && !shipmentDTO.courierId.trim().isEmpty()) { //
-            Optional<Courier> courierOpt = courierRepository.findById(shipmentDTO.courierId); //
+        if (shipmentDTO.courierId != null && !shipmentDTO.courierId.trim().isEmpty()) { 
+            Optional<Courier> courierOpt = courierRepository.findById(shipmentDTO.courierId); 
             if (courierOpt.isPresent()) {
-                if (!courierOpt.get().isActive()) { //
-                    throw new ValidationException("Kurir dengan ID " + shipmentDTO.courierId + " tidak aktif."); //
+                if (!courierOpt.get().isActive()) { 
+                    throw new ValidationException("Kurir dengan ID " + shipmentDTO.courierId + " tidak aktif."); 
                 }
-                shipment.assignCourier(courierOpt.get()); //
+                shipment.assignCourier(courierOpt.get()); 
             } else {
-                throw new NotFoundException("Courier", shipmentDTO.courierId); //
+                throw new NotFoundException("Courier", shipmentDTO.courierId); 
             }
         }
         
-        shipment.validate(); //
-        shipmentRepository.save(shipment); //
+        shipment.validate(); 
+        shipmentRepository.save(shipment); 
 
         if (statusNotifier != null) {
-            statusNotifier.notifyObservers(shipment, null, shipment.getStatus()); //
+            statusNotifier.notifyObservers(shipment, null, shipment.getStatus()); 
         }
         publishEvent("SHIPMENT_CREATED", shipment);
         if (notificationService != null) {
-            notificationService.sendNotification("Pengiriman baru dibuat: ID " + shipment.getId(), (User)null); //
+            notificationService.sendNotification("Pengiriman baru dibuat: ID " + shipment.getId(), (User)null); 
         }
         return shipment;
     }
 
     public Shipment updateShipment(String id, ShipmentDTO shipmentDTO) throws NotFoundException, ValidationException, ShipmentException {
+        if (this.shipmentRepository == null) throw new IllegalStateException("ShipmentRepository belum diinisialisasi.");
+        if (this.parcelRepository == null) throw new IllegalStateException("ParcelRepository belum diinisialisasi.");
+        if (this.courierRepository == null) throw new IllegalStateException("CourierRepository belum diinisialisasi.");
+        
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("ID Pengiriman tidak boleh kosong untuk pembaruan.");
         }
@@ -191,124 +219,129 @@ public class ShipmentController extends BaseController {
             throw new ValidationException("ShipmentDTO tidak boleh null untuk pembaruan.");
         }
 
-        Optional<Shipment> optionalShipment = shipmentRepository.findById(id); //
+        Optional<Shipment> optionalShipment = shipmentRepository.findById(id); 
         if (!optionalShipment.isPresent()) {
-            throw new NotFoundException("Shipment", id); //
+            throw new NotFoundException("Shipment", id); 
         }
         Shipment shipment = optionalShipment.get();
 
-        if (shipment.getStatus() == ShipmentStatus.SHIPPED || shipment.getStatus() == ShipmentStatus.ARRIVED || shipment.getStatus() == ShipmentStatus.FAILED) { //
-            throw new ShipmentException("Pengiriman dengan status " + shipment.getStatus() + " tidak dapat diubah detailnya."); //
+        if (shipment.getStatus() == ShipmentStatus.SHIPPED || shipment.getStatus() == ShipmentStatus.ARRIVED || shipment.getStatus() == ShipmentStatus.FAILED) { 
+            throw new ShipmentException("Pengiriman dengan status " + shipment.getStatus() + " tidak dapat diubah detailnya."); 
         }
 
         boolean updated = false;
-        if (shipmentDTO.destination != null && !shipmentDTO.destination.trim().isEmpty() && !shipment.getDestination().equals(shipmentDTO.destination.trim())) { //
-            shipment.setDestination(shipmentDTO.destination.trim()); //
+        if (shipmentDTO.destination != null && !shipmentDTO.destination.trim().isEmpty() && !shipment.getDestination().equals(shipmentDTO.destination.trim())) { 
+            shipment.setDestination(shipmentDTO.destination.trim()); 
             updated = true;
         }
-        if (shipmentDTO.senderName != null && !shipmentDTO.senderName.trim().isEmpty() && !shipment.getSenderName().equals(shipmentDTO.senderName.trim())) { //
-            shipment.setSenderName(shipmentDTO.senderName.trim()); //
+        if (shipmentDTO.senderName != null && !shipmentDTO.senderName.trim().isEmpty() && !shipment.getSenderName().equals(shipmentDTO.senderName.trim())) { 
+            shipment.setSenderName(shipmentDTO.senderName.trim()); 
             updated = true;
         }
-         if (shipmentDTO.senderPhone != null && !shipmentDTO.senderPhone.trim().isEmpty() && !shipment.getSenderPhone().equals(shipmentDTO.senderPhone.trim())) { //
-            shipment.setSenderPhone(shipmentDTO.senderPhone.trim()); //
+         if (shipmentDTO.senderPhone != null && !shipmentDTO.senderPhone.trim().isEmpty() && (shipment.getSenderPhone() == null || !shipment.getSenderPhone().equals(shipmentDTO.senderPhone.trim()))) { 
+            shipment.setSenderPhone(shipmentDTO.senderPhone.trim()); 
             updated = true;
         }
-        if (shipmentDTO.recipientName != null && !shipmentDTO.recipientName.trim().isEmpty() && !shipment.getRecipientName().equals(shipmentDTO.recipientName.trim())) { //
-            shipment.setRecipientName(shipmentDTO.recipientName.trim()); //
+        if (shipmentDTO.recipientName != null && !shipmentDTO.recipientName.trim().isEmpty() && !shipment.getRecipientName().equals(shipmentDTO.recipientName.trim())) { 
+            shipment.setRecipientName(shipmentDTO.recipientName.trim()); 
             updated = true;
         }
-        if (shipmentDTO.recipientPhone != null && !shipmentDTO.recipientPhone.trim().isEmpty() && !shipment.getRecipientPhone().equals(shipmentDTO.recipientPhone.trim())) { //
-            shipment.setRecipientPhone(shipmentDTO.recipientPhone.trim()); //
+        if (shipmentDTO.recipientPhone != null && !shipmentDTO.recipientPhone.trim().isEmpty() && (shipment.getRecipientPhone() == null || !shipment.getRecipientPhone().equals(shipmentDTO.recipientPhone.trim()))) { 
+            shipment.setRecipientPhone(shipmentDTO.recipientPhone.trim()); 
             updated = true;
         }
 
-        if (shipmentDTO.courierId != null) { //
+        if (shipmentDTO.courierId != null) { 
             if (shipmentDTO.courierId.trim().isEmpty()) { 
-                if (shipment.getAssignedCourier() != null) { //
-                    shipment.assignCourier(null); //
+                if (shipment.getAssignedCourier() != null) { 
+                    shipment.assignCourier(null); 
                     updated = true;
                 }
-            } else if (shipment.getAssignedCourier() == null || !shipment.getAssignedCourier().getId().equals(shipmentDTO.courierId)) { //
-                Optional<Courier> courierOpt = courierRepository.findById(shipmentDTO.courierId); //
+            } else if (shipment.getAssignedCourier() == null || !shipment.getAssignedCourier().getId().equals(shipmentDTO.courierId)) { 
+                Optional<Courier> courierOpt = courierRepository.findById(shipmentDTO.courierId); 
                 if (courierOpt.isPresent()) {
-                     if (!courierOpt.get().isActive()) { //
-                        throw new ValidationException("Kurir dengan ID " + shipmentDTO.courierId + " tidak aktif."); //
+                     if (!courierOpt.get().isActive()) { 
+                        throw new ValidationException("Kurir dengan ID " + shipmentDTO.courierId + " tidak aktif."); 
                     }
-                    shipment.assignCourier(courierOpt.get()); //
+                    shipment.assignCourier(courierOpt.get()); 
                     updated = true;
                 } else {
-                    throw new NotFoundException("Courier", shipmentDTO.courierId); //
+                    throw new NotFoundException("Courier", shipmentDTO.courierId); 
                 }
             }
         }
 
-        if (shipmentDTO.parcelIds != null) { //
-            List<String> newParcelIds = shipmentDTO.parcelIds.stream().filter(pId -> pId != null && !pId.trim().isEmpty()).collect(Collectors.toList()); //
-            List<String> currentParcelIds = shipment.getParcels().stream().map(Parcel::getId).collect(Collectors.toList()); //
+        if (shipmentDTO.parcelIds != null) { 
+            List<String> newParcelIds = shipmentDTO.parcelIds.stream().filter(pId -> pId != null && !pId.trim().isEmpty()).collect(Collectors.toList()); 
+            List<String> currentParcelIds = shipment.getParcels().stream().map(Parcel::getId).collect(Collectors.toList()); 
 
+            // Tambah parcel baru
             for (String newParcelId : newParcelIds) {
                 if (!currentParcelIds.contains(newParcelId)) {
-                    Optional<Parcel> parcelOpt = parcelRepository.findById(newParcelId); //
+                    Optional<Parcel> parcelOpt = parcelRepository.findById(newParcelId); 
                     if (parcelOpt.isPresent()) {
                         Parcel parcelToAdd = parcelOpt.get();
-                        if (parcelToAdd.isAssigned() && !parcelToAdd.getAssociatedShipment().getId().equals(shipment.getId())) { //
+                        if (parcelToAdd.isAssigned() && (parcelToAdd.getAssociatedShipment() !=null && !parcelToAdd.getAssociatedShipment().getId().equals(shipment.getId()))) { 
                              throw new ValidationException("Parcel ID " + newParcelId + " sudah ditugaskan ke pengiriman lain.");
                         }
-                        shipment.addParcel(parcelToAdd); //
+                        shipment.addParcel(parcelToAdd); 
                         updated = true;
                     } else {
-                        throw new NotFoundException("Parcel", newParcelId); //
+                        throw new NotFoundException("Parcel", newParcelId); 
                     }
                 }
             }
+            // Hapus parcel lama
             List<Parcel> parcelsToRemove = new ArrayList<>();
-            for (Parcel currentParcel : shipment.getParcels()) { //
-                if (!newParcelIds.contains(currentParcel.getId())) { //
+            for (Parcel currentParcel : shipment.getParcels()) { 
+                if (!newParcelIds.contains(currentParcel.getId())) { 
                     parcelsToRemove.add(currentParcel);
                 }
             }
             for (Parcel parcelToRemove : parcelsToRemove) {
-                shipment.removeParcel(parcelToRemove); //
+                shipment.removeParcel(parcelToRemove); 
+                parcelRepository.save(parcelToRemove); 
                 updated = true;
             }
         }
 
 
         if (updated) {
-            shipment.validate(); //
-            shipmentRepository.save(shipment); //
+            shipment.validate(); 
+            shipmentRepository.save(shipment); 
             publishEvent("SHIPMENT_UPDATED", shipment);
             if (notificationService != null) {
-                notificationService.sendNotification("Data pengiriman diperbarui: ID " + shipment.getId(), (User)null); //
+                notificationService.sendNotification("Data pengiriman diperbarui: ID " + shipment.getId(), (User)null); 
             }
         }
         return shipment;
     }
 
     public boolean deleteShipment(String id) throws NotFoundException, ShipmentException {
+        if (this.shipmentRepository == null) throw new IllegalStateException("ShipmentRepository belum diinisialisasi.");
+        if (this.parcelRepository == null) throw new IllegalStateException("ParcelRepository belum diinisialisasi.");
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("ID Pengiriman tidak boleh kosong untuk penghapusan.");
         }
-        Optional<Shipment> optionalShipment = shipmentRepository.findById(id); //
+        Optional<Shipment> optionalShipment = shipmentRepository.findById(id); 
         if (!optionalShipment.isPresent()) {
-            throw new NotFoundException("Shipment", id); //
+            throw new NotFoundException("Shipment", id); 
         }
         Shipment shipment = optionalShipment.get();
 
-        if (!(shipment.getStatus() == ShipmentStatus.WAITING_CONFIRMATION || shipment.getStatus() == ShipmentStatus.FAILED)) { //
-             throw new ShipmentException("Pengiriman dengan status " + shipment.getStatus() + " tidak dapat dihapus."); //
+        if (!(shipment.getStatus() == ShipmentStatus.WAITING_CONFIRMATION || shipment.getStatus() == ShipmentStatus.FAILED)) { 
+             throw new ShipmentException("Pengiriman dengan status " + shipment.getStatus() + " tidak dapat dihapus."); 
         }
 
-        if (shipment.getParcels() != null) { //
-            List<Parcel> parcelsInShipment = new ArrayList<>(shipment.getParcels()); //
+        if (shipment.getParcels() != null) { 
+            List<Parcel> parcelsInShipment = new ArrayList<>(shipment.getParcels()); 
             for (Parcel parcel : parcelsInShipment) {
-                shipment.removeParcel(parcel); //
-                parcelRepository.save(parcel); //
+                shipment.removeParcel(parcel); // Ini akan setAssociatedShipment di parcel jadi null
+                parcelRepository.save(parcel); // Simpan perubahan pada parcel
             }
         }
         
-        boolean deleted = shipmentRepository.delete(id); //
+        boolean deleted = shipmentRepository.delete(id); 
         if (deleted) {
             publishEvent("SHIPMENT_DELETED", id);
             if (notificationService != null) {
@@ -317,56 +350,53 @@ public class ShipmentController extends BaseController {
         }
         return deleted;
     }
-
+    
     public Shipment assignCourier(String shipmentId, String courierId) throws NotFoundException, ShipmentException {
+        if (this.shipmentRepository == null) throw new IllegalStateException("ShipmentRepository belum diinisialisasi.");
+        if (this.courierRepository == null) throw new IllegalStateException("CourierRepository belum diinisialisasi.");
+
         if (shipmentId == null || shipmentId.trim().isEmpty() || courierId == null || courierId.trim().isEmpty()) {
             throw new IllegalArgumentException("ID Pengiriman dan ID Kurir tidak boleh kosong.");
         }
 
-        Optional<Shipment> optionalShipment = shipmentRepository.findById(shipmentId); //
+        Optional<Shipment> optionalShipment = shipmentRepository.findById(shipmentId); 
         if (!optionalShipment.isPresent()) {
-            throw new NotFoundException("Shipment", shipmentId); //
+            throw new NotFoundException("Shipment", shipmentId); 
         }
         Shipment shipment = optionalShipment.get();
 
-        Optional<Courier> optionalCourier = courierRepository.findById(courierId); //
+        Optional<Courier> optionalCourier = courierRepository.findById(courierId); 
         if (!optionalCourier.isPresent()) {
-            throw new NotFoundException("Courier", courierId); //
+            throw new NotFoundException("Courier", courierId); 
         }
         Courier courier = optionalCourier.get();
 
-        if (!courier.isActive()) { //
-            throw new ShipmentException("Kurir dengan ID " + courierId + " tidak aktif."); //
+        if (!courier.isActive()) { 
+            throw new ShipmentException("Kurir dengan ID " + courierId + " tidak aktif."); 
         }
         
-        if (shipment.getStatus() != ShipmentStatus.PROCESSING && shipment.getStatus() != ShipmentStatus.WAITING_COURIER) { //
-            // throw new ShipmentException("Tidak dapat menugaskan kurir ke pengiriman dengan status " + shipment.getStatus());
-        }
-
-
-        ShipmentStatus oldStatus = shipment.getStatus(); //
-        shipment.assignCourier(courier); //
+        ShipmentStatus oldStatus = shipment.getStatus(); 
+        shipment.assignCourier(courier); 
         
-        if (oldStatus == ShipmentStatus.PROCESSING && shipment.getStatus() == ShipmentStatus.PROCESSING) { //
-             if (shipment.canTransitionTo(ShipmentStatus.WAITING_COURIER)) { //
-                // String updatedBy = UserSession.getInstance().getCurrentUser().map(User::getUsername).orElse("SYSTEM"); //
-                shipment.updateStatus(ShipmentStatus.WAITING_COURIER, "Kurir " + courier.getName() + " ditugaskan."); //
+        if (oldStatus == ShipmentStatus.PROCESSING && shipment.getAssignedCourier() != null) { 
+             if (shipment.canTransitionTo(ShipmentStatus.WAITING_COURIER)) { 
+                shipment.updateStatus(ShipmentStatus.WAITING_COURIER, "Kurir " + courier.getName() + " ditugaskan."); 
                 if (statusNotifier != null) {
-                    statusNotifier.notifyObservers(shipment, oldStatus, shipment.getStatus()); //
+                    statusNotifier.notifyObservers(shipment, oldStatus, shipment.getStatus()); 
                 }
              }
         }
 
-
-        shipmentRepository.save(shipment); //
+        shipmentRepository.save(shipment); 
         publishEvent("SHIPMENT_COURIER_ASSIGNED", shipment);
         if (notificationService != null) {
-            notificationService.sendNotification("Kurir " + courier.getName() + " ditugaskan ke pengiriman ID " + shipment.getId(), (User)null); //
+            notificationService.sendNotification("Kurir " + courier.getName() + " ditugaskan ke pengiriman ID " + shipment.getId(), (User)null); 
         }
         return shipment;
     }
 
     public Shipment updateStatus(String id, ShipmentStatus newStatus, String message) throws NotFoundException, ShipmentException, ValidationException {
+        if (this.shipmentRepository == null) throw new IllegalStateException("ShipmentRepository belum diinisialisasi.");
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("ID Pengiriman tidak boleh kosong untuk update status.");
         }
@@ -374,109 +404,85 @@ public class ShipmentController extends BaseController {
             throw new ValidationException("Status baru tidak boleh null.");
         }
 
-        Optional<Shipment> optionalShipment = shipmentRepository.findById(id); //
+        Optional<Shipment> optionalShipment = shipmentRepository.findById(id); 
         if (!optionalShipment.isPresent()) {
-            throw new NotFoundException("Shipment", id); //
+            throw new NotFoundException("Shipment", id); 
         }
         Shipment shipment = optionalShipment.get();
-        ShipmentStatus oldStatus = shipment.getStatus(); //
+        ShipmentStatus oldStatus = shipment.getStatus(); 
 
         validateStatusTransition(shipment, newStatus);
-
-        // String updatedBy = UserSession.getInstance().getCurrentUser() //
-        //                         .map(User::getUsername) //
-        //                         .orElse("SYSTEM"); 
                                 
-        shipment.updateStatus(newStatus, message); //
+        shipment.updateStatus(newStatus, message); 
 
-        shipmentRepository.save(shipment); //
+        shipmentRepository.save(shipment); 
 
         if (statusNotifier != null) {
-            statusNotifier.notifyObservers(shipment, oldStatus, newStatus); //
+            statusNotifier.notifyObservers(shipment, oldStatus, newStatus); 
         }
         publishEvent("SHIPMENT_STATUS_UPDATED", shipment);
         if (notificationService != null) {
-            notificationService.sendNotification("Status pengiriman ID " + shipment.getId() + " diubah menjadi " + newStatus, (User)null); //
+            notificationService.sendNotification("Status pengiriman ID " + shipment.getId() + " diubah menjadi " + newStatus, (User)null); 
         }
         return shipment;
     }
 
-    public Collection<? extends Shipment> searchShipments(SearchCriteria criteria) { //
+    public Collection<? extends Shipment> searchShipments(SearchCriteria criteria) { 
+        if (this.shipmentSearcher == null) {
+             if (this.shipmentRepository != null) { 
+                this.shipmentSearcher = new ShipmentSearcher<>(this.shipmentRepository);
+            } else {
+                 System.err.println("WARN: ShipmentSearcher dan ShipmentRepository is null in searchShipments. Returning empty list.");
+                 return Collections.emptyList();
+            }
+        }
         if (criteria == null) {
-            return Collections.emptyList();
+             // Jika kriteria null, kembalikan semua pengiriman tanpa filter atau sort, tapi mungkin dengan paginasi default jika ada.
+            // Atau, buat SearchCriteria default untuk mengambil semua.
+            return this.shipmentSearcher.search(new SearchCriteria(0, Integer.MAX_VALUE)); // Ambil semua, tanpa filter, tanpa sort
         }
-        if (shipmentSearcher == null) {
-            throw new IllegalStateException("ShipmentSearcher tidak terinisialisasi.");
-        }
-        return shipmentSearcher.search(criteria); //
+        return this.shipmentSearcher.search(criteria); 
     }
-
+    
     public Page<Shipment> getShipmentsPaged(Pageable pageable) {
+        if (this.shipmentSearcher == null) {
+             if (this.shipmentRepository != null) {
+                this.shipmentSearcher = new ShipmentSearcher<>(this.shipmentRepository);
+            } else {
+                 System.err.println("WARN: ShipmentSearcher dan ShipmentRepository is null in getShipmentsPaged. Returning empty page.");
+                 return new Page<>(Collections.emptyList(), pageable != null ? pageable.getPage() : 0, pageable != null ? pageable.getSize() : 10, 0L);
+            }
+        }
+
         if (pageable == null) {
             pageable = new Pageable(0, 10); // Default
         }
 
-        SearchCriteria criteria = new SearchCriteria(pageable.getPage(), pageable.getSize()); //
-        if (pageable.getSort() != null && pageable.getSort().isSorted()) { //
-            pageable.getSort().getOrders().forEach(order -> { //
-                // Konversi Direction ke SortOrder
-                SortOrder sortOrder;
-                if (order.getDirection() == Direction.ASC) { //
-                    sortOrder = SortOrder.ASC;
-                } else {
-                    sortOrder = SortOrder.DESC;
-                }
-                criteria.addSort(order.getProperty(), sortOrder); //
+        SearchCriteria criteriaForPageContent = new SearchCriteria(pageable.getPage(), pageable.getSize());
+        if (pageable.getSort() != null && pageable.getSort().isSorted()) {
+            pageable.getSort().getOrders().forEach(order -> {
+                SortOrder sortOrder = (order.getDirection() == Direction.ASC) ? SortOrder.ASC : SortOrder.DESC;
+                criteriaForPageContent.addSort(order.getProperty(), sortOrder);
             });
         }
-        
-        // Asumsi SearchCriteria juga bisa menerima filter lain jika ada di Pageable
-        // Jika Pageable memiliki Map<String, Object> untuk filter:
-        // if (pageable.getFilters() != null) { // Asumsi ada metode getFilters()
-        //     pageable.getFilters().forEach(criteria::addCriteria);
-        // }
+        // TODO: Tambahkan filter dari pageable ke criteriaForPageContent jika Pageable memiliki filter
 
-        // Menggunakan ShipmentSearcher untuk mendapatkan data yang sudah difilter, disortir, dan dipaginasi.
-        // ShipmentSearcher.search() seharusnya mengembalikan Collection yang sudah dipaginasi jika
-        // page dan size di SearchCriteria > 0.
-        // Jika ShipmentSearcher.search() tidak menangani paginasi secara internal,
-        // kita perlu paginasi manual setelah mendapatkan hasil search.
-        
-        // Untuk saat ini, asumsikan ShipmentSearcher tidak melakukan paginasi, hanya filter dan sort.
-        // Kita akan melakukan paginasi manual di sini.
-        
-        // Buat SearchCriteria untuk mengambil SEMUA data yang cocok (tanpa paginasi dari searcher)
-        SearchCriteria fullSearchCriteria = new SearchCriteria(0,0); // page 0, size 0 (atau Integer.MAX_VALUE) untuk semua
-        if (pageable.getSort() != null && pageable.getSort().isSorted()) { //
-             pageable.getSort().getOrders().forEach(order -> { //
-                SortOrder sortOrder = (order.getDirection() == Direction.ASC) ? SortOrder.ASC : SortOrder.DESC; //
-                fullSearchCriteria.addSort(order.getProperty(), sortOrder); //
+        Collection<? extends Shipment> pagedData = this.shipmentSearcher.search(criteriaForPageContent);
+        List<Shipment> pageContent = new ArrayList<>(pagedData);
+
+        // Untuk totalElements, kita perlu search lagi tanpa paginasi tapi dengan filter dan sort yang sama
+        SearchCriteria criteriaForTotalCount = new SearchCriteria(0, 0); // size 0 untuk indikasi ambil semua
+        if (pageable.getSort() != null && pageable.getSort().isSorted()) {
+            pageable.getSort().getOrders().forEach(order -> {
+                SortOrder sortOrder = (order.getDirection() == Direction.ASC) ? SortOrder.ASC : SortOrder.DESC;
+                criteriaForTotalCount.addSort(order.getProperty(), sortOrder);
             });
         }
-        // Tambahkan filter lain ke fullSearchCriteria jika ada
-
-        Collection<? extends Shipment> allMatchingShipmentsCollection = searchShipments(fullSearchCriteria);
-        List<Shipment> allMatchingShipments = new ArrayList<>(allMatchingShipmentsCollection);
-
-
-        int totalElements = allMatchingShipments.size();
-        int pageSize = pageable.getSize(); //
-        int pageNumber = pageable.getPage(); //
-
-        if (pageSize <= 0) pageSize = (totalElements > 0 && totalElements < Integer.MAX_VALUE) ? totalElements : 10;
-        if (pageNumber < 0) pageNumber = 0;
-
-        int startIndex = pageNumber * pageSize;
-        int endIndex = Math.min(startIndex + pageSize, totalElements);
-
-        List<Shipment> pageContent;
-        if (startIndex >= totalElements || startIndex < 0) {
-            pageContent = Collections.emptyList();
-        } else {
-            pageContent = allMatchingShipments.subList(startIndex, endIndex);
-        }
+        // TODO: Tambahkan filter dari pageable ke criteriaForTotalCount jika Pageable memiliki filter
         
-        return new Page<>(pageContent, pageNumber, pageSize, totalElements); //
+        long totalElements = this.shipmentSearcher.search(criteriaForTotalCount).size();
+        
+        return new Page<>(pageContent, pageable.getPage(), pageable.getSize(), totalElements);
     }
 
     public void validateStatusTransition(Shipment shipment, ShipmentStatus newStatus) throws ShipmentException {
@@ -486,11 +492,11 @@ public class ShipmentController extends BaseController {
         if (newStatus == null) {
             throw new IllegalArgumentException("Status baru tidak boleh null untuk validasi transisi.");
         }
-        if (!shipment.canTransitionTo(newStatus)) { //
-            throw new ShipmentException("Transisi status dari " + shipment.getStatus() + " ke " + newStatus + " tidak valid untuk pengiriman ID " + shipment.getId()); //
+        if (!shipment.canTransitionTo(newStatus)) { 
+            throw new ShipmentException("Transisi status dari " + shipment.getStatus() + " ke " + newStatus + " tidak valid untuk pengiriman ID " + shipment.getId()); 
         }
-        if (newStatus == ShipmentStatus.SHIPPED && shipment.getAssignedCourier() == null) { //
-            throw new ShipmentException("Pengiriman tidak dapat berstatus SHIPPED karena belum ada kurir yang ditugaskan."); //
+        if (newStatus == ShipmentStatus.SHIPPED && shipment.getAssignedCourier() == null) { 
+            throw new ShipmentException("Pengiriman tidak dapat berstatus SHIPPED karena belum ada kurir yang ditugaskan."); 
         }
     }
 }

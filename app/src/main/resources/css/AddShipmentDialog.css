@@ -1,0 +1,115 @@
+/* AddShipmentDialog.css */
+
+.add-shipment-dialog-pane {
+    -fx-background-color: white;
+    -fx-background-radius: 10px; /* Mengurangi radius */
+    -fx-border-radius: 10px;    /* Mengurangi radius */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 15, 0, 0, 4); /* Mengurangi efek bayangan */
+    -fx-padding: 0;
+}
+
+.dialog-title {
+    -fx-font-size: 22px; /* Mengurangi ukuran font judul */
+    -fx-font-weight: bold;
+    -fx-text-fill: #6c5ce7;
+}
+
+.close-button {
+    -fx-background-color: transparent;
+    -fx-padding: 4px; /* Mengurangi padding tombol close */
+    -fx-cursor: hand;
+}
+.close-button:hover {
+    -fx-background-color: #f0f0f0;
+    -fx-background-radius: 50%;
+}
+
+.form-label {
+    -fx-font-size: 12px; /* Mengurangi ukuran font label */
+    -fx-text-fill: #333333;
+    -fx-font-weight: bold;
+    -fx-padding: 6px 0 2px 0; /* Mengurangi padding atas label */
+}
+
+.form-combo-box {
+    -fx-pref-height: 32px; /* Mengurangi tinggi ComboBox */
+    -fx-font-size: 12px;  /* Mengurangi ukuran font ComboBox */
+    -fx-background-color: #f8f9fa;
+    -fx-border-color: #e0e0e0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px; /* Mengurangi radius border */
+    -fx-background-radius: 5px; /* Mengurangi radius background */
+}
+.form-combo-box .arrow-button .arrow {
+    -fx-background-color: #555;
+}
+
+.form-text-field {
+    -fx-pref-height: 32px; /* Mengurangi tinggi TextField */
+    -fx-font-size: 12px;  /* Mengurangi ukuran font TextField */
+    -fx-background-color: #f8f9fa;
+    -fx-border-color: #e0e0e0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px; /* Mengurangi radius border */
+    -fx-background-radius: 5px; /* Mengurangi radius background */
+    -fx-prompt-text-fill: #aaaaaa;
+}
+.form-text-field:focused {
+    -fx-border-color: #6c5ce7;
+    -fx-background-color: white;
+}
+
+.selected-parcels-scrollpane {
+    -fx-background-color: #f8f9fa;
+    -fx-border-color: #aaaaaa;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px; /* Mengurangi radius */
+    -fx-background-radius: 5px; /* Mengurangi radius */
+    -fx-padding: 6px; /* Mengurangi padding */
+}
+
+/*.selected-parcels-flowpane {*/
+/*    -fx-background-color: #aaaaaa;*/
+/*}*/
+
+.parcel-tag {
+    -fx-background-color: #CDCA7C;
+    -fx-padding: 4px 8px; /* Mengurangi padding tag */
+    -fx-background-radius: 12px; /* Mengurangi radius tag */
+    -fx-border-radius: 12px;    /* Mengurangi radius tag */
+    -fx-font-size: 11px;     /* Mengurangi ukuran font tag */
+    -fx-text-fill: #333;
+    -fx-font-weight: bold;
+}
+
+.dialog-add-button {
+    -fx-background-color: #2d3436;
+    -fx-text-fill: white;
+    -fx-font-size: 14px; /* Mengurangi ukuran font tombol Add */
+    -fx-font-weight: bold;
+    -fx-pref-height: 36px; /* Mengurangi tinggi tombol Add */
+    -fx-background-radius: 5px; /* Mengurangi radius */
+    -fx-cursor: hand;
+}
+.dialog-add-button:hover {
+    -fx-background-color: #4a4a4a;
+}
+
+.remove-parcel-tag-button {
+    -fx-background-color: transparent;
+    -fx-padding: 1px 4px;
+    -fx-font-size: 10px;
+    -fx-text-fill: #555555;
+    -fx-cursor: hand;
+    -fx-border-color: #cccccc;
+    -fx-border-radius: 50%;
+    -fx-background-radius: 50%;
+}
+.remove-parcel-tag-button:hover {
+    -fx-background-color: #e0e0e0;
+    -fx-text-fill: black;
+}
+
+.text-field-placeholder-text-active {
+    -fx-text-fill: grey;
+}

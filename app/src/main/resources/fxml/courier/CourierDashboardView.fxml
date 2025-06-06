@@ -10,9 +10,7 @@
 <?import javafx.scene.layout.Priority?>
 
 <BorderPane fx:id="dashboardRoot" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.CourierDashboardViewController" stylesheets="@../../css/CourierDashboard.css">
-    <top>
-        <fx:include source="../components/CourierNavbar.fxml" />
-    </top>
+    
     <center>
         <VBox styleClass="content-container" spacing="20">
             <children>
@@ -42,10 +40,10 @@
                         <TableView fx:id="shipmentTable" VBox.vgrow="ALWAYS" styleClass="shipment-table">
                             <columns>
                                 <TableColumn fx:id="noResiColumn" prefWidth="130.0" text="No. Resi" />
-                                <TableColumn fx:id="penerimaColumn" prefWidth="250.0" text="Penerima" />
-                                <TableColumn fx:id="alamatColumn" prefWidth="480.0" text="Alamat" />
-                                <TableColumn fx:id="statusColumn" prefWidth="180.0" text="Status" />
-                                <TableColumn fx:id="editStatusColumn" prefWidth="200.0" text="Edit Status" />
+                                <TableColumn fx:id="penerimaColumn" prefWidth="270.0" text="Penerima" />
+                                <TableColumn fx:id="alamatColumn" prefWidth="410.0" text="Alamat" />
+                                <TableColumn fx:id="statusColumn" prefWidth="220.0" text="Status" />
+                                <TableColumn fx:id="editStatusColumn" prefWidth="230.0" text="Edit Status" />
                                 <TableColumn fx:id="parcelsColumn" prefWidth="100.0" text="Parcels" />
                             </columns>
                         </TableView>
@@ -57,4 +55,7 @@
             </children>
         </VBox>
     </center>
+    <top>
+        <fx:include source="../components/CourierNavbar.fxml" />
+    </top>
 </BorderPane>

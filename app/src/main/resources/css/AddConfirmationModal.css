@@ -1,0 +1,96 @@
+.confirmation-modal-root-new {
+  -fx-background-color: white;
+  -fx-background-radius: 10px;
+  -fx-border-radius: 10px;
+  -fx-border-color: #000000;
+  -fx-border-width: 1px;
+  -fx-padding: 20px;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 12, 0, 0, 2);
+}
+
+/* Tombol Close (X) di pojok kanan atas modal */
+.dialog-close-button {
+  -fx-background-color: transparent;
+  -fx-padding: 6px;
+  -fx-background-radius: 4px; /* Sedikit membulat */
+  -fx-border-radius: 50%; /* Membuatnya bulat jika ada hover/focus background */
+  -fx-background-radius: 50%;
+  -fx-cursor: hand;
+}
+.dialog-close-button:hover {
+  -fx-background-color: #f0f0f0;
+}
+
+.confirmation-content-box-new {
+  -fx-padding: 20px 30px 25px 30px; /* Padding internal VBox */
+  -fx-alignment: center;
+  -fx-spacing: 10px; /* Jarak default antar elemen di VBox */
+}
+
+.confirmation-icon-new {
+  /* Untuk ImageView ikon + hijau */
+  /* Ukuran sudah di FXML (60x60) */
+  -fx-margin-bottom: 5px; /* Jarak bawah ikon ke judul */
+}
+
+.confirmation-title-label-new {
+  /* Untuk Label "Add" */
+  -fx-font-size: 24px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #1f1f1f; /* Hitam pekat */
+  -fx-font-family: "Inter", sans-serif;
+  -fx-padding: 5px 0;
+}
+
+.confirmation-message-label-new {
+  /* Untuk "Are you sure..." */
+  -fx-font-size: 14px;
+  -fx-text-fill: #757575; /* Abu-abu */
+  -fx-font-family: "Inter", sans-serif;
+  -fx-wrap-text: true;
+  -fx-line-spacing: 3px; /* Jarak antar baris jika teks wrap */
+  -fx-padding-bottom: 20px; /* Jarak ke tombol */
+}
+
+.confirmation-buttons-container-new {
+  /* Untuk HBox tombol */
+  -fx-spacing: 12px;
+  -fx-alignment: center;
+  -fx-padding-top: 10px;
+}
+
+.cancel-button-new-style {
+  -fx-background-color: #f0f0f0; /* Abu-abu muda */
+  -fx-text-fill: #000000; /* Teks abu-abu gelap */
+  -fx-font-size: 15px;
+  -fx-font-weight: bold;
+  -fx-border-color: #d6d6d6; /* Border abu-abu lebih muda */
+  -fx-border-width: 1px;
+  -fx-padding: 8px 20px;
+  -fx-background-radius: 5px;
+  -fx-border-radius: 5px;
+  -fx-cursor: hand;
+  -fx-min-width: 90px;
+  -fx-font-family: "Inter", sans-serif;
+}
+
+.cancel-button-new-style:hover {
+  -fx-background-color: #e5e5e5;
+}
+
+.confirm-button-new-style {
+  -fx-background-color: #b7e5b4; /* Hijau muda (sesuaikan dengan ikon +) */
+  -fx-text-fill: #000000; /* Teks hijau tua atau hitam */
+  -fx-font-size: 15px;
+  -fx-font-weight: bold;
+  -fx-padding: 9px 20px; /* Border tidak perlu jika background sudah jelas */
+  -fx-background-radius: 5px;
+  -fx-cursor: hand;
+  -fx-min-width: 90px;
+  -fx-font-family: "Inter", sans-serif;
+  -fx-border-color: transparent; /* Hilangkan border jika tidak perlu */
+}
+
+.confirm-button-new-style:hover {
+  -fx-background-color: #6acf6a; /* Hijau sedikit lebih gelap saat hover */
+}

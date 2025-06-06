@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.labpro.exception.DataStoreException;
+
 import com.labpro.model.base.Model;
 import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Parcel;
@@ -13,8 +14,6 @@ import com.labpro.model.entity.Shipment;
 import com.labpro.model.user.User;
 import com.labpro.repository.BaseRepository;
 
-
-//Singleton
 public class DataStore {
 
     private static final DataStore instance = new DataStore();
@@ -108,18 +107,34 @@ public class DataStore {
     }
 
     public void setBasePath(String path) {
-        this.basePath = path;
+        if (path != null && !path.trim().isEmpty()) {
+            this.basePath = path.trim();
+            if (!this.basePath.endsWith(File.separator)) {
+                this.basePath += File.separator;
+            }
+            // Buat direktori jika belum ada
+            File dataDir = new File(this.basePath);
+            if (!dataDir.exists()) {
+                dataDir.mkdirs();
+            }
+        } else {
+            System.err.println("Base path tidak valid, menggunakan path default.");
+        }
     }
-
-    public void setFormat(String format) {
-        this.format = format;
-    }
-
+    
     public String getBasePath() {
         return this.basePath;
     }
 
-    public String getFormat() {
-        return this.format;
+    public void setDefaultFormat(String format) { // Mengganti nama method setFormat menjadi setDefaultFormat
+        if ("json".equalsIgnoreCase(format) || "xml".equalsIgnoreCase(format)) {
+            this.defaultFormat = format.toLowerCase();
+        } else {
+            System.err.println("Format default tidak valid, harus 'json' atau 'xml'. Menggunakan default saat ini: " + this.defaultFormat);
+        }
+    }
+
+    public String getDefaultFormat() { // Mengganti nama method getFormat menjadi getDefaultFormat
+        return this.defaultFormat;
     }
 }

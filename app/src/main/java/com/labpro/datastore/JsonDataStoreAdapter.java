@@ -19,7 +19,9 @@ public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T
     private final ObjectMapper objectMapper;
     private final Class<T> entityClass;
 
+
     public JsonDataStoreAdapter(Class<T> entityClass) {
+
         this.entityClass = entityClass;
         this.objectMapper = new ObjectMapper();
         this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
@@ -28,16 +30,18 @@ public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T
     }
 
     @Override
-    public List<T> read(String filePath) throws DataStoreException {
+    public List<T> read(String filePath) throws DataStoreException { // Ditambahkan throws DataStoreException
         File file = new File(filePath);
 
         if (!file.exists()) {
             try {
+
                 File parentDir = file.getParentFile();
                 if (parentDir != null && !parentDir.exists()) {
                     Files.createDirectories(parentDir.toPath());
                 }
                 Files.write(Paths.get(filePath), "<ArrayList/>".getBytes());
+
             } catch (IOException e) {
                 throw new DataStoreException("Failed to create new data file: " + filePath, e);
             }
@@ -59,9 +63,15 @@ public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T
     }
 
     @Override
-    public void write(String filePath, List<T> data) throws DataStoreException {
+    public void write(String filePath, List<T> data) throws DataStoreException { // Ditambahkan throws DataStoreException
         try {
-            objectMapper.writeValue(new File(filePath), data);
+            // Pastikan direktori ada sebelum menulis file
+            File file = new File(filePath);
+            File parentDir = file.getParentFile();
+            if (parentDir != null && !parentDir.exists()) {
+                parentDir.mkdirs();
+            }
+            objectMapper.writeValue(file, data);
         } catch (IOException e) {
             throw new DataStoreException("Failed to write to file: " + filePath, e);
         }
@@ -76,5 +86,7 @@ public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T
     public boolean validateData(List<T> data) {
         return data != null;
     }
+
     // implement a more thorough validation
 }
+
