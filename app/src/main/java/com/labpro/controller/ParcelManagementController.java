@@ -62,6 +62,19 @@ public class ParcelManagementController implements Initializable {
         loadMockData();
         setupTableColumns();
         setupPagination();
+        setupResponsiveTable();
+    }
+
+    private void setupResponsiveTable() {
+        // Mengikat lebar setiap kolom ke persentase dari total lebar tabel
+        // Pastikan total perkalian mendekati 1.0 (100%)
+        idColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.08)); // 8%
+        dimensiColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.20)); // 20%
+        beratColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.12)); // 12%
+        jenisBarangColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.25)); // 25%
+        statusColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.15)); // 15%
+        editColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.10)); // 10%
+        deleteColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.10)); // 10%
     }
 
     private Dimension3D parseDimensions(String dimStr) {
@@ -294,9 +307,11 @@ public class ParcelManagementController implements Initializable {
     }
 
     private void setupClock() {
-        clock = new Clock();
-        clockLabel.textProperty().bind(clock.currentTimeProperty());
-        clock.start();
+        if (clockLabel != null) {
+            clockLabel.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        }
+        System.out.println(Clock.getInstance().hourMinuteTimeProperty());
+        clockLabel.textProperty().bind(Clock.getInstance().hourMinuteTimeProperty());
     }
     
     public void shutdown() {
