@@ -130,10 +130,8 @@
                                 </TableView>
                             </VBox>
 
-                            <HBox alignment="CENTER" spacing="5" styleClass="pagination-container">
-                                <Button fx:id="prevButton" text="‹" styleClass="pagination-button" onAction="#handlePrevPage"/>
-                                <Label fx:id="pageLabel" text="1" styleClass="page-number active-page"/>
-                                <Button fx:id="nextButton" text="›" styleClass="pagination-button" onAction="#handleNextPage"/>
+                            <HBox alignment="CENTER" style="-fx-padding: 10 0 0 0;">
+                                <fx:include fx:id="paginationControl" source="../components/PaginationControl.fxml" />
                             </HBox>
                         </VBox>
                         <VBox fx:id="tipeDropdownMenu" styleClass="dropdown-menu" visible="false" managed="false"

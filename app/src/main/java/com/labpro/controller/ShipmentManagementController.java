@@ -86,6 +86,7 @@ public class ShipmentManagementController implements Initializable {
     // Remove old status options like statusPendingOption if no longer in FXML
 
     @FXML private StackPane overlayContainer; // Ensure this is injected
+    @FXML private PaginationController paginationControlController;
 
     private MainViewController mainViewController;
 
@@ -109,10 +110,11 @@ public class ShipmentManagementController implements Initializable {
         setupTableColumns();
         setupTableProperties();
         updateTableData();
-        updatePagination();
+//        updatePagination();
 
         setupSearchField();
         setupSearchIcon();
+        setupPagination();
 
         searchField.setFocusTraversable(false);
         javafx.application.Platform.runLater(() -> searchField.setFocusTraversable(true));
@@ -155,6 +157,26 @@ public class ShipmentManagementController implements Initializable {
         timeLabel.textProperty().bind(Clock.getInstance().hourMinuteTimeProperty());
     }
 
+    private void setupPagination() {
+        int totalPages = (int) Math.ceil((double) allShipments.size() / itemsPerPage);
+        totalPages = Math.max(totalPages, 1);
+
+        paginationControlController.updatePaging(totalPages, 1);
+        paginationControlController.setOnPageChange(newPage -> updateTablePage(newPage, itemsPerPage));
+        updateTablePage(1, itemsPerPage);
+    }
+
+    private void updateTablePage(int page, int itemsPerPage) {
+        int fromIndex = (page - 1) * itemsPerPage;
+        int toIndex = Math.min(fromIndex + itemsPerPage, allShipments.size());
+
+        if (fromIndex < allShipments.size()) {
+            shipmentTable.setItems(FXCollections.observableArrayList(allShipments.subList(fromIndex, toIndex)));
+        } else {
+            shipmentTable.setItems(FXCollections.emptyObservableList());
+        }
+    }
+
 
     public void setMainViewController(MainViewController mainViewController) {
         this.mainViewController = mainViewController;
@@ -184,7 +206,7 @@ public class ShipmentManagementController implements Initializable {
                 "Jl. Malioboro No. 77, Yogyakarta, DI Yogyakarta, Pusat Oleh-Oleh dan Budaya Jawa yang Kental"
         };
 
-        for (int i = 0; i < 25; i++) {
+        for (int i = 0; i < 60; i++) {
             shipments.add(new Shipment(
                     "SH" + String.format("%03d", i + 1),
                     addresses[i % addresses.length],
@@ -198,6 +220,7 @@ public class ShipmentManagementController implements Initializable {
                     "99999999"
             ));
         }
+        System.out.println(shipments.size());
         return shipments;
     }
 
@@ -726,7 +749,7 @@ public class ShipmentManagementController implements Initializable {
         };
         filteredShipments.setPredicate(combinedFilter);
         currentPage = 1;
-        updatePagination();
+//        updatePagination();
     }
 
     public void setShipmentList(List<Shipment> shipments) { /* ... (no changes) ... */

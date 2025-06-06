@@ -41,6 +41,7 @@ public class CourierManagementController implements Initializable {
     @FXML private Button prevButton;
     @FXML private Button nextButton;
     @FXML private Label pageLabel;
+    @FXML private PaginationController paginationControlController;
 
     // Full list of all couriers
     private List<Courier> allCouriers;
@@ -56,7 +57,27 @@ public class CourierManagementController implements Initializable {
         setupTableColumns();
         setupTableProperties();
         updateTableData();
-        updatePagination();
+        setupPagination();
+    }
+
+    private void setupPagination() {
+        int totalPages = (int) Math.ceil((double) allCouriers.size() / itemsPerPage);
+        totalPages = Math.max(totalPages, 1);
+
+        paginationControlController.updatePaging(totalPages, 1);
+        paginationControlController.setOnPageChange(newPage -> updateTablePage(newPage, itemsPerPage));
+        updateTablePage(1, itemsPerPage);
+    }
+
+    private void updateTablePage(int page, int itemsPerPage) {
+        int fromIndex = (page - 1) * itemsPerPage;
+        int toIndex = Math.min(fromIndex + itemsPerPage, allCouriers.size());
+
+        if (fromIndex < allCouriers.size()) {
+            courierTable.setItems(FXCollections.observableArrayList(allCouriers.subList(fromIndex, toIndex)));
+        } else {
+            courierTable.setItems(FXCollections.emptyObservableList());
+        }
     }
 
     private void setupClock() {
