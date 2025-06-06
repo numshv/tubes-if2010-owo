@@ -1,10 +1,12 @@
 package com.labpro.datastore;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.List;
-import java.util.ArrayList; // Ditambahkan untuk inisialisasi list kosong pada repository
 import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List; // Ditambahkan untuk inisialisasi list kosong pada repository
+import java.util.Map;
+
+import com.labpro.exception.DataStoreException;
 import com.labpro.model.base.Model;
 import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Parcel;
@@ -15,14 +17,13 @@ import com.labpro.repository.CourierRepository;
 import com.labpro.repository.ParcelRepository;
 import com.labpro.repository.ShipmentRepository;
 import com.labpro.repository.UserRepository;
-import com.labpro.exception.DataStoreException;
 
 public class DataStore {
 
     private static final DataStore instance = new DataStore();
     private Map<Class<? extends Model>, DataStoreAdapter<? extends Model>> adapters;
     private Map<Class<? extends Model>, BaseRepository<? extends Model>> repositories; // Untuk menyimpan instance repository
-    private String basePath = "data/"; // Path default, bisa diubah
+    private String basePath = "src/main/data/";
     private String defaultFormat = "json";
 
     private DataStore() {

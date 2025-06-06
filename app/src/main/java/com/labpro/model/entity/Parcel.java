@@ -30,17 +30,6 @@ public class Parcel implements Model {
 		this.validate();
 	}
 
-	/**
-     * Mengatur shipment yang terasosiasi dengan parcel ini.
-     * Menerima null jika parcel dilepas dari shipment.
-     * @param shipment Shipment yang akan diasosiasikan, atau null.
-     */
-	public void setAssociatedShipment(Shipment shipment) {
-		// Pengecekan `if (shipment == null) { throw new IllegalArgumentException("Shipment cannot be null"); }`
-		// DIHAPUS karena saat parcel dilepas dari shipment (removeParcel), associatedShipment memang di-set ke null.
-		this.associatedShipment = shipment;
-	}
-
 	@Override
     public String getId() {
         return this.id;
@@ -64,6 +53,10 @@ public class Parcel implements Model {
 
     public Shipment getAssociatedShipment() {
         return this.associatedShipment;
+    }
+
+    public void setAssociatedShipment(Shipment shipment) {
+        this.associatedShipment = shipment;
     }
 
     public void updateStatus(ParcelStatus status) {

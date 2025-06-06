@@ -18,7 +18,7 @@ public class Clock {
 
     public Clock() {
         this.currentTime = new SimpleStringProperty("Loading...");
-        this.formatter = DateTimeFormatter.ofPattern("HH:mm:ss, EEEE, dd MMMM yyyy");
+        this.formatter = DateTimeFormatter.ofPattern("              HH:mm, \nEEEE, dd MMMM yyyy");
     }
 
     /**

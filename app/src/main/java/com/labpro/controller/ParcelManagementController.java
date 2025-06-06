@@ -8,6 +8,8 @@ import com.labpro.model.entity.Dimension3D;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.enums.ParcelStatus;
 import com.labpro.service.threading.Clock; // Ganti ke Parcel
+import com.labpro.util.Page;
+import com.labpro.util.Pageable;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
@@ -43,7 +45,7 @@ public class ParcelManagementController implements Initializable {
     @FXML private TableView<Parcel> parcelTable;
     @FXML private TableColumn<Parcel, String> idColumn;
     @FXML private TableColumn<Parcel, String> dimensiColumn;
-    @FXML private TableColumn<Parcel, Integer> beratColumn;
+    @FXML private TableColumn<Parcel, Double> beratColumn;
     @FXML private TableColumn<Parcel, String> jenisBarangColumn;
     @FXML private TableColumn<Parcel, String> statusColumn;
     @FXML private TableColumn<Parcel, Parcel> editColumn;
@@ -54,13 +56,15 @@ public class ParcelManagementController implements Initializable {
     // Menggunakan ObservableList dari Parcel
     private final ObservableList<Parcel> masterData = FXCollections.observableArrayList();
     private Clock clock;
+    private ParcelController parcelController;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        this.parcelController = new ParcelController(); 
         setupClock();
-        loadMockData();
+        loadAndDisplayData();
         setupTableColumns();
-        setupPagination();
+        // setupPagination();
     }
 
     private Dimension3D parseDimensions(String dimStr) {
@@ -86,8 +90,24 @@ public class ParcelManagementController implements Initializable {
         System.err.println("Invalid dimension string format: '" + dimStr + "'. Expected 'length x width x height'. Using default (1,1,1).");
         return new Dimension3D(1,1,1);
     }
+
+    private void loadAndDisplayData() {
+        Pageable initialPageable = new Pageable(0, 1000); 
+        Page<Parcel> parcelPage = parcelController.getParcelsPaged(initialPageable);
+
+        masterData.clear();
+        if (parcelPage != null && parcelPage.hasContent()) {
+            masterData.addAll(parcelPage.getContent());
+        }
+
+        // LANGSUNG SET KE TABEL
+        parcelTable.setItems(masterData);
+
+        System.out.println("Total parsel dimuat ke tabel: " + masterData.size());
+    }
+
     // Data diubah menjadi data parsel
-     private void loadMockData() {
+    private void loadMockData() {
         masterData.clear(); // Bersihkan data lama jika ada
 
         try {
@@ -151,20 +171,35 @@ public class ParcelManagementController implements Initializable {
     private void setupTableColumns() {
         // Kolom data standar
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
-        dimensiColumn.setCellValueFactory(new PropertyValueFactory<>("dimensi"));
-        beratColumn.setCellValueFactory(new PropertyValueFactory<>("berat"));
-        jenisBarangColumn.setCellValueFactory(new PropertyValueFactory<>("jenisBarang"));
-        statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
-
-        idColumn.setCellFactory(column -> new TableCell<Parcel, String>() {
-            @Override
+        dimensiColumn.setCellValueFactory(cellData -> {
+            Parcel parcel = cellData.getValue();
+            if (parcel != null && parcel.getDimensions() != null) {
+                Dimension3D dims = parcel.getDimensions();
+                String dimStr = String.format("%.1f x %.1f x %.1f cm", dims.getLength(), dims.getWidth(), dims.getHeight());
+                return new javafx.beans.property.SimpleStringProperty(dimStr);
+            }
+            return new javafx.beans.property.SimpleStringProperty("N/A");
+        });
+        beratColumn.setCellValueFactory(new PropertyValueFactory<>("weight"));
+        jenisBarangColumn.setCellValueFactory(new PropertyValueFactory<>("itemType"));
+        statusColumn.setCellValueFactory(cellData -> 
+            new javafx.beans.property.SimpleStringProperty(cellData.getValue().getStatus().name())
+        );
+        statusColumn.setCellFactory(column -> new TableCell<Parcel, String>() {
+        @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
+                    setGraphic(null);
                     setText(null);
                 } else {
-                    setText(item);
-                    setAlignment(Pos.CENTER); // Atur perataan ke tengah
+                    Label statusLabel = new Label(item.replace("_", " "));
+                    statusLabel.getStyleClass().add("status-label"); // Kelas CSS umum
+                    // Menambahkan kelas spesifik berdasarkan status
+                    String styleClass = "status-" + item.toLowerCase(); // e.g., "status-registered"
+                    statusLabel.getStyleClass().add(styleClass);
+                    setGraphic(statusLabel);
+                    setAlignment(Pos.CENTER);
                 }
             }
         });
@@ -182,9 +217,9 @@ public class ParcelManagementController implements Initializable {
             }
         });
 
-        beratColumn.setCellFactory(column -> new TableCell<Parcel, Integer>() {
+        beratColumn.setCellFactory(column -> new TableCell<Parcel, Double>() {
             @Override
-            protected void updateItem(Integer item, boolean empty) {
+            protected void updateItem(Double item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
                     setText(null);
