@@ -47,8 +47,8 @@
 
 .clock-label {
   -fx-font-size: 30px;
-  -fx-font-weight: 500;
-  -fx-text-fill: #374151;
+  -fx-font-weight: bold;
+  -fx-text-fill: #000000;
 }
 
 .shipment-list-card {

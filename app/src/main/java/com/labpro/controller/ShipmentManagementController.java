@@ -1,6 +1,7 @@
 package com.labpro.controller;
 
-import com.labpro.controller.MainViewController;
+import javafx.beans.value.ChangeListener;
+import com.labpro.service.threading.Clock; // Ganti ke Parcel
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
@@ -85,6 +86,7 @@ public class ShipmentManagementController implements Initializable {
     // Remove old status options like statusPendingOption if no longer in FXML
 
     @FXML private StackPane overlayContainer; // Ensure this is injected
+    @FXML private PaginationController paginationControlController;
 
     private MainViewController mainViewController;
 
@@ -101,16 +103,18 @@ public class ShipmentManagementController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        setupClock();
         navbar.setClip(null);
-        setupTimeLabel();
+//        setupTimeLabel();
         setupDummyData();
         setupTableColumns();
         setupTableProperties();
         updateTableData();
-        updatePagination();
+//        updatePagination();
 
         setupSearchField();
         setupSearchIcon();
+        setupPagination();
 
         searchField.setFocusTraversable(false);
         javafx.application.Platform.runLater(() -> searchField.setFocusTraversable(true));
@@ -145,14 +149,37 @@ public class ShipmentManagementController implements Initializable {
         updateStatusSelection(selectedStatusFilter); // This will now use new options
     }
 
-    public void setMainViewController(MainViewController mainViewController) {
-        this.mainViewController = mainViewController;
+    private void setupClock() {
+        if (timeLabel != null) {
+            timeLabel.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        }
+        System.out.println(Clock.getInstance().hourMinuteTimeProperty());
+        timeLabel.textProperty().bind(Clock.getInstance().hourMinuteTimeProperty());
     }
 
-    private void setupTimeLabel() {
-        LocalDateTime now = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
-        timeLabel.setText(formatter.format(now));
+    private void setupPagination() {
+        int totalPages = (int) Math.ceil((double) allShipments.size() / itemsPerPage);
+        totalPages = Math.max(totalPages, 1);
+
+        paginationControlController.updatePaging(totalPages, 1);
+        paginationControlController.setOnPageChange(newPage -> updateTablePage(newPage, itemsPerPage));
+        updateTablePage(1, itemsPerPage);
+    }
+
+    private void updateTablePage(int page, int itemsPerPage) {
+        int fromIndex = (page - 1) * itemsPerPage;
+        int toIndex = Math.min(fromIndex + itemsPerPage, allShipments.size());
+
+        if (fromIndex < allShipments.size()) {
+            shipmentTable.setItems(FXCollections.observableArrayList(allShipments.subList(fromIndex, toIndex)));
+        } else {
+            shipmentTable.setItems(FXCollections.emptyObservableList());
+        }
+    }
+
+
+    public void setMainViewController(MainViewController mainViewController) {
+        this.mainViewController = mainViewController;
     }
 
     private void setupDummyData() {
@@ -179,7 +206,7 @@ public class ShipmentManagementController implements Initializable {
                 "Jl. Malioboro No. 77, Yogyakarta, DI Yogyakarta, Pusat Oleh-Oleh dan Budaya Jawa yang Kental"
         };
 
-        for (int i = 0; i < 25; i++) {
+        for (int i = 0; i < 60; i++) {
             shipments.add(new Shipment(
                     "SH" + String.format("%03d", i + 1),
                     addresses[i % addresses.length],
@@ -193,6 +220,7 @@ public class ShipmentManagementController implements Initializable {
                     "99999999"
             ));
         }
+        System.out.println(shipments.size());
         return shipments;
     }
 
@@ -391,18 +419,10 @@ public class ShipmentManagementController implements Initializable {
         System.out.println("ShipmentManagementController: View tracking for shipment: " + shipment.getId()); // Good for debugging
 
         if (this.mainViewController != null) {
-            // Now, call the method on your MainViewController instance
             this.mainViewController.showShipmentTrackingView(shipment);
         } else {
-            // This case should ideally not happen if MainViewController correctly calls setMainViewController()
             System.err.println("Error: MainViewController reference is not set in ShipmentManagementController.");
             System.err.println("Navigation to tracking view will not work. Ensure MainViewController calls setMainViewController().");
-            // Optionally, show an error alert to the user here
-            // Alert alert = new Alert(Alert.AlertType.ERROR);
-            // alert.setTitle("Navigation Error");
-            // alert.setHeaderText("Cannot open tracking view.");
-            // alert.setContentText("The main application controller is not available.");
-            // alert.showAndWait();
         }
     }
 
@@ -413,28 +433,16 @@ public class ShipmentManagementController implements Initializable {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/AddShipmentDialog.fxml"));
             Parent dialogRoot = loader.load();
 
-            // Get the controller for the dialog
             AddShipmentDialogController dialogController = loader.getController();
-            // You might want to pass the ShipmentManagementController instance or other data
-            // to the dialog controller if needed, e.g.:
-            // dialogController.setShipmentManagementController(this);
-            // dialogController.setExistingParcels(this.getAllAvailableParcels()); // Example
 
             Stage dialogStage = new Stage();
             dialogStage.setTitle("Add New Shipment");
 
-            // If you want a transparent dialog, uncomment the next line
-            // AND ensure your FXML root pane has a styled background and radius in CSS.
-            // dialogStage.initStyle(StageStyle.TRANSPARENT);
-
             Scene scene = new Scene(dialogRoot);
-            // If using StageStyle.TRANSPARENT, uncomment the next line
-            // scene.setFill(null);
 
             dialogStage.setScene(scene);
             dialogStage.initModality(Modality.APPLICATION_MODAL);
 
-            // Set the owner window for proper modal behavior
             if (addButton != null && addButton.getScene() != null && addButton.getScene().getWindow() != null) {
                 dialogStage.initOwner(addButton.getScene().getWindow());
             } else {
@@ -444,7 +452,6 @@ public class ShipmentManagementController implements Initializable {
             System.out.println("Showing Add Shipment dialog and waiting for input...");
             dialogStage.showAndWait(); // This line blocks execution until the dialog is closed.
 
-            // After the dialog is closed, get the new shipment object from its controller
             Shipment newShipment = dialogController.getNewShipment(); // IMPORTANT: Implement this method in AddShipmentDialogController
 
             if (newShipment != null) {
@@ -721,7 +728,7 @@ public class ShipmentManagementController implements Initializable {
         };
         filteredShipments.setPredicate(combinedFilter);
         currentPage = 1;
-        updatePagination();
+//        updatePagination();
     }
 
     public void setShipmentList(List<Shipment> shipments) { /* ... (no changes) ... */
