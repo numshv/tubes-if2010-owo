@@ -23,15 +23,6 @@
                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                     <children>
                         <Label styleClass="dialog-title" text="Add Pengiriman" HBox.hgrow="ALWAYS" />
-                        <Button fx:id="closeButton" onAction="#handleClose" styleClass="close-button">
-                            <graphic>
-                                <ImageView fitHeight="12.0" fitWidth="12.0" pickOnBounds="true" preserveRatio="true">
-                                    <image>
-                                        <Image url="@../../assets/CloseIcon.png" />
-                                    </image>
-                                </ImageView>
-                            </graphic>
-                        </Button>
                     </children>
                 </HBox>
 

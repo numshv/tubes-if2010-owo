@@ -11,10 +11,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.labpro.exception.DataStoreException;
+import com.labpro.exception.DataStoreException; // Pastikan exception ini sudah dibuat
 import com.labpro.model.base.Model;
 
-public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> {
+public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> { // Perbaikan: Menggunakan generic T dari interface
 
     private final ObjectMapper objectMapper;
     private final Class<T> entityClass;

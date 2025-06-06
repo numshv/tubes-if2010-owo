@@ -21,6 +21,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -67,6 +68,20 @@ public class ParcelManagementController implements Initializable {
         setupClock();
         loadAndDisplayData();
         setupTableColumns();
+        setupPagination();
+        setupResponsiveTable();
+    }
+
+    private void setupResponsiveTable() {
+        // Mengikat lebar setiap kolom ke persentase dari total lebar tabel
+        // Pastikan total perkalian mendekati 1.0 (100%)
+        idColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.08)); // 8%
+        dimensiColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.20)); // 20%
+        beratColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.12)); // 12%
+        jenisBarangColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.25)); // 25%
+        statusColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.15)); // 15%
+        editColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.10)); // 10%
+        deleteColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.10)); // 10%
     }
 
     private Dimension3D parseDimensions(String dimStr) {
@@ -309,14 +324,16 @@ public class ParcelManagementController implements Initializable {
         // Kustomisasi kolom Edit dengan tombol ikon
         editColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue()));
         editColumn.setCellFactory(column -> new TableCell<Parcel, Parcel>() {
-            private final Button button = createIconButton("/assets/editIcon.png", "✎");
+            // Tombol ikon edit yang sudah ada
+            private final Button button = createIconButton("/assets/edit_icon.png", "✎"); // Path ikon ini untuk tombol di tabel
 
             {
                 button.setOnAction(event -> {
-                    Parcel parcel = getItem();
+                    Parcel parcel = getItem(); // atau getTableView().getItems().get(getIndex());
                     if (parcel != null) {
                         System.out.println("Edit parcel: " + parcel.getId());
-                        // Tambahkan logika untuk membuka form edit di sini
+                        // Panggil metode baru untuk menampilkan modal edit
+                        handleEditParcelAction(parcel, event);
                     }
                 });
             }
@@ -332,19 +349,18 @@ public class ParcelManagementController implements Initializable {
         // Kustomisasi kolom Delete dengan tombol ikon
         deleteColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue()));
         deleteColumn.setCellFactory(column -> new TableCell<Parcel, Parcel>() {
-            private final Button button = createIconButton("/assets/deleteIcon.png", "🗑");
+            private final Button button = createIconButton("/assets/delete_icon.png", "🗑"); // Ikon tombol di tabel
 
             {
                 button.setOnAction(event -> {
-                    Parcel parcel = getItem();
+                    Parcel parcel = getItem(); // atau getTableView().getItems().get(getIndex());
                     if (parcel != null) {
-                        System.out.println("Delete parcel: " + parcel.getId());
-                        // Tambahkan logika untuk konfirmasi dan hapus data di sini
-                        getTableView().getItems().remove(parcel);
+                        // Panggil metode untuk menampilkan modal konfirmasi hapus
+                        handleShowDeleteConfirmationModal(parcel, event);
                     }
                 });
             }
-            
+
             @Override
             protected void updateItem(Parcel parcel, boolean empty) {
                 super.updateItem(parcel, empty);
@@ -372,9 +388,11 @@ public class ParcelManagementController implements Initializable {
     }
 
     private void setupClock() {
-        clock = new Clock();
-        clockLabel.textProperty().bind(clock.currentTimeProperty());
-        clock.start();
+        if (clockLabel != null) {
+            clockLabel.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        }
+        System.out.println(Clock.getInstance().hourMinuteTimeProperty());
+        clockLabel.textProperty().bind(Clock.getInstance().hourMinuteTimeProperty());
     }
     
     public void shutdown() {
@@ -428,6 +446,140 @@ public class ParcelManagementController implements Initializable {
             // Tampilkan pesan error ke pengguna jika gagal memuat modal
             System.err.println("Gagal memuat AddParcelModal.fxml: " + e.getMessage());
             // Anda bisa menggunakan Alert di sini
+        }
+    }
+
+    // Tambahkan metode baru ini di dalam kelas ParcelManagementController
+
+    private void handleEditParcelAction(Parcel parcelToEdit, ActionEvent event) {
+        try {
+            // 1. Load FXML untuk modal edit
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/parcel/EditParcelModal.fxml"));
+            Parent modalRoot = loader.load();
+
+            // 2. Dapatkan controller modal edit
+            EditParcelModalController editController = loader.getController();
+            editController.loadParcelData(parcelToEdit); // Kirim data parsel ke controller modal
+
+            // 3. Buat Stage baru untuk modal
+            Stage modalStage = new Stage();
+            modalStage.initModality(Modality.APPLICATION_MODAL);
+            // Tentukan owner dari modal ini
+            Node sourceNode = (Node) event.getSource();
+            if (sourceNode != null && sourceNode.getScene() != null) {
+                modalStage.initOwner(sourceNode.getScene().getWindow());
+            } else if (addParcelButton != null && addParcelButton.getScene() != null) { // Fallback ke scene tombol add
+                modalStage.initOwner(addParcelButton.getScene().getWindow());
+            }
+
+
+            modalStage.initStyle(StageStyle.TRANSPARENT); // Agar style dari FXML (radius, shadow) terlihat
+            modalStage.setTitle("Edit Parcel #" + parcelToEdit.getId()); // Set judul window modal
+
+            Scene modalScene = new Scene(modalRoot);
+            modalScene.setFill(null); // Agar background transparan berfungsi
+            modalStage.setScene(modalScene);
+
+            // 4. Terapkan efek blur pada background
+            if (dashboardRoot != null) {
+                dashboardRoot.setEffect(new GaussianBlur(10));
+            }
+
+            // 5. Tampilkan modal dan tunggu sampai ditutup
+            modalStage.showAndWait();
+
+            // 6. Hapus efek blur setelah modal ditutup
+            if (dashboardRoot != null) {
+                dashboardRoot.setEffect(null);
+            }
+
+            // 7. Periksa apakah ada perubahan yang disimpan dan perbarui tabel
+            if (editController.areChangesMade()) {
+                // Data parsel sudah diubah di dalam parcelToEdit (karena objeknya sama)
+                // Cukup refresh tabel untuk menampilkan perubahan
+                parcelTable.refresh();
+                System.out.println("Tabel parsel di-refresh setelah edit.");
+                // Jika Anda menggunakan paginasi dan data berubah signifikan, mungkin perlu
+                // panggil setupPagination() lagi atau updateTablePage()
+                // Untuk edit sederhana, refresh() biasanya cukup.
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            // Tampilkan pesan error ke pengguna jika gagal memuat modal
+            System.err.println("Gagal memuat EditParcelModal.fxml: " + e.getMessage());
+            // Anda bisa menggunakan Alert di sini
+        }
+    }
+
+    private void handleShowDeleteConfirmationModal(Parcel parcelToDelete, ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/confirmation/DeleteConfirmationModal.fxml"));
+            Parent modalRoot = loader.load();
+
+            DeleteConfirmationModalController deleteConfirmController = loader.getController();
+            deleteConfirmController.setDialogData(parcelToDelete.getId()); // Kirim ID parsel untuk pesan konfirmasi
+
+            Stage modalStage = new Stage();
+            modalStage.initModality(Modality.APPLICATION_MODAL);
+            Node sourceNode = (Node) event.getSource();
+            if (sourceNode != null && sourceNode.getScene() != null) {
+                modalStage.initOwner(sourceNode.getScene().getWindow());
+            } else if (addParcelButton != null && addParcelButton.getScene() != null) { // Fallback
+                modalStage.initOwner(addParcelButton.getScene().getWindow());
+            }
+            modalStage.initStyle(StageStyle.TRANSPARENT);
+            // Anda bisa set judul window di sini jika mau, tapi biasanya modal konfirmasi tidak ber-title window
+            // modalStage.setTitle("Konfirmasi Hapus"); 
+
+
+            Scene modalScene = new Scene(modalRoot);
+            modalScene.setFill(null);
+            modalStage.setScene(modalScene);
+
+            deleteConfirmController.setStage(modalStage); // Penting: berikan referensi Stage
+
+            // Terapkan efek blur jika ada (opsional, tapi konsisten dengan add/edit)
+            if (dashboardRoot != null) {
+                dashboardRoot.setEffect(new GaussianBlur(10));
+            }
+
+            modalStage.showAndWait();
+
+            // Hapus efek blur
+            if (dashboardRoot != null) {
+                dashboardRoot.setEffect(null);
+            }
+
+            if (deleteConfirmController.isConfirmed()) {
+                System.out.println("Penghapusan parsel #" + parcelToDelete.getId() + " dikonfirmasi.");
+                // Logika penghapusan data dari masterData
+                masterData.remove(parcelToDelete);
+
+                // Perbarui paginasi dan tabel
+                // Hitung ulang total halaman berdasarkan masterData yang baru
+                int itemsPerPage = 10; // Sesuaikan dengan nilai itemsPerPage Anda
+                int newTotalPages = (int) Math.ceil((double) masterData.size() / itemsPerPage);
+                newTotalPages = Math.max(newTotalPages, 1);
+
+                // Dapatkan halaman saat ini dari pagination controller
+                int currentPage = paginationControlController.getCurrentPage(); // Anda mungkin perlu menambahkan metode getCurrentPage() ke PaginationController
+                if (currentPage > newTotalPages) {
+                    currentPage = newTotalPages;
+                }
+
+                paginationControlController.updatePaging(newTotalPages, currentPage); // Update kontrol paginasi
+                updateTablePage(currentPage, itemsPerPage); // Update data tabel untuk halaman yang mungkin berubah
+
+                System.out.println("Parsel #" + parcelToDelete.getId() + " berhasil dihapus.");
+            } else {
+                System.out.println("Penghapusan parsel #" + parcelToDelete.getId() + " dibatalkan.");
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.err.println("Gagal memuat DeleteConfirmationModal.fxml: " + e.getMessage());
+            // Tampilkan Alert error jika perlu
         }
     }
 }

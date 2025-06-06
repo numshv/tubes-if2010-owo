@@ -5,13 +5,13 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
-<HBox xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1 "
+<HBox xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.labpro.controller.ShipmentAdminNavbarController"
       alignment="CENTER_LEFT" spacing="20.0"
       prefHeight="60.0" maxWidth="Infinity"
       stylesheets="@../../css/AdminNavbar.css"
       style="-fx-background-color: white;"
-    styleClass="navbar-container">
+      styleClass="navbar-container">
 
     <children>
         <!-- Logo Section -->
@@ -34,19 +34,13 @@
                 <Button fx:id="manajemenParselBtn" text="Manajemen parsel"
                         onAction="#handleManajemenParsel" styleClass="nav-button, inactive" />
             </children>
-            <!-- Remove or comment out this margin -->
-            <!--
-            <HBox.margin>
-                <Insets top="0.0" right="0.0" bottom="0.0" left="40.0" />
-            </HBox.margin>
-            -->
         </HBox>
 
         <!-- Spacer -->
         <Region HBox.hgrow="ALWAYS" />
 
         <!-- User Profile Section -->
-        <HBox alignment="CENTER_RIGHT" styleClass="user-section">
+        <HBox alignment="CENTER_RIGHT" styleClass="user-section" fx:id="userSection">
             <children>
                 <Label fx:id="userNameLabel" styleClass="user-name" text="M. Edo. R." />
                 <Button fx:id="userProfileBtn" onAction="#handleUserProfile" styleClass="profile-button">

@@ -10,14 +10,6 @@
 <BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.labpro.controller.CourierManagementController"
             prefWidth="1280.0" prefHeight="720.0" stylesheets="@../../css/CourierManagement.css" styleClass="main-container">
 
-    <top>
-        <VBox>
-            <padding>
-                <Insets top="20" left="30" right="30" bottom="20"/>
-            </padding>
-            <fx:include source="../components/CourierAdminNavbar.fxml" />
-        </VBox>
-    </top>
 
     <center>
         <BorderPane styleClass="bottom-main-container">
@@ -85,21 +77,22 @@
                             </TableView>
                         </VBox>
 
-                        <!-- Pagination -->
-                        <HBox alignment="CENTER" spacing="5" styleClass="pagination-container">
-                            <Button fx:id="prevButton" text="‹" styleClass="pagination-button" onAction="#handlePrevPage"/>
-                            <Label fx:id="pageLabel" text="1" styleClass="page-number active-page"/>
-                            <Label text="2" styleClass="page-number"/>
-                            <Label text="3" styleClass="page-number"/>
-                            <Label text="..." styleClass="page-number"/>
-                            <Label text="20" styleClass="page-number"/>
-                            <Label text="21" styleClass="page-number"/>
-                            <Button fx:id="nextButton" text="›" styleClass="pagination-button" onAction="#handleNextPage"/>
+                        <HBox alignment="CENTER" style="-fx-padding: 10 0 0 0;">
+                            <fx:include fx:id="paginationControl" source="../components/PaginationControl.fxml" />
                         </HBox>
                     </VBox>
                 </VBox>
             </center>
         </BorderPane>
     </center>
+
+    <top>
+        <VBox>
+            <padding>
+                <Insets top="20" left="30" right="30" bottom="20"/>
+            </padding>
+            <fx:include source="../components/CourierAdminNavbar.fxml" />
+        </VBox>
+    </top>
 
 </BorderPane>

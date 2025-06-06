@@ -15,7 +15,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane fx:id="rootPane" prefWidth="550.0" prefHeight="430.0" styleClass="edit-parcel-modal-root" stylesheets="@/css/editParcelModal.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.EditParcelModalController">
+<AnchorPane fx:id="rootPane" prefWidth="550.0" prefHeight="430.0" styleClass="edit-parcel-modal-root" stylesheets="@/css/EditParcelModal.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.EditParcelModalController">
    <children>
       <VBox styleClass="modal-content-wrapper" spacing="20.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <padding>
@@ -24,7 +24,7 @@
          <children>
             <HBox alignment="CENTER_LEFT" spacing="10.0">
                <children>
-                  <Label styleClass="add-parcel-modal-title" text="Add New Parcel" /> 
+                  <Label styleClass="edit-parcel-modal-title" text="Edit Parcel" /> 
                   <Pane HBox.hgrow="ALWAYS" /> <Button fx:id="closeButton" mnemonicParsing="false" onAction="#handleCloseAction" styleClass="close-button-modal-icon">
                      <graphic>
                         <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
@@ -69,7 +69,7 @@
 
             <HBox alignment="CENTER_RIGHT" styleClass="action-buttons-container" VBox.vgrow="ALWAYS">
                <children>
-                  <Button fx:id="editButton" mnemonicParsing="false" onAction="#handleAddAction" styleClass="add-button-modal-new" text="Add" />
+                  <Button fx:id="editButton" mnemonicParsing="false" onAction="#handleEditAction" styleClass="edit-button-modal-new" text="Edit" />
                </children>
                <VBox.margin>
                   <Insets top="20.0" />

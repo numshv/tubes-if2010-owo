@@ -1,0 +1,90 @@
+/* Menargetkan TableView dengan style class 'parcel-list-table' */
+.parcel-list-table .table-row-cell {
+  /* Mengatur semua baris agar berlatar belakang putih solid */
+  -fx-background-color: white;
+  -fx-border-color: transparent transparent #eaeaea transparent; /* Garis pemisah tipis di bawah setiap baris */
+  -fx-border-width: 1;
+  /* -fx-padding: 4px;  */
+}
+
+/* Menghilangkan border pada baris terakhir agar terlihat bersih */
+.parcel-list-table .table-row-cell:last-of-type {
+  -fx-border-width: 0;
+}
+
+/* Memberi efek hover saat kursor di atas baris */
+.parcel-list-table .table-row-cell:hover {
+  -fx-background-color: #f5f5f5; /* Warna abu-abu sangat muda saat hover */
+}
+
+/* Memastikan header tabel tetap terlihat bagus */
+.parcel-list-table .column-header {
+  -fx-background-color: #f1f1f1; /* Warna abu-abu sangat muda untuk header */
+}
+
+.parcel-list-table .column-header .label {
+  -fx-font-weight: bold;
+  -fx-text-fill: #333333;
+}
+
+/* --- Styling untuk AddParcelModal --- */
+
+.add-parcel-modal-root {
+  -fx-background-color: white; /* Sesuai gambar, background modal putih */
+  -fx-background-radius: 10px; /* Sudut membulat */
+  -fx-border-radius: 10px;
+  -fx-border-color: #000000;
+  -fx-border-width: 1px; /* Border hitam tipis */
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 15, 0, 0, 3); /* Shadow lebih halus */
+}
+
+.modal-content-wrapper {
+  /* Padding sudah diatur di FXML, bisa juga di sini jika VBox adalah root dari FXML */
+}
+
+.add-parcel-modal-title {
+  -fx-font-size: 28px; /* Lebih besar */
+  -fx-font-weight: bold;
+  -fx-text-fill: #8257bf;
+  -fx-font-family: "Inter"; /* Ganti dengan font yang sesuai jika ada */
+  -fx-padding: 20px 0 10px 0; /* Padding atas untuk jarak dari border */
+}
+
+.close-button-modal-icon {
+  -fx-background-color: transparent; /* Tidak ada background default */
+  -fx-padding: 5px; /* Sedikit padding di sekitar ikon */
+  -fx-border-color: transparent; /* Tidak ada border default */
+  -fx-border-radius: 50%; /* Membuatnya bulat jika ada hover/focus background */
+  -fx-background-radius: 50%;
+  -fx-cursor: hand;
+}
+
+.close-button-modal-icon:hover {
+  -fx-background-color: #f0f0f0; /* Warna hover yang lembut */
+}
+
+.close-button-modal-icon .image-view {
+  /* Untuk menarget ImageView di dalam tombol jika perlu */
+  /* Jika Anda perlu styling spesifik pada ikonnya, bisa ditambahkan di sini */
+}
+
+/* Tombol "Add" baru sesuai desain gambar */
+.add-button-modal-new {
+  -fx-background-color: #000000; /* Hitam/gelap */
+  -fx-text-fill: white;
+  -fx-font-size: 15px;
+  -fx-font-weight: bold;
+  -fx-padding: 8px 25px;
+  -fx-background-radius: 5px;
+  -fx-cursor: hand;
+  -fx-font-family: "Inter", sans-serif;
+}
+
+.add-button-modal-new:hover {
+  -fx-background-color: #454c4f; /* Sedikit lebih terang saat hover */
+}
+
+.action-buttons-container {
+  -fx-padding-top: 15px;
+  /* Spacing dan alignment di FXML */
+}

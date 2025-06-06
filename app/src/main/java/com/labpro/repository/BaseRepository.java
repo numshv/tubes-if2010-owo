@@ -1,10 +1,9 @@
 package com.labpro.repository;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional; // Ditambahkan untuk konstruktor dan setAll
-
 import com.labpro.model.base.Model;
+import java.util.ArrayList;
+import java.util.List; // Ditambahkan untuk konstruktor dan setAll
+import java.util.Optional;
 
 
 public abstract class BaseRepository<T extends Model> {
