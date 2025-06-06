@@ -1,11 +1,7 @@
 package com.labpro.service.plugin;
 
-import java.util.List;
-   
-import javafx.scene.Node;   
+import javafx.scene.Parent;
 
 public interface AnalyticsPlugin extends Plugin {
-
-    List<Node> getAnalyticsWidgets(PluginContext context);
-
+    Parent createAnalyticsView();
 }
