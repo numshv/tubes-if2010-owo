@@ -31,6 +31,8 @@
     -fx-spacing: 0px;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0, 0, 2);
     -fx-min-width: 180px;
+    /* Ensure dropdown appears above other components */
+    -fx-view-order: -1000;
 }
 
 /* Menu Item Container */
