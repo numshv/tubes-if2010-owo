@@ -53,7 +53,7 @@
                                             <Label fx:id="pageTitle" styleClass="entry-title-label" text="Tracking Pengiriman" wrapText="true"/>
                                             <Label fx:id="entryIdLabel" styleClass="entry-id-label" text="Entry ID#001" />
                                         </VBox>
-                                        <VBox fx:id="shipmentProgressContainer" alignment="CENTER" styleClass="shipment-progress-main-container" spacing="5.0">
+                                        <VBox fx:id="shipmentProgressContainer" alignment="CENTER" styleClass="shipment-progress-main-container" spacing="5.0" >
                                             <children>
                                                 <Label fx:id="overallStatusLabel" styleClass="overall-status-label" text="Out for delivery!" wrapText="true"/>
                                                 <HBox fx:id="progressBar" alignment="CENTER" styleClass="progress-bar-container" spacing="0">

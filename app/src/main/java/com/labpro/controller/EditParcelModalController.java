@@ -3,7 +3,9 @@ package com.labpro.controller;
 import java.io.IOException; // Pastikan import Parcel sudah benar
 import java.util.function.UnaryOperator;
 
-import com.labpro.model.entity.Parcel;
+import com.labpro.exception.ParcelException;
+import com.labpro.model.entity.*;
+import com.labpro.model.enums.*;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -47,7 +49,16 @@ public class EditParcelModalController {
         };
 
         panjangField.setTextFormatter(new TextFormatter<>(numberFilter));
-        lebarField.setTextFormatter(new TextFormatter<>(numberFilter));
+        lebarField.setTextFormatter(new TextFormatter<>(new UnaryOperator<TextFormatter.Change>() {
+            @Override
+            public TextFormatter.Change apply(TextFormatter.Change change) {
+                String newText = change.getControlNewText();
+                if (newText.matches("-?([0-9]*[.])?[0-9]*") || newText.isEmpty()) {
+                    return change;
+                }
+                return null;
+            }
+        }));
         tinggiField.setTextFormatter(new TextFormatter<>(numberFilter));
         beratField.setTextFormatter(new TextFormatter<>(numberFilter));
 
@@ -64,24 +75,24 @@ public class EditParcelModalController {
             return;
         }
 
-        // if (modalTitleLabel != null) {
-        //     modalTitleLabel.setText("Edit Parcel #" + parcel.getId());
-        // }
+//         if (modalTitleLabel != null) {
+//             modalTitleLabel.setText("Edit Parcel #" + parcel.getId());
+//         }
 
-        tipeField.setText(parcel.getJenisBarang());
+        tipeField.setText(parcel.getItemType());
+        beratField.setText(String.valueOf(parcel.getWeight()));
 
-        String[] dimensions = parcel.getDimensi().split(" x ");
-        if (dimensions.length == 3) {
-            panjangField.setText(dimensions[0]);
-            lebarField.setText(dimensions[1]);
-            tinggiField.setText(dimensions[2]);
+        Dimension3D dims = parcel.getDimensions();
+        if (dims != null) {
+            panjangField.setText(String.valueOf(dims.getLength()));
+            lebarField.setText(String.valueOf(dims.getWidth()));
+            tinggiField.setText(String.valueOf(dims.getHeight()));
         } else {
-            // Handle jika format dimensi tidak sesuai
-            panjangField.setText("");
-            lebarField.setText("");
-            tinggiField.setText("");
+            // Kosongkan jika tidak ada data dimensi
+            panjangField.clear();
+            lebarField.clear();
+            tinggiField.clear();
         }
-        beratField.setText(String.valueOf(parcel.getBerat()));
     }
 
     @FXML
@@ -103,31 +114,24 @@ public class EditParcelModalController {
             double tinggi = Double.parseDouble(tinggiStr);
             double berat = Double.parseDouble(beratStr);
 
-            if (panjang <= 0 || lebar <= 0 || tinggi <= 0 || berat <= 0) {
-                 System.out.println("Dimensi dan berat harus bernilai positif!"); // Ganti dengan Alert
-                 return;
-            }
+            Dimension3D newDimensions = new Dimension3D(panjang, lebar, tinggi);
 
-            // Tampilkan modal konfirmasi edit
-            boolean confirmed = showEditConfirmationModal();
+            // Panggil setter pada objek parcel yang sedang diedit
+            parcelToEdit.setItemType(tipe);
+            parcelToEdit.setDimensions(newDimensions);
+            parcelToEdit.setWeight(berat);
 
-            if (confirmed) {
-                System.out.println("Perubahan Parsel Dikonfirmasi!");
-                // Update data parcelToEdit
-                parcelToEdit.jenisBarangProperty().set(tipe);
-                parcelToEdit.dimensiProperty().set(panjang + " x " + lebar + " x " + tinggi);
-                parcelToEdit.beratProperty().set((int) berat);
-                // Anda mungkin perlu menambahkan setter lain jika ada field lain di Parcel.java
+            // Panggil metode validasi dari entitas Parcel itu sendiri
+            parcelToEdit.validate();
 
-                changesMade = true; // Tandai bahwa ada perubahan
-                closeModal(event);
-            } else {
-                System.out.println("Perubahan Parsel Dibatalkan.");
-            }
+            changesMade = true; // Tandai bahwa perubahan berhasil
+            System.out.println("Perubahan untuk Parcel " + parcelToEdit.getId() + " berhasil disimpan.");
+            closeModal(event);
+
 
         } catch (NumberFormatException e) {
             System.out.println("Input dimensi dan berat harus berupa angka yang valid!"); // Ganti dengan Alert
-        } catch (IOException e) {
+        } catch (IllegalArgumentException | ParcelException e) {
             e.printStackTrace();
             System.err.println("Gagal memuat modal konfirmasi edit: " + e.getMessage());
         }

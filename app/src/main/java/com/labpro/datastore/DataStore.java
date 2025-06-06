@@ -1,5 +1,6 @@
 package com.labpro.datastore;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -128,13 +129,13 @@ public class DataStore {
 
     public void setDefaultFormat(String format) { // Mengganti nama method setFormat menjadi setDefaultFormat
         if ("json".equalsIgnoreCase(format) || "xml".equalsIgnoreCase(format)) {
-            this.defaultFormat = format.toLowerCase();
+            this.format = format.toLowerCase();
         } else {
-            System.err.println("Format default tidak valid, harus 'json' atau 'xml'. Menggunakan default saat ini: " + this.defaultFormat);
+            System.err.println("Format default tidak valid, harus 'json' atau 'xml'. Menggunakan default saat ini: " + this.format);
         }
     }
 
     public String getDefaultFormat() { // Mengganti nama method getFormat menjadi getDefaultFormat
-        return this.defaultFormat;
+        return this.format;
     }
 }
