@@ -3,16 +3,20 @@ package com.labpro.repository;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.labpro.datastore.DataStoreAdapter;
-import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.ParcelStatus;
 
 public class ParcelRepository extends BaseRepository<Parcel>{
 
-    public ParcelRepository(DataStoreAdapter<Parcel> dataAdapter, List<Parcel> entities) {
-        super(dataAdapter, entities);
+    // Tambahkan konstruktor ini
+    public ParcelRepository() {
+        super(); // Ini akan memanggil konstruktor BaseRepository() yang membuat ArrayList kosong
+    }
+
+    // Konstruktor yang sudah ada sebelumnya biarkan saja jika ada
+    public ParcelRepository(List<Parcel> parcels) {
+        super(parcels);
     }
 
     public List<Parcel> findUnassigned() {

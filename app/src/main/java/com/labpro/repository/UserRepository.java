@@ -4,14 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import com.labpro.datastore.DataStoreAdapter;
 import com.labpro.model.enums.UserRole;
 import com.labpro.model.user.User;
 
 public class UserRepository extends BaseRepository<User> {
 
-    public UserRepository(DataStoreAdapter<User> dataAdapter, List<User> entities) {
-        super(dataAdapter, entities);
+    public UserRepository() {
+        super(); // Ini akan memanggil konstruktor BaseRepository() yang membuat ArrayList kosong
+    }
+
+    public UserRepository(List<User> entities) {
+        super(entities);
     }
 
     public List<User> findByUsername(String username) {

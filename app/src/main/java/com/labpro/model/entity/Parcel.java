@@ -55,6 +55,14 @@ public class Parcel implements Model {
         return this.associatedShipment;
     }
 
+    public void setId(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Parcel ID cannot be null or empty.");
+        }
+        this.id = id.trim();
+    }
+
+
     public void setAssociatedShipment(Shipment shipment) {
         this.associatedShipment = shipment;
     }

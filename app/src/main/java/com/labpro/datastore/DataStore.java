@@ -1,9 +1,9 @@
 package com.labpro.datastore;
 
-import java.io.File;
+import java.io.File; // SOLUSI 2: Menambahkan import yang hilang
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List; // Ditambahkan untuk inisialisasi list kosong pada repository
+import java.util.List;
 import java.util.Map;
 
 import com.labpro.exception.DataStoreException;
@@ -13,160 +13,99 @@ import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.user.User;
 import com.labpro.repository.BaseRepository;
-import com.labpro.repository.CourierRepository;
-import com.labpro.repository.ParcelRepository;
-import com.labpro.repository.ShipmentRepository;
-import com.labpro.repository.UserRepository;
 
+
+//Singleton
 public class DataStore {
 
     private static final DataStore instance = new DataStore();
-    private Map<Class<? extends Model>, DataStoreAdapter<? extends Model>> adapters;
-    private Map<Class<? extends Model>, BaseRepository<? extends Model>> repositories; // Untuk menyimpan instance repository
-    private String basePath = "src/main/data/";
-    private String defaultFormat = "json";
+    private Map<Class<? extends Model>, BaseRepository<? extends Model>> repositories;
+    private String basePath;
+    private String defaultFormat; // SOLUSI 1: Mengganti nama variabel dari 'format'
 
     private DataStore() {
-        this.adapters = new HashMap<>();
         this.repositories = new HashMap<>();
-        // Inisialisasi path default yang lebih aman
-        File dataDir = new File(basePath);
-        if (!dataDir.exists()) {
-            dataDir.mkdirs();
-        }
+        this.basePath = "src/main/data/"; // SOLUSI 3: Menambahkan separator di akhir
+        this.defaultFormat = "json"; // SOLUSI 1: Menyesuaikan dengan nama variabel baru
     }
 
     public static DataStore getInstance() {
         return instance;
     }
 
-    @SuppressWarnings("unchecked")
-    public <T extends Model> void registerAdapter(Class<T> entityClass, DataStoreAdapter<T> adapter) {
-        this.adapters.put(entityClass, adapter);
-        // Saat adapter diregistrasi, kita juga bisa langsung membuat dan menyimpan instance repository-nya.
-        // Ini mengasumsikan bahwa BaseRepository memiliki metode setAll.
-        // Jika tidak, kita perlu menangani inisialisasi data repository saat loadAll.
-        BaseRepository<T> repository;
-        List<T> initialEmptyList = new ArrayList<>(); // List kosong awal untuk repository
-
-        if (entityClass.equals(Courier.class)) {
-            repository = (BaseRepository<T>) new CourierRepository((DataStoreAdapter<Courier>) adapter, (List<Courier>) initialEmptyList);
-        } else if (entityClass.equals(Parcel.class)) {
-            repository = (BaseRepository<T>) new ParcelRepository((DataStoreAdapter<Parcel>) adapter, (List<Parcel>) initialEmptyList);
-        } else if (entityClass.equals(Shipment.class)) {
-            repository = (BaseRepository<T>) new ShipmentRepository((DataStoreAdapter<Shipment>) adapter, (List<Shipment>) initialEmptyList);
-        } else if (entityClass.equals(User.class)) {
-            repository = (BaseRepository<T>) new UserRepository((DataStoreAdapter<User>) adapter, (List<User>) initialEmptyList);
-        } else {
-            System.err.println("Peringatan: Tidak ada konstruktor repository spesifik yang cocok untuk " + entityClass.getSimpleName() + " saat registrasi adapter.");
-            // Untuk tipe generik yang tidak diketahui secara spesifik, mungkin perlu pendekatan lain atau error.
-            // Untuk sementara, kita tidak akan membuat repository jika tidak ada case yang cocok.
-            return;
-        }
+    public <T extends Model> void register(Class<T> entityClass, BaseRepository<T> repository) {
         this.repositories.put(entityClass, repository);
     }
 
-
-    @SuppressWarnings("unchecked")
-    public void loadAll() throws DataStoreException {
-        System.out.println("Memuat semua data dari datastore...");
-        if (adapters.isEmpty()) {
-            System.out.println("Tidak ada adapter yang terdaftar. Tidak ada data untuk dimuat.");
-            return;
-        }
-        for (Map.Entry<Class<? extends Model>, DataStoreAdapter<? extends Model>> entry : adapters.entrySet()) {
-            Class<Model> entityClass = (Class<Model>) entry.getKey();
-            DataStoreAdapter<Model> adapter = (DataStoreAdapter<Model>) entry.getValue();
-            
-            String filePath = basePath + entityClass.getSimpleName().toLowerCase() + "." + adapter.getFormat();
-            System.out.println("Mencoba memuat: " + filePath + " untuk " + entityClass.getSimpleName());
-
-            try {
-                List<Model> data = adapter.read(filePath); // Ini sudah throws DataStoreException jika gagal
-                if (data != null) {
-                    BaseRepository<Model> repository = getRepository(entityClass);
-                    if (repository != null) {
-                        // Asumsi BaseRepository memiliki metode setAll(List<T> items)
-                        // Jika tidak, ini akan menjadi error kompilasi.
-                        // Anda perlu menambahkan metode ini ke BaseRepository.java
-                        repository.setAll(data); 
-                        System.out.println("Memuat " + data.size() + " item ke " + entityClass.getSimpleName() + " Repository.");
-                    } else {
-                        System.err.println("Peringatan: Tidak ada repository ditemukan atau terdaftar untuk " + entityClass.getSimpleName() + " saat loadAll.");
-                    }
-                }
-            } catch (DataStoreException e) {
-                System.err.println("Gagal memuat data untuk " + entityClass.getSimpleName() + " dari " + filePath + ": " + e.getMessage());
-                // Lanjutkan memuat entitas lain, atau throw exception tergantung kebutuhan
-            }
-        }
-        System.out.println("Semua data selesai dimuat.");
+    public void load(String fileType) throws DataStoreException {
+        loadEntity(Parcel.class, fileType);
+        loadEntity(Courier.class, fileType);
+        loadEntity(Shipment.class, fileType);
+        loadEntity(User.class, fileType);
     }
 
-    @SuppressWarnings("unchecked")
-    public void saveAll() throws DataStoreException {
-        System.out.println("Menyimpan semua data ke datastore...");
-        if (adapters.isEmpty()) {
-            System.out.println("Tidak ada adapter yang terdaftar. Tidak ada data untuk disimpan.");
+    private <T extends Model> void loadEntity(Class<T> entityClass, String fileType) throws DataStoreException {
+        DataStoreAdapter<T> adapter;
+
+        if ("json".equalsIgnoreCase(fileType)) adapter = new JsonDataStoreAdapter<>(entityClass);
+        else if ("xml".equalsIgnoreCase(fileType)) adapter = new XmlDataStoreAdapter<>(entityClass);
+        else {
+            System.err.println("Unsupported format type: " + fileType + " for entity " + entityClass.getSimpleName());
             return;
         }
-        for (Map.Entry<Class<? extends Model>, DataStoreAdapter<? extends Model>> entry : adapters.entrySet()) {
-            Class<Model> entityClass = (Class<Model>) entry.getKey();
-            DataStoreAdapter<Model> adapter = (DataStoreAdapter<Model>) entry.getValue();
-            
-            String filePath = basePath + entityClass.getSimpleName().toLowerCase() + "." + adapter.getFormat();
-             System.out.println("Mencoba menyimpan: " + filePath + " untuk " + entityClass.getSimpleName());
 
-            BaseRepository<Model> repository = getRepository(entityClass);
-            if (repository != null) {
-                try {
-                    List<Model> dataToSave = repository.findAll(); 
-                    if (adapter.validateData(dataToSave)) { 
-                        adapter.write(filePath, dataToSave);
-                        System.out.println(dataToSave.size() + " item dari " + entityClass.getSimpleName() + " disimpan ke " + filePath);
-                    } else {
-                        System.err.println("Data tidak valid untuk " + entityClass.getSimpleName() + ", tidak disimpan.");
-                    }
-                } catch (DataStoreException e) { // Tangkap DataStoreException dari adapter.write
-                     System.err.println("Gagal menyimpan data untuk " + entityClass.getSimpleName() + " ke " + filePath + ": " + e.getMessage());
-                }
-            } else {
-                 System.err.println("Peringatan: Tidak ada repository ditemukan atau terdaftar untuk " + entityClass.getSimpleName() + " untuk disimpan.");
-            }
+        BaseRepository<T> repository = getRepository(entityClass);
+        if (repository == null) {
+            System.err.println("Repository not found for: " + entityClass.getSimpleName() + ". Cannot load data.");
+            return;
         }
-        System.out.println("Semua data selesai disimpan.");
+
+        String fileName = entityClass.getSimpleName().toLowerCase() + "s";
+        String filePath = this.basePath + fileName + "." + fileType.toLowerCase();
+
+        List<T> loadedData = adapter.read(filePath);
+
+        if (loadedData != null) {
+            repository.setEntities(loadedData);
+        } else {
+            repository.setEntities(new ArrayList<>());
+            System.err.println("No data loaded (or error) for: " + entityClass.getSimpleName() + " from " + filePath + ". Repository entities set to empty.");
+        }
     }
-    
-    @SuppressWarnings("unchecked")
-    public <T extends Model> BaseRepository<T> getRepository(Class<T> entityClass) {
-        // Mengambil repository yang sudah dibuat saat registrasi adapter
-        BaseRepository<T> repo = (BaseRepository<T>) this.repositories.get(entityClass);
-        if (repo == null) {
-            // Jika repository belum ada (misalnya adapter diregistrasi tanpa otomatis membuat repo,
-            // atau adapter belum diregistrasi sama sekali), coba buat di sini atau log error.
-            // Ini memerlukan adapter untuk sudah terdaftar.
-            DataStoreAdapter<T> adapter = (DataStoreAdapter<T>) this.adapters.get(entityClass);
-            if (adapter != null) {
-                 List<T> initialEmptyList = new ArrayList<>();
-                if (entityClass.equals(Courier.class)) {
-                    repo = (BaseRepository<T>) new CourierRepository((DataStoreAdapter<Courier>) adapter, (List<Courier>) initialEmptyList);
-                } else if (entityClass.equals(Parcel.class)) {
-                    repo = (BaseRepository<T>) new ParcelRepository((DataStoreAdapter<Parcel>) adapter, (List<Parcel>) initialEmptyList);
-                } else if (entityClass.equals(Shipment.class)) {
-                    repo = (BaseRepository<T>) new ShipmentRepository((DataStoreAdapter<Shipment>) adapter, (List<Shipment>) initialEmptyList);
-                } else if (entityClass.equals(User.class)) {
-                    repo = (BaseRepository<T>) new UserRepository((DataStoreAdapter<User>) adapter, (List<User>) initialEmptyList);
-                }
-                if (repo != null) {
-                    this.repositories.put(entityClass, repo);
-                } else {
-                     System.err.println("Peringatan: Tidak dapat membuat instance repository untuk " + entityClass.getName() + " di getRepository.");
-                }
-            } else {
-                 System.err.println("Peringatan: Tidak ada adapter yang terdaftar untuk " + entityClass.getName() + ", tidak dapat membuat repository.");
-            }
+
+    public void save(String fileType) throws DataStoreException {
+        saveEntity(Parcel.class, fileType);
+        saveEntity(Courier.class, fileType);
+        saveEntity(Shipment.class, fileType);
+        saveEntity(User.class, fileType);
+    }
+
+    private <T extends Model> void saveEntity(Class<T> entityClass, String fileType) throws DataStoreException{
+        DataStoreAdapter<T> adapter;
+
+        if ("json".equalsIgnoreCase(fileType)) adapter = new JsonDataStoreAdapter<>(entityClass);
+        else if ("xml".equalsIgnoreCase(fileType)) adapter = new XmlDataStoreAdapter<>(entityClass);
+        else {
+            System.err.println("Unsupported format type: " + fileType + " for entity " + entityClass.getSimpleName());
+            return;
         }
-        return repo;
+
+        BaseRepository<T> repository = getRepository(entityClass);
+        if (repository == null) {
+            System.err.println("Repository not found for: " + entityClass.getSimpleName() + ". Cannot load data.");
+            return;
+        }
+
+        String fileName = entityClass.getSimpleName().toLowerCase() + "s";
+        String filePath = this.basePath + fileName + "." + fileType.toLowerCase();
+
+        adapter.write(filePath, repository.getEntities());
+
+    }
+
+    @SuppressWarnings ("unchecked")
+    public <T extends Model>  BaseRepository<T> getRepository(Class<T> entityClass) {
+        return (BaseRepository<T>) this.repositories.get(entityClass) ;
     }
 
     public void setBasePath(String path) {
@@ -189,15 +128,15 @@ public class DataStore {
         return this.basePath;
     }
 
-    public void setDefaultFormat(String format) { // Mengganti nama method setFormat menjadi setDefaultFormat
+    public void setDefaultFormat(String format) {
         if ("json".equalsIgnoreCase(format) || "xml".equalsIgnoreCase(format)) {
-            this.defaultFormat = format.toLowerCase();
+            this.defaultFormat = format.toLowerCase(); // SOLUSI 1: Menggunakan nama variabel yang benar
         } else {
-            System.err.println("Format default tidak valid, harus 'json' atau 'xml'. Menggunakan default saat ini: " + this.defaultFormat);
+            System.err.println("Format default tidak valid, harus 'json' atau 'xml'. Menggunakan default saat ini: " + this.defaultFormat); // SOLUSI 1
         }
     }
 
-    public String getDefaultFormat() { // Mengganti nama method getFormat menjadi getDefaultFormat
-        return this.defaultFormat;
+    public String getDefaultFormat() {
+        return this.defaultFormat; // SOLUSI 1: Menggunakan nama variabel yang benar
     }
 }

@@ -4,34 +4,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional; // Ditambahkan untuk konstruktor dan setAll
 
-import com.labpro.datastore.DataStoreAdapter;
 import com.labpro.model.base.Model;
 
 
 public abstract class BaseRepository<T extends Model> {
-    protected DataStoreAdapter<T> dataAdapter;
     protected List<T> entities;
 
-    public BaseRepository(DataStoreAdapter<T> dataAdapter, List<T> entities) {
-        this.dataAdapter = dataAdapter;
-        // Jika entities null, inisialisasi sebagai ArrayList kosong untuk menghindari NullPointerException
-        this.entities = (entities == null) ? new ArrayList<>() : new ArrayList<>(entities);
+    public BaseRepository(List<T> entities) {
+        this.entities = entities;
     }
 
-    /**
-     * Mengganti semua entitas di repository dengan list yang baru.
-     * @param newEntities List entitas baru.
-     */
-    public void setAll(List<T> newEntities) {
-        if (newEntities == null) {
-            this.entities = new ArrayList<>(); // Atau throw IllegalArgumentException
-        } else {
-            // Membuat salinan untuk memastikan list internal bisa dimodifikasi tanpa mempengaruhi list luar
-            // dan juga memastikan tipe listnya adalah ArrayList yang mutable.
-            this.entities = new ArrayList<>(newEntities);
-        }
+    public BaseRepository() {
+        this.entities = new ArrayList<>();
     }
-    
+
+    public List<T> getEntities() {
+        return entities;
+    }
+
+    public void setEntities(List<T> entities) {
+        this.entities = entities;
+    }
 
     public List<T> findAll(){
         // Mengembalikan salinan untuk mencegah modifikasi eksternal dari list internal

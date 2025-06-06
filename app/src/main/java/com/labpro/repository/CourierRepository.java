@@ -1,17 +1,19 @@
 package com.labpro.repository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors; // Ditambahkan untuk findActive alternatif
+import java.util.stream.Collectors;
 
-import com.labpro.datastore.DataStoreAdapter;
-import com.labpro.model.entity.Courier;
+import com.labpro.model.entity.Courier; // Ditambahkan untuk findActive alternatif
 
 public class CourierRepository extends BaseRepository<Courier> {
 
-    public CourierRepository(DataStoreAdapter<Courier> dataAdapter, List<Courier> entities) {
-        super(dataAdapter, entities);
+    public CourierRepository() {
+        super(); // Ini akan memanggil konstruktor BaseRepository() yang membuat ArrayList kosong
+    }
+
+    public CourierRepository(List<Courier> entities) {
+        super(entities);
     }
 
     /**

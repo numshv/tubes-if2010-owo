@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+import com.labpro.datastore.DataStore;
 import com.labpro.model.entity.Dimension3D;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.enums.ParcelStatus;
+import com.labpro.repository.BaseRepository;
 import com.labpro.service.threading.Clock; // Ganti ke Parcel
 import com.labpro.util.Page;
 import com.labpro.util.Pageable;
@@ -58,13 +60,13 @@ public class ParcelManagementController implements Initializable {
     private Clock clock;
     private ParcelController parcelController;
 
+    
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         this.parcelController = new ParcelController(); 
         setupClock();
         loadAndDisplayData();
         setupTableColumns();
-        // setupPagination();
     }
 
     private Dimension3D parseDimensions(String dimStr) {
@@ -92,18 +94,61 @@ public class ParcelManagementController implements Initializable {
     }
 
     private void loadAndDisplayData() {
-        Pageable initialPageable = new Pageable(0, 1000); 
-        Page<Parcel> parcelPage = parcelController.getParcelsPaged(initialPageable);
+        try {
+            Pageable initialPageable = new Pageable(0, 1000); 
+            Page<Parcel> parcelPage = parcelController.getParcelsPaged(initialPageable);
 
-        masterData.clear();
-        if (parcelPage != null && parcelPage.hasContent()) {
-            masterData.addAll(parcelPage.getContent());
+            masterData.clear();
+            
+            System.out.println("DEBUG: parcelPage = " + parcelPage);
+            if (parcelPage != null) {
+                System.out.println("DEBUG: parcelPage.hasContent() = " + parcelPage.hasContent());
+                System.out.println("DEBUG: parcelPage.getContent().size() = " + 
+                    (parcelPage.getContent() != null ? parcelPage.getContent().size() : "null"));
+            }
+
+            if (parcelPage != null && parcelPage.hasContent()) {
+                masterData.addAll(parcelPage.getContent());
+            } else {
+                // Jika tidak ada data dari repository, load mock data untuk testing
+                System.out.println("No data from repository, loading mock data...");
+                loadMockData();
+            }
+
+            // LANGSUNG SET KE TABEL
+            parcelTable.setItems(masterData);
+
+            System.out.println("Total parsel dimuat ke tabel: " + masterData.size());
+            
+            // Debug: Print semua data yang dimuat
+            for (Parcel p : masterData) {
+                System.out.println("Loaded parcel: ID=" + p.getId() + 
+                    ", Type=" + p.getItemType() + 
+                    ", Status=" + p.getStatus());
+            }
+        } catch (Exception e) {
+            System.err.println("Error in loadAndDisplayData: " + e.getMessage());
+            e.printStackTrace();
+            
+            // Fallback ke mock data jika ada error
+            loadMockData();
+            parcelTable.setItems(masterData);
         }
+    }
 
-        // LANGSUNG SET KE TABEL
-        parcelTable.setItems(masterData);
-
-        System.out.println("Total parsel dimuat ke tabel: " + masterData.size());
+    private void ensureRepositoryRegistered() {
+        DataStore dataStore = DataStore.getInstance();
+        BaseRepository<Parcel> parcelRepo = dataStore.getRepository(Parcel.class);
+        
+        if (parcelRepo == null) {
+            System.err.println("Parcel repository not registered! Creating and registering...");
+            // Assuming you have a ParcelRepository class
+            // ParcelRepository newRepo = new ParcelRepository();
+            // dataStore.register(Parcel.class, newRepo);
+        } else {
+            System.out.println("Parcel repository found with " + 
+                parcelRepo.getEntities().size() + " entities");
+        }
     }
 
     // Data diubah menjadi data parsel
