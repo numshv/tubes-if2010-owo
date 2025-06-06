@@ -10,9 +10,7 @@
 <?import javafx.scene.layout.Priority?>
 
 <BorderPane fx:id="dashboardRoot" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.CourierDashboardViewController" stylesheets="@../../css/CourierDashboard.css">
-    <top>
-        <fx:include source="../components/CourierNavbar.fxml" />
-    </top>
+    
     <center>
         <VBox styleClass="content-container" spacing="20">
             <children>
@@ -57,4 +55,7 @@
             </children>
         </VBox>
     </center>
+    <top>
+        <fx:include source="../components/CourierNavbar.fxml" />
+    </top>
 </BorderPane>

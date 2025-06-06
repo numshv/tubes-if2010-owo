@@ -1,25 +1,25 @@
 package com.labpro.controller;
 
-import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.Initializable;
-import javafx.scene.Node; // Import Node
-import javafx.scene.Parent; // Import Parent
-import javafx.scene.Scene; // Import Scene
-import javafx.scene.control.Button;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
-import javafx.scene.image.ImageView;
-import javafx.animation.FadeTransition;
-import javafx.animation.ScaleTransition;
-import javafx.animation.ParallelTransition;
-import javafx.stage.Stage;
-import javafx.util.Duration;
-import javafx.scene.input.MouseEvent;
-
 import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
+
+import javafx.animation.FadeTransition; // Import Node
+import javafx.animation.ParallelTransition; // Import Parent
+import javafx.animation.ScaleTransition; // Import Scene
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import javafx.util.Duration;
 
 public class MenuDropdownController implements Initializable {
 
@@ -153,8 +153,22 @@ public class MenuDropdownController implements Initializable {
         System.out.println("Settings clicked");
 //        hideDropdown();
 
-        // Add your settings logic here
-        // For example: openSettingsDialog();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main.fxml"));
+            Parent mainViewRoot = loader.load();
+            MainViewController mainController = loader.getController();
+
+            // Load the shipment view into the center of the main layout
+            mainController.setView("/fxml/settings/SettingsView.fxml");
+
+            // Switch the scene ONCE, but stay in the same stage for future view changes
+            Stage stage = (Stage) settingsButton.getScene().getWindow();
+            stage.setScene(new Scene(mainViewRoot));
+            stage.setMaximized(true);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
 
     }
 

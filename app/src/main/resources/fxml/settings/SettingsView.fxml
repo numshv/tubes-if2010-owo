@@ -13,10 +13,6 @@
             fx:controller="com.labpro.controller.SettingsViewController"
             style="-fx-background-color: #f4f7fc;"
             stylesheets="@../../css/Settings.css">
-    
-    <top>
-        <fx:include source="../components/CourierNavbar.fxml" />
-    </top>
 
     <left>
         <VBox styleClass="settings-nav-menu" spacing="10" BorderPane.alignment="CENTER">
@@ -39,5 +35,9 @@
         <StackPane fx:id="contentArea" styleClass="content-area" BorderPane.alignment="CENTER">
             </StackPane>
     </center>
+
+    <top>
+        <fx:include source="../components/CourierNavbar.fxml" />
+    </top>
     
 </BorderPane>
