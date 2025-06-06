@@ -1,48 +1,78 @@
 package com.labpro.datastore;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Collections;
 import java.util.List;
-import javax.xml.bind.JAXBContext;
-// import javax.xml.bind.JAXBElement; // Mungkin diperlukan
-// import javax.xml.bind.Marshaller; // Mungkin diperlukan
-// import javax.xml.bind.Unmarshaller; // Mungkin diperlukan
-// import javax.xml.namespace.QName; // Mungkin diperlukan
-// import java.io.File; // Mungkin diperlukan
 
-public class XmlDataStoreAdapter<T> implements DataStoreAdapter<T> {
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule; // Import XmlMapper
+import com.labpro.exception.DataStoreException;
+import com.labpro.model.base.Model;
 
-   private JAXBContext jaxbContext;
+public class XmlDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> {
+   private XmlMapper objectMapper;
    private Class<T> entityClass;
 
-   public XmlDataStoreAdapter() {
-       // TODO: Implementasi konstruktor default
-   }
-
-   // Konstruktor yang mungkin diperlukan
    public XmlDataStoreAdapter(Class<T> entityClass) {
-       this.entityClass = entityClass;
-       try {
-           this.jaxbContext = JAXBContext.newInstance(entityClass); // Ini mungkin error jika T adalah List
-       } catch (Exception e) {
-           // Handle exception
-       }
+        this.entityClass = entityClass;
+        this.objectMapper = new XmlMapper();
+        this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+        this.objectMapper.registerModule(new JavaTimeModule());
+        this.objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
    }
 
-   public List<T> read(String filePath) {
-       // TODO: Implementasi metode ini
-       return null;
+    @Override
+    public List<T> read(String filePath) throws DataStoreException {
+       File file = new File(filePath);
+
+        if (!file.exists()) {
+            try {
+                File parentDir = file.getParentFile();
+                if (parentDir != null && !parentDir.exists()) {
+                    Files.createDirectories(parentDir.toPath());
+                }
+                Files.write(Paths.get(filePath), "<ArrayList/>".getBytes());
+            } catch (IOException e) {
+                throw new DataStoreException("Failed to create new data file: " + filePath, e);
+            }
+            return Collections.emptyList();
+        }
+
+        if (file.length() == 0) {
+            return Collections.emptyList();
+        }
+
+        try {
+            List<T> result = objectMapper.readValue(file, objectMapper.getTypeFactory().constructCollectionType(List.class, entityClass));
+            return result == null ? Collections.emptyList() : result;
+        } catch (JsonProcessingException e) {
+            throw new DataStoreException("Error parsing XML data from file: " + filePath + ". File content may be invalid or not match expected structure.", e);
+        } catch (IOException e) {
+            throw new DataStoreException("Error reading XML data file: " + filePath, e);
+        }
    }
 
-   public void write(String filePath, List<T> data) {
-       // TODO: Implementasi metode ini
-   }
+    @Override
+    public void write(String filePath, List<T> data) throws DataStoreException {
+        try {
+            objectMapper.writeValue(new File(filePath), data);
+        } catch (IOException e) {
+            throw new DataStoreException("Failed to write to file: " + filePath, e);
+        }
+    }
 
+    @Override
    public String getFormat() {
-       // TODO: Implementasi metode ini
        return "xml";
    }
 
+   @Override
    public boolean validateData(List<T> data) {
-       // TODO: Implementasi metode ini
-       return false;
+       return data != null;
    }
 }

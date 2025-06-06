@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.labpro.exception.DataStoreException;
 import com.labpro.model.base.Model;
 import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Parcel;
@@ -35,14 +36,14 @@ public class DataStore {
         this.repositories.put(entityClass, repository);
     }
 
-    public void load(String fileType) {
+    public void load(String fileType) throws DataStoreException {
         loadEntity(Parcel.class, fileType);
         loadEntity(Courier.class, fileType);
         loadEntity(Shipment.class, fileType);
         loadEntity(User.class, fileType);
     }
 
-    private <T extends Model> void loadEntity(Class<T> entityClass, String fileType) {
+    private <T extends Model> void loadEntity(Class<T> entityClass, String fileType) throws DataStoreException {
         DataStoreAdapter<T> adapter;
 
         if ("json".equalsIgnoreCase(fileType)) adapter = new JsonDataStoreAdapter<>(entityClass);
@@ -71,14 +72,14 @@ public class DataStore {
         }
     }
 
-    public void save(String fileType) {
+    public void save(String fileType) throws DataStoreException {
         saveEntity(Parcel.class, fileType);
         saveEntity(Courier.class, fileType);
         saveEntity(Shipment.class, fileType);
         saveEntity(User.class, fileType);
     }
 
-    private <T extends Model> void saveEntity(Class<T> entityClass, String fileType){
+    private <T extends Model> void saveEntity(Class<T> entityClass, String fileType) throws DataStoreException{
         DataStoreAdapter<T> adapter;
 
         if ("json".equalsIgnoreCase(fileType)) adapter = new JsonDataStoreAdapter<>(entityClass);
@@ -97,11 +98,7 @@ public class DataStore {
         String fileName = entityClass.getSimpleName().toLowerCase() + "s";
         String filePath = this.basePath + fileName + "." + fileType.toLowerCase();
 
-        try {
-            adapter.write(filePath, repository.getEntities());
-        } catch (Exception e){
-            System.err.println("Error writing to file!");
-        }
+        adapter.write(filePath, repository.getEntities());
 
     }
 
