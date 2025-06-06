@@ -1,6 +1,7 @@
 package com.labpro.controller;
 
-import com.labpro.controller.MainViewController;
+import javafx.beans.value.ChangeListener;
+import com.labpro.service.threading.Clock; // Ganti ke Parcel
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
@@ -101,8 +102,9 @@ public class ShipmentManagementController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        setupClock();
         navbar.setClip(null);
-        setupTimeLabel();
+//        setupTimeLabel();
         setupDummyData();
         setupTableColumns();
         setupTableProperties();
@@ -145,14 +147,17 @@ public class ShipmentManagementController implements Initializable {
         updateStatusSelection(selectedStatusFilter); // This will now use new options
     }
 
-    public void setMainViewController(MainViewController mainViewController) {
-        this.mainViewController = mainViewController;
+    private void setupClock() {
+        if (timeLabel != null) {
+            timeLabel.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        }
+        System.out.println(Clock.getInstance().hourMinuteTimeProperty());
+        timeLabel.textProperty().bind(Clock.getInstance().hourMinuteTimeProperty());
     }
 
-    private void setupTimeLabel() {
-        LocalDateTime now = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
-        timeLabel.setText(formatter.format(now));
+
+    public void setMainViewController(MainViewController mainViewController) {
+        this.mainViewController = mainViewController;
     }
 
     private void setupDummyData() {

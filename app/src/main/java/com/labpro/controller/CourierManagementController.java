@@ -1,5 +1,6 @@
 package com.labpro.controller;
 
+import com.labpro.service.threading.Clock;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -50,7 +51,7 @@ public class CourierManagementController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        setupTimeLabel();
+        setupClock();
         setupDummyData();
         setupTableColumns();
         setupTableProperties();
@@ -58,11 +59,14 @@ public class CourierManagementController implements Initializable {
         updatePagination();
     }
 
-    private void setupTimeLabel() {
-        LocalDateTime now = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
-        timeLabel.setText(formatter.format(now) + " PM");
+    private void setupClock() {
+        if (timeLabel != null) {
+            timeLabel.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        }
+        System.out.println(Clock.getInstance().hourMinuteTimeProperty());
+        timeLabel.textProperty().bind(Clock.getInstance().hourMinuteTimeProperty());
     }
+
 
     private void setupDummyData() {
         allCouriers = new ArrayList<>();

@@ -40,7 +40,7 @@
                             </Label>
                         </VBox>
                         <HBox alignment="CENTER_RIGHT">
-                            <Label fx:id="timeLabel" text="22:30" styleClass="time-label">
+                            <Label fx:id="timeLabel" styleClass="time-label" text="00:00">
                                 <font><Font name="System Bold" size="25"/></font>
                             </Label>
                         </HBox>
@@ -56,9 +56,9 @@
                                     <font><Font size="15"/></font>
                                     <HBox.margin><Insets right="5.0" /></HBox.margin>
                                 </Label>
-                                <AnchorPane prefWidth="150.0" prefHeight="35.0" maxWidth="150.0" maxHeight="35.0"
-                                            minWidth="150.0" minHeight="35.0">
-                                    <StackPane prefWidth="150.0" prefHeight="35.0" styleClass="dropdown-button-container"
+                                <AnchorPane prefWidth="150.0" prefHeight="25.0" maxWidth="150.0" maxHeight="25.0"
+                                            minWidth="150.0" minHeight="25.0">
+                                    <StackPane prefWidth="150.0" prefHeight="25.0" styleClass="dropdown-button-container"
                                                AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0"
                                                AnchorPane.rightAnchor="0.0" AnchorPane.bottomAnchor="0.0">
                                         <Button fx:id="tipeFilterButton" mnemonicParsing="false" onAction="#toggleTipeDropdown"
@@ -76,9 +76,9 @@
                                     </StackPane>
                                 </AnchorPane>
                                 <Region HBox.hgrow="ALWAYS"/>
-                                <AnchorPane prefWidth="150.0" prefHeight="35.0" maxWidth="150.0" maxHeight="35.0"
-                                            minWidth="150.0" minHeight="35.0">
-                                    <StackPane prefWidth="150.0" prefHeight="35.0" styleClass="dropdown-button-container"
+                                <AnchorPane prefWidth="150.0" prefHeight="25.0" maxWidth="150.0" maxHeight="25.0"
+                                            minWidth="150.0" minHeight="25.0">
+                                    <StackPane prefWidth="150.0" prefHeight="25.0" styleClass="dropdown-button-container"
                                                AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0"
                                                AnchorPane.rightAnchor="0.0" AnchorPane.bottomAnchor="0.0">
                                         <Button fx:id="statusFilterButton" mnemonicParsing="false" onAction="#toggleStatusDropdown"
