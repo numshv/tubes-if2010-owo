@@ -1,3 +1,9 @@
+.root-pane {
+  -fx-background-image: url("../assets/gradient_bg.png");
+  -fx-background-size: cover;
+  -fx-background-repeat: no-repeat;
+}
+
 /* Menargetkan TableView dengan style class 'parcel-list-table' */
 .parcel-list-table .table-row-cell {
   /* Mengatur semua baris agar berlatar belakang putih solid */

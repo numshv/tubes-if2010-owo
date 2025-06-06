@@ -220,6 +220,14 @@ public class ParcelManagementController implements Initializable {
                 setAlignment(Pos.CENTER);
             }
         });
+
+        idColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.10)); 
+        dimensiColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.10)); 
+        beratColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.10));
+        jenisBarangColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.25));
+        statusColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.20)); 
+        editColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.10)); 
+        deleteColumn.prefWidthProperty().bind(parcelTable.widthProperty().multiply(0.10));   
     }
 
     // Helper method untuk membuat tombol ikon

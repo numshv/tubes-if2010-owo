@@ -1,9 +1,30 @@
 .dashboard-root {
-  -fx-background-color: #f4f7fc; /* Warna latar belakang abu-abu muda */
+  -fx-background-image: url("../assets/gradient_bg.png");
+  -fx-background-size: cover;
+  -fx-background-repeat: no-repeat;
 }
 
 .content-container {
-  -fx-padding: 24px 40px; /* Padding di sekitar konten utama */
+  -fx-background-color: white;
+  -fx-min-width: 0;
+  /* -fx-pref-width: ;
+    -fx-max-width: ; */
+  -fx-margin: 20 30 20 30;
+  -fx-border-radius: 10;
+  -fx-background-radius: 10;
+}
+
+.bottom-main-container {
+  -fx-background-color: transparent;
+  -fx-min-width: 0;
+  /* -fx-pref-width: Region.USE_COMPUTED_SIZE;
+  -fx-max-width: Region.USE_COMPUTED_SIZE; */
+  -fx-min-height: 0;
+  /* -fx-pref-height: Region.USE_COMPUTED_SIZE;
+  -fx-max-height: Region.USE_COMPUTED_SIZE; */
+  -fx-background-radius: 10;
+  -fx-border-radius: 10;
+  -fx-margin: 20 30 20 30;
 }
 
 .header-container {
@@ -32,10 +53,14 @@
 
 .shipment-list-card {
   -fx-background-color: #ffffff;
-  -fx-background-radius: 12px;
-  -fx-padding: 15px 24px 24px 24px;
+  -fx-background-radius: 10px;
+  -fx-padding: 10 20 10 20;
   -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 10, 0, 0, 2);
   -fx-spacing: 15px; /* Jarak antar elemen di dalam card */
+  -fx-border-radius: 10;
+  -fx-border-width: 1;
+  -fx-border-style: solid;
+  -fx-border-color: lightgray;
 }
 
 .card-header {
@@ -70,7 +95,7 @@
 }
 
 .shipment-table .column-header .label {
-  -fx-font-size: 15px;
+  -fx-font-size: 13px;
   -fx-font-weight: bold; /* Semibold */
   -fx-text-fill: #000000; /* Darker gray text */
   -fx-padding: 12px 5px;
@@ -80,7 +105,7 @@
   -fx-padding: 6px 5px;
   -fx-background-color: white; /* White background for cells */
   -fx-border-color: transparent transparent #e5e7eb transparent; /* Bottom border for cells */
-  -fx-font-size: 15px;
+  -fx-font-size: 13px;
   -fx-text-fill: #000000;
   /* -fx-alignment: center-left; */
 }
@@ -93,7 +118,7 @@
 }
 
 .shipment-table .placeholder .label {
-  -fx-font-size: 15px;
+  -fx-font-size: 13px;
   -fx-text-fill: #000000;
 }
 
@@ -103,7 +128,7 @@
   -fx-background-radius: 5px;
   -fx-text-fill: #000000;
   -fx-font-weight: 500; /* Medium weight */
-  -fx-font-size: 13px;
+  -fx-font-size: 11px;
   -fx-alignment: center;
   -fx-max-width: 120px; /* Batasi lebar agar konsisten */
   -fx-pref-width: 120px;
@@ -130,7 +155,7 @@
   -fx-border-color: #d1d5db; /* Gray border */
   -fx-border-radius: 6px;
   -fx-background-radius: 6px;
-  -fx-font-size: 12px;
+  -fx-font-size: 11px;
   /* -fx-padding: 4px 8px; */
   -fx-pref-width: 140px; /* Sesuaikan lebar */
 }
@@ -165,7 +190,8 @@
   -fx-border-color: #e5e7eb;
   -fx-border-radius: 8px;
   -fx-background-radius: 8px;
-  -fx-font-size: 14px;
+  -fx-font-size: 11px;
+  -fx-cursor: hand;
 }
 
 .combo-box:hover {
@@ -176,7 +202,8 @@
   -fx-background-color: white; /* Warna latar belakang normal item */
   -fx-text-fill: #333333; /* Warna teks normal item */
   -fx-padding: 8px 12px; /* Sedikit padding agar tidak terlalu mepet */
-  -fx-font-size: 14px;
+  -fx-font-size: 11px;
+  -fx-cursor: hand;
 }
 
 .combo-box-popup .list-view .list-cell:hover {
@@ -187,4 +214,8 @@
 .combo-box-popup .list-view .list-cell:filled:selected {
   -fx-background-color: #bbb3e2;
   -fx-text-fill: white;
+}
+
+.table-view .table-row-cell {
+  -fx-background-color: white;
 }

@@ -66,7 +66,8 @@ import javafx.stage.Stage;
          Scene scene = new Scene(root, 1280, 720);
          primaryStage.setTitle("OWO");
          primaryStage.setScene(scene);
-         primaryStage.setFullScreen(true);
+        //  primaryStage.setFullScreen(true);
+        primaryStage.setMaximized(true);
          primaryStage.centerOnScreen();
          primaryStage.show();
      }

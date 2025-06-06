@@ -93,12 +93,12 @@ public class CourierDashboardViewController implements Initializable {
         masterData.add(new ShipmentRow("INV003", "Ahmad Budi", "Jl. Merdeka No. 10, Jakarta, Provinsi DKI Jakarta", "Arrived"));
         masterData.add(new ShipmentRow("INV004", "Siti Aminah", "Jl. Pahlawan No. 45, Surabaya, Provinsi Jawa Timur", "Failed"));
         masterData.add(new ShipmentRow("INV005", "David Chen", "Jl. Asia Afrika No. 8, Bandung, Provinsi Jawa Barat", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV006", "Maria Garcia", "Jl. Gatot Subroto No. 12, Medan, Provinsi Sumatera Utara", "Shipped"));
-        masterData.add(new ShipmentRow("INV007", "Kevin Sanjaya", "Jl. Olahraga Raya No. 1, Jakarta, Provinsi DKI Jakarta", "Arrived"));
-        masterData.add(new ShipmentRow("INV008", "Rina Nose", "Jl. Komedi No. 1, Jakarta, Provinsi DKI Jakarta", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV009", "Toko Buku ABC", "Jl. Pendidikan No. 101, Semarang, Provinsi Jawa Tengah", "Failed"));
-        masterData.add(new ShipmentRow("INV010", "Elektronik Jaya", "Jl. Teknologi No. 202, Bandung, Provinsi Jawa Barat", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV011", "Fashionista", "Jl. Mode No. 303, Jakarta, Provinsi DKI Jakarta", "Shipped"));
+        // masterData.add(new ShipmentRow("INV006", "Maria Garcia", "Jl. Gatot Subroto No. 12, Medan, Provinsi Sumatera Utara", "Shipped"));
+        // masterData.add(new ShipmentRow("INV007", "Kevin Sanjaya", "Jl. Olahraga Raya No. 1, Jakarta, Provinsi DKI Jakarta", "Arrived"));
+        // masterData.add(new ShipmentRow("INV008", "Rina Nose", "Jl. Komedi No. 1, Jakarta, Provinsi DKI Jakarta", "Waiting Courier"));
+        // masterData.add(new ShipmentRow("INV009", "Toko Buku ABC", "Jl. Pendidikan No. 101, Semarang, Provinsi Jawa Tengah", "Failed"));
+        // masterData.add(new ShipmentRow("INV010", "Elektronik Jaya", "Jl. Teknologi No. 202, Bandung, Provinsi Jawa Barat", "Waiting Courier"));
+        // masterData.add(new ShipmentRow("INV011", "Fashionista", "Jl. Mode No. 303, Jakarta, Provinsi DKI Jakarta", "Shipped"));
     }
     
     /**
@@ -282,6 +282,13 @@ public class CourierDashboardViewController implements Initializable {
                 }
             }
         });
+
+        noResiColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.10)); 
+        penerimaColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.15)); 
+        alamatColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.35));
+        statusColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.15));
+        editStatusColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.15)); 
+        parcelsColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.075));
     }
 
     private void handleViewParcelsAction(ShipmentRow shipmentRow, ActionEvent event) {
