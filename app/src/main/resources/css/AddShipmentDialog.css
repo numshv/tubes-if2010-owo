@@ -61,16 +61,16 @@
 
 .selected-parcels-scrollpane {
     -fx-background-color: #f8f9fa;
-    -fx-border-color: #e0e0e0;
+    -fx-border-color: #aaaaaa;
     -fx-border-width: 1px;
     -fx-border-radius: 5px; /* Mengurangi radius */
     -fx-background-radius: 5px; /* Mengurangi radius */
     -fx-padding: 6px; /* Mengurangi padding */
 }
 
-.selected-parcels-flowpane {
-    /* Tidak perlu style khusus di sini, biarkan default atau sesuaikan padding/spacing jika perlu */
-}
+/*.selected-parcels-flowpane {*/
+/*    -fx-background-color: #aaaaaa;*/
+/*}*/
 
 .parcel-tag {
     -fx-background-color: #CDCA7C;

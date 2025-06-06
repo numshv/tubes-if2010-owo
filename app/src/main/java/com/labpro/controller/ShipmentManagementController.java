@@ -419,18 +419,10 @@ public class ShipmentManagementController implements Initializable {
         System.out.println("ShipmentManagementController: View tracking for shipment: " + shipment.getId()); // Good for debugging
 
         if (this.mainViewController != null) {
-            // Now, call the method on your MainViewController instance
             this.mainViewController.showShipmentTrackingView(shipment);
         } else {
-            // This case should ideally not happen if MainViewController correctly calls setMainViewController()
             System.err.println("Error: MainViewController reference is not set in ShipmentManagementController.");
             System.err.println("Navigation to tracking view will not work. Ensure MainViewController calls setMainViewController().");
-            // Optionally, show an error alert to the user here
-            // Alert alert = new Alert(Alert.AlertType.ERROR);
-            // alert.setTitle("Navigation Error");
-            // alert.setHeaderText("Cannot open tracking view.");
-            // alert.setContentText("The main application controller is not available.");
-            // alert.showAndWait();
         }
     }
 
@@ -441,28 +433,16 @@ public class ShipmentManagementController implements Initializable {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/AddShipmentDialog.fxml"));
             Parent dialogRoot = loader.load();
 
-            // Get the controller for the dialog
             AddShipmentDialogController dialogController = loader.getController();
-            // You might want to pass the ShipmentManagementController instance or other data
-            // to the dialog controller if needed, e.g.:
-            // dialogController.setShipmentManagementController(this);
-            // dialogController.setExistingParcels(this.getAllAvailableParcels()); // Example
 
             Stage dialogStage = new Stage();
             dialogStage.setTitle("Add New Shipment");
 
-            // If you want a transparent dialog, uncomment the next line
-            // AND ensure your FXML root pane has a styled background and radius in CSS.
-            // dialogStage.initStyle(StageStyle.TRANSPARENT);
-
             Scene scene = new Scene(dialogRoot);
-            // If using StageStyle.TRANSPARENT, uncomment the next line
-            // scene.setFill(null);
 
             dialogStage.setScene(scene);
             dialogStage.initModality(Modality.APPLICATION_MODAL);
 
-            // Set the owner window for proper modal behavior
             if (addButton != null && addButton.getScene() != null && addButton.getScene().getWindow() != null) {
                 dialogStage.initOwner(addButton.getScene().getWindow());
             } else {
@@ -472,7 +452,6 @@ public class ShipmentManagementController implements Initializable {
             System.out.println("Showing Add Shipment dialog and waiting for input...");
             dialogStage.showAndWait(); // This line blocks execution until the dialog is closed.
 
-            // After the dialog is closed, get the new shipment object from its controller
             Shipment newShipment = dialogController.getNewShipment(); // IMPORTANT: Implement this method in AddShipmentDialogController
 
             if (newShipment != null) {
