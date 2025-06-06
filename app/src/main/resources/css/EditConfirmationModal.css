@@ -49,7 +49,7 @@
   -fx-font-family: "Inter", sans-serif;
   -fx-wrap-text: true;
   -fx-line-spacing: 3px; /* Jarak antar baris jika teks wrap */
-  -fx-padding-bottom: 10px; /* Jarak ke tombol */
+  -fx-padding-bottom: 50px; /* Jarak ke tombol */
 }
 
 .confirmation-buttons-container-new {
