@@ -191,7 +191,7 @@
 /* Container untuk plugin yang aktif (area kuning) */
 .plugin-active-container-scrollpane {
   -fx-background-color: #fffbeb; /* Warna kuning pucat */
-  -fx-border-color: #fde68a;
+  -fx-border-color: #f3e9c2; /* Warna kuning lebih pekat */
   -fx-border-width: 1px;
   -fx-border-radius: 8px;
   -fx-background-radius: 8px;
@@ -229,4 +229,22 @@
 
 .plugin-tag-remove-button:hover {
   -fx-text-fill: #d97706;
+}
+
+.form-combo-box {
+  -fx-cursor: hand;
+  -fx-background-color: white;
+}
+
+.form-combo-box .list-view .list-cell {
+  -fx-background-color: white;
+  -fx-text-fill: #333333;
+  /* -fx-padding: 8px 12px;  */
+  -fx-font-size: 13px;
+  -fx-cursor: hand;
+}
+
+.form-combo-box .list-view .list-cell:hover {
+  -fx-background-color: #bbb3e2ac;
+  -fx-text-fill: black;
 }
