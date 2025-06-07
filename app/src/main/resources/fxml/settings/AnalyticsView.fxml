@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ListView?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" 
-      fx:controller="com.labpro.controller.AnalyticsViewController"
-      spacing="15" styleClass="form-container">
+<VBox fx:id="mainContainer" spacing="15" styleClass="form-container" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.AnalyticsViewController">
     <padding>
-        <Insets top="20" right="20" bottom="20" left="20"/>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
     <children>
-        <Label text="Plugin Analytics Aktif" styleClass="form-title" />
-        <Label text="Berikut adalah daftar plugin yang telah Anda aktifkan:" styleClass="form-label"/>
-        <ListView fx:id="activePluginsListView" prefHeight="200.0" />
+        <Label styleClass="form-title" text="Analytics" />
+        <Label styleClass="form-label" text="Berikut adalah tampilan widget dari plugin yang Anda aktifkan:" />
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;">
+            <content>
+                <VBox fx:id="pluginWidgetContainer" spacing="20.0" />
+            </content>
+        </ScrollPane>
     </children>
 </VBox>

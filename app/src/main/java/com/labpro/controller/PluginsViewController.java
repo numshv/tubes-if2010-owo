@@ -35,7 +35,6 @@ public class PluginsViewController implements Initializable {
     
     private SettingsViewController settingsViewController;
 
-    // JEJAK 2: Memastikan referensi diterima
     public void setSettingsViewController(SettingsViewController controller) {
         System.out.println("PluginsViewController: setSettingsViewController() dipanggil.");
         this.settingsViewController = controller;
@@ -61,15 +60,12 @@ public class PluginsViewController implements Initializable {
         pluginComboBox.setPromptText("Add plugin");
 
         pluginComboBox.setOnAction(event -> {
-            // Ambil item yang baru saja dipilih
             String selectedPlugin = pluginComboBox.getSelectionModel().getSelectedItem();
 
-            // Jika ada yang dipilih dan belum ada di daftar aktif, tambahkan
             if (selectedPlugin != null && !activePlugins.contains(selectedPlugin)) {
                 activePlugins.add(selectedPlugin);
                 updateActivePluginsView();
             }
-            // SELESAI. Tidak ada lagi kode di sini.
         });
     }
 
@@ -105,9 +101,6 @@ public class PluginsViewController implements Initializable {
             showAlert(Alert.AlertType.ERROR, "Error", "Gagal menyimpan pengaturan: " + e.getMessage());
         }
     }
-    
-    // --- Metode lainnya biarkan sama seperti yang sudah Anda miliki ---
-    // (scanForAvailablePlugins, setupDataStoreComboBox, updateActivePluginsView, createPluginTag, loadSettings, showAlert)
     
     private void scanForAvailablePlugins() {
         File pluginDir = new File("app/plugins");
