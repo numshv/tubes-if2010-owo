@@ -71,7 +71,7 @@ public class CourierDashboardViewController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         setupClock();
         
-        loadMockData();
+        loadData();
 
         // 1. Bungkus masterData dengan FilteredList. Awalnya, tampilkan semua (p -> true).
         filteredData = new FilteredList<>(masterData, p -> true);
