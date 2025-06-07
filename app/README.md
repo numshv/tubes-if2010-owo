@@ -1,66 +1,82 @@
-# 🚚 Logistics Program
 
-A brief but informative paragraph about your logistics application. Describe its main purpose, who it's for (e.g., small businesses, personal use), and what key problems it solves.
+# Template Tugas Besar 2
 
----
+## Prerequisites
 
-## 📚 Table of Contents
-- [✨ Features](#-features)
-- [🛠️ Prerequisites](#️-prerequisites)
-- [🚀 Installation](#-installation)
-- [▶️ How to Run](#️-how-to-run)
-- [🧪 Running Tests](#-running-tests)
-- [🤔 Common Problems](#-common-problems)
-- [🧩 Program Structure](#-program-structure)
+- Java Development Kit (JDK) 8 or higher
+- JavaFX SDK
+- Apache Maven
 
----
+## Installation
 
-## ✨ Features
-* **[Feature 1]:** [Brief description of the feature, e.g., "Real-time package tracking from origin to destination."]
-* **[Feature 2]:** [Brief description of the feature, e.g., "Automated courier assignment based on availability and location."]
-* **[Feature 3]:** [Brief description of the feature, e.g., "User-friendly dashboard for managing shipments and viewing analytics."]
-* **[Add more features as needed]**
+1. **Download JavaFX SDK:**
 
----
+   Pakai curl, download JavaFX SDK. Untuk memudahkan, pastikan lakukan command ini pada folder `app/` bukan pada root directory.
 
-## 🛠️ Prerequisites
-Before you begin, ensure you have the following installed:
-* Java Development Kit (JDK) 8 or higher
-* JavaFX SDK 21
-* Apache Maven
+   ```bash
+   curl -L "https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_linux-x64_bin-sdk.zip" -o javafx-sdk.zip
+   ```
 
----
+2. **Unzip JavaFX SDK**
 
-## 🚀 Installation
+   Setelah download berhasil, unzip sdk.
 
-1.  **Download JavaFX SDK**
-    Execute the following command inside the `app/` directory to download the required JavaFX SDK.
-    ```bash
-    curl -L "[https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_linux-x64_bin-sdk.zip](https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_linux-x64_bin-sdk.zip)" -o javafx-sdk.zip
-    ```
+   ```bash
+   unzip javafx-sdk.zip
+   ```
 
-2.  **Unzip JavaFX SDK**
-    Extract the downloaded file.
-    ```bash
-    unzip javafx-sdk.zip
-    ```
+3. **Set Path Variable untuk JavaFX SDK:**
 
-3.  **Set JavaFX Path Variable**
-    Create an environment variable that points to the JavaFX libraries.
-    ```bash
-    export PATH_TO_FX="$PWD/javafx-sdk-21.0.2/lib"
-    ```
+   Set `PATH_TO_FX` env variable
 
-4.  **Compile the Application**
-    Use Maven to build the runnable `.jar` file.
-    ```bash
-    mvn package
-    ```
-    The output JAR file will be located in the `target/` directory.
+   ```bash
+   export PATH_TO_FX="$PWD/javafx-sdk-21.0.2/lib"
+   ```
 
----
+4. **Compile Aplikasi**
 
-## ▶️ How to Run
-Once the application is compiled, run the JAR file with the following command:
-```bash
-java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -jar target/your-app-name-1.0.jar
+   Untuk membuat runnable JAR file, gunakan command berikut.
+
+   ```bash
+   mvn package
+   ```
+
+   Jar file akan berada di folder `target/`. Jalankan jar file dengan command berikut.
+
+   ```bash
+   java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -jar target/courier-app-1.0-SNAPSHOT.jar
+   ```
+
+5. **Menjalankan Unit Testing**
+
+   Untuk menjalankan unit testing, gunakan command berikut.
+
+   ```bash
+   mvn test -Djava.awt.headless=true -Dtestfx.robot=glass -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw
+   ```
+
+## Common Problems
+
+1. Rendering Issue untuk MacOS Apple Silicon (Development)
+
+   Seharusnya ini tidak terjadi karena seharusnya menggunakan lingkungan Linux, tetapi jika kalian ada yang memakai MacOS untuk development (tidak disarankan), ini beberapa fix yang bisa dilakukan, download JavaFX SDK dengan `arch64`.
+
+   **Cek arsitektur sistem:**
+   ```bash
+   <!-- Cek apakah sistem menggunakan ARM architecture (Apple Silicon) -->
+   uname -m
+   ```
+
+   ```bash
+   <!-- Download JavaFX SDK untuk Apple Silicon (M1/M2/M3) -->
+   curl -L "https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_osx-aarch64_bin-sdk.zip" -o javafx-sdk.zip
+
+   <!-- Unzip file -->
+   unzip javafx-sdk.zip
+
+   <!-- Set path -->
+   export PATH_TO_FX="$PWD/javafx-sdk-21.0.2/lib"
+
+   <!-- Jalankan aplikasi dengan tambahan flag berikut -->
+   java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -Dprism.order=sw -jar target/courier-app-1.0-SNAPSHOT.jar
+   ```
