@@ -2,8 +2,8 @@ package com.labpro.model.user;
 
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonSubTypes.Type;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.labpro.exception.LogisticsException;
 import com.labpro.exception.ValidationException;
@@ -13,7 +13,7 @@ import com.labpro.model.enums.UserRole;
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.PROPERTY,
-    property = "@role", // Gunakan field 'role' yang sudah ada sebagai pembeda
+    property = "role", // Gunakan field 'role' yang sudah ada sebagai pembeda
     defaultImpl = CourierUser.class // Tipe default jika 'role' tidak ada
 )
 @JsonSubTypes({
@@ -25,6 +25,7 @@ public abstract class User implements Model {
 
     protected String id;
     protected String username;
+    @JsonIgnore
     protected UserRole role;
     protected boolean isActive;
 
