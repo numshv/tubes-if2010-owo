@@ -44,7 +44,6 @@ public class EditParcelModalController {
 
     @FXML
     public void initialize() {
-        this.parcelController = new ParcelController();
         // Terapkan TextFormatter untuk field angka seperti di AddParcelModalController
         UnaryOperator<TextFormatter.Change> numberFilter = change -> {
             String newText = change.getControlNewText();
@@ -71,6 +70,10 @@ public class EditParcelModalController {
         if (saveButton != null) {
             saveButton.setText("Simpan Perubahan");
         }
+    }
+
+    public void setParcelController(ParcelController parcelController) {
+        this.parcelController = parcelController;
     }
 
     public void loadParcelData(Parcel parcel) {

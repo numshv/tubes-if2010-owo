@@ -52,9 +52,6 @@ public class AddParcelModalController {
 
     @FXML
     public void initialize() {
-        this.parcelController = new ParcelController();
-        // Menerapkan TextFormatter untuk memastikan input hanya angka (termasuk desimal)
-        // Ini adalah bagian dari validasi input, bukan styling, jadi tetap di sini.
         UnaryOperator<TextFormatter.Change> numberFilter = change -> {
             String newText = change.getControlNewText();
             // Regex untuk angka (opsional negatif, opsional desimal)
@@ -75,6 +72,10 @@ public class AddParcelModalController {
     @FXML
     void handleCloseAction(ActionEvent event) {
         closeModal(event);
+    }
+
+    public void setParcelController(ParcelController parcelController) {
+        this.parcelController = parcelController;
     }
 
     @FXML

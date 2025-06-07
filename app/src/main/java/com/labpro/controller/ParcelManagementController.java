@@ -428,6 +428,7 @@ public class ParcelManagementController implements Initializable {
 
             // (Opsional) Dapatkan controller modal jika perlu interaksi sebelum ditampilkan
             AddParcelModalController addParcelModalController = loader.getController();
+            addParcelModalController.setParcelController(this.parcelController);
 
             // 2. Buat Stage baru untuk modal
             Stage modalStage = new Stage();
@@ -479,6 +480,7 @@ public class ParcelManagementController implements Initializable {
 
             // 2. Dapatkan controller modal edit
             EditParcelModalController editController = loader.getController();
+            editController.setParcelController(this.parcelController);
             editController.loadParcelData(parcelToEdit); // Kirim data parsel ke controller modal
 
             // 3. Buat Stage baru untuk modal
