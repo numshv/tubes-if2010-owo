@@ -25,7 +25,7 @@ public class DataStore {
 
     private DataStore() {
         this.repositories = new HashMap<>();
-        this.basePath = "src/main/data/"; // SOLUSI 3: Menambahkan separator di akhir
+        this.basePath = "app/src/main/data/"; // SOLUSI 3: Menambahkan separator di akhir
         this.defaultFormat = "json"; // SOLUSI 1: Menyesuaikan dengan nama variabel baru
     }
 
