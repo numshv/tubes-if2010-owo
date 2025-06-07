@@ -3,6 +3,7 @@ package com.labpro.model.user;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -22,12 +23,14 @@ import com.labpro.model.enums.UserRole;
     @JsonSubTypes.Type(value = CourierUser.class, name = "COURIER")
 })
 
+@JsonIgnoreProperties(ignoreUnknown = true) // Ignore unknown properties during deserialization
 public abstract class User implements Model {
 
     protected String id;
     protected String username;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     protected UserRole role;
+    @JsonIgnore // Tidak disimpan di JSON asli
     protected boolean isActive;
 
     // Sequence untuk ID User umum (prefix "US")
@@ -39,7 +42,8 @@ public abstract class User implements Model {
         // dan agar library JSON (Jackson) bisa membuat instance objek.
         this.isActive = true; // Set nilai default jika perlu
     }
-     /**
+
+    /**
      * Konstruktor untuk User umum yang akan mendapatkan ID dengan prefix "US".
      * Dipanggil oleh subclass yang tidak memiliki strategi ID spesifik sendiri.
      * @param username Username untuk user.
@@ -108,6 +112,7 @@ public abstract class User implements Model {
         return this.role;
     }
 
+    @JsonIgnore
     public boolean isActive() {
         return this.isActive;
     }

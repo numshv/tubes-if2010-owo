@@ -2,18 +2,19 @@ package com.labpro.model.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.labpro.datastore.DataStore;
-
 import com.labpro.exception.CourierException;
 import com.labpro.model.base.Model;
 import com.labpro.model.base.SoftDeletable;
 import com.labpro.model.enums.Gender;
 import com.labpro.model.user.User;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Courier implements Model, SoftDeletable {
 
     private String id;
@@ -27,8 +28,6 @@ public class Courier implements Model, SoftDeletable {
     @JsonProperty("isActive")
     private boolean isActive;
 
-    private String userId;
-    @JsonIgnore
     private User user;
 
     private List<String> shipmentIds;
@@ -45,16 +44,14 @@ public class Courier implements Model, SoftDeletable {
         return "CR" + paddedSequence;
     }
 
-    // Konstruktor default yang benar
     public Courier() {
         this.id = generateNextCourierEntityId();
         this.isActive = true;
         this.deletedAt = null;
     }
 
-    // Konstruktor dengan parameter
     public Courier(String name, Gender gender, LocalDate birthDate, String photoPath) throws CourierException {
-        this(); // Memanggil konstruktor default
+        this();
         this.name = name;
         this.gender = gender;
         this.birthDate = birthDate;
@@ -63,13 +60,14 @@ public class Courier implements Model, SoftDeletable {
     }
 
     @Override
-    public void initializeObject(){
-        this.user = DataStore.getInstance().getRepository(User.class).findById(this.userId).orElse(null);
+    public String getId() {
+        return this.id;
     }
 
     @Override
-    public String getId() {
-        return this.id;
+    public void initializeObject() {
+        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
+        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
     }
 
     public String getName() {
@@ -113,7 +111,19 @@ public class Courier implements Model, SoftDeletable {
         this.birthDate = birthDate;
     }
 
+    // Getter untuk JSON yang konsisten dengan format asli
+    @JsonProperty("isActive")
+    public boolean getIsActive() {
+        return this.isActive;
+    }
+
+    @JsonProperty("isActive") 
+    public void setIsActive(boolean active) {
+        this.isActive = active;
+    }
+
     @Override
+    @JsonIgnore // Hindari duplikasi dengan getIsActive()
     public boolean isActive() {
         return this.isActive;
     }
@@ -134,12 +144,21 @@ public class Courier implements Model, SoftDeletable {
         return this.deletedAt;
     }
 
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
     public User getUser() {
         return this.user;
     }
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    // Setter untuk ID (diperlukan untuk deserialization)
+    public void setId(String id) {
+        this.id = id;
     }
 
     @Override

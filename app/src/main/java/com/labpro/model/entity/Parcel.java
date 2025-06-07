@@ -3,11 +3,13 @@ package com.labpro.model.entity;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.labpro.datastore.DataStore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.labpro.exception.ParcelException;
 import com.labpro.model.base.Model;
-import com.labpro.model.enums.ParcelStatus; 
+import com.labpro.model.enums.ParcelStatus;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Parcel implements Model {
 
     private String id;
@@ -15,10 +17,10 @@ public class Parcel implements Model {
     private double weight;
     private String itemType;
     private ParcelStatus status;
-    private String shipmentId;
     
     @JsonIgnore
     private Shipment associatedShipment;
+    
     private static long parcelIdSequence = 0;
 
     public Parcel() {
@@ -26,28 +28,65 @@ public class Parcel implements Model {
         this.status = ParcelStatus.REGISTERED;
     }
 
-	public Parcel(Dimension3D dimensions, double weight, String itemType) throws ParcelException {
-		this.id = generateNextParcelId();
-		this.dimensions = dimensions;
-		this.weight = weight;
-		this.itemType = itemType;
-		this.status = ParcelStatus.REGISTERED;
-        this.shipmentId = "NULL";
-		this.validate();
-	}
+    public Parcel(Dimension3D dimensions, double weight, String itemType) throws ParcelException {
+        this.id = generateNextParcelId();
+        this.dimensions = dimensions;
+        this.weight = weight;
+        this.itemType = itemType;
+        this.status = ParcelStatus.REGISTERED;
+        this.validate();
+    }
 
     private static synchronized String generateNextParcelId() {
         parcelIdSequence++;
         String sequencePart = Long.toString(parcelIdSequence, 36).toUpperCase();
         
         if (parcelIdSequence > 2176782335L) { 
-            throw new IllegalStateException("Shipment ID sequence has exceeded the 6-digit base-36 limit.");
+            throw new IllegalStateException("Parcel ID sequence has exceeded the 6-digit base-36 limit.");
         }
         String paddedSequence = String.format("%6s", sequencePart).replace(' ', '0');
         return "PC" + paddedSequence;
     }
 
-	@Override
+    @Override
+    public void initializeObject() {
+        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
+        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+    }
+    // Properti untuk JSON serialization/deserialization
+    @JsonProperty("associatedShipment")
+    public AssociatedShipmentInfo getAssociatedShipmentInfo() {
+        if (associatedShipment == null) {
+            return null;
+        }
+        return new AssociatedShipmentInfo(associatedShipment.getType().name(), associatedShipment.getId());
+    }
+
+    @JsonProperty("associatedShipment")
+    public void setAssociatedShipmentInfo(AssociatedShipmentInfo info) {
+        // Ini akan digunakan saat deserialization
+        // Actual shipment object akan di-set melalui setAssociatedShipment()
+    }
+
+    // Inner class untuk menyimpan info shipment dalam JSON
+    public static class AssociatedShipmentInfo {
+        private String type;
+        private String id;
+
+        public AssociatedShipmentInfo() {}
+
+        public AssociatedShipmentInfo(String type, String id) {
+            this.type = type;
+            this.id = id;
+        }
+
+        public String getType() { return type; }
+        public void setType(String type) { this.type = type; }
+        public String getId() { return id; }
+        public void setId(String id) { this.id = id; }
+    }
+
+    @Override
     public String getId() {
         return this.id;
     }
@@ -68,6 +107,7 @@ public class Parcel implements Model {
         return this.status;
     }
 
+    @JsonIgnore
     public Shipment getAssociatedShipment() {
         return this.associatedShipment;
     }
@@ -81,23 +121,18 @@ public class Parcel implements Model {
 
     public void setAssociatedShipment(Shipment shipment) {
         this.associatedShipment = shipment;
-        this.shipmentId = shipment.id;
-    }
-
-    @Override
-    public void initializeObject() {
-        this.associatedShipment = DataStore.getInstance().getRepository(Shipment.class).findById(this.shipmentId).orElse(null);
     }
 
     public void updateStatus(ParcelStatus status) {
-		if (status == null) {
-			throw new IllegalArgumentException("Status cannot be null");
-		}
-		this.status = status;
-	}
+        if (status == null) {
+            throw new IllegalArgumentException("Status cannot be null");
+        }
+        this.status = status;
+    }
 
+    @JsonIgnore
     public boolean isAssigned() {
-        return this.status != ParcelStatus.UNREGISTERED;
+        return this.associatedShipment != null;
     }
 
     public void setDimensions(Dimension3D dimensions) {
@@ -128,7 +163,7 @@ public class Parcel implements Model {
         this.status = status;
     }
 
-	@Override
+    @Override
     public void validate() throws ParcelException {
         if (this.id == null || this.id.trim().isEmpty()) {
             throw new ParcelException("parcel ID cannot be null or empty");
@@ -162,5 +197,9 @@ public class Parcel implements Model {
     @Override
     public int hashCode() {
         return Objects.hash(id);
+    }
+
+    public static synchronized void initializeParcelIdSequence(long highestCurrentSequence) {
+        parcelIdSequence = highestCurrentSequence;
     }
 }

@@ -9,7 +9,10 @@ import java.util.List;
 import java.util.ResourceBundle;
 
 import com.labpro.datastore.DataStore;
+import com.labpro.dto.CourierDTO;
 import com.labpro.exception.CourierException;
+import com.labpro.exception.NotFoundException;
+import com.labpro.exception.ValidationException;
 import com.labpro.model.entity.Courier;
 import com.labpro.model.enums.Gender;
 import com.labpro.repository.CourierRepository;
@@ -59,10 +62,12 @@ public class CourierManagementController implements Initializable {
     
 
     private CourierRepository courierRepository;
+    private CourierController courierController;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupClock();
+        this.courierController = new CourierController();
 // 1. Dapatkan instance repository dari DataStore
         this.courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
 
@@ -255,49 +260,63 @@ public class CourierManagementController implements Initializable {
 
     @FXML
     private void handleAddCourier() {
-        System.out.println("courier add: ");
+        System.out.println("Tombol tambah kurir ditekan.");
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/courier/AddCourierDialog.fxml")); // Sesuaikan path ke FXML Anda
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/courier/AddCourierDialog.fxml"));
             Parent root = loader.load();
-
             AddCourierDialogController controller = loader.getController();
 
             Stage dialogStage = new Stage();
-            dialogStage.setTitle("Add New Courier");
-            dialogStage.initModality(Modality.APPLICATION_MODAL);
-            if (addButton != null && addButton.getScene() != null) { // addButton adalah tombol Add di CourierManagementView
-                dialogStage.initOwner(addButton.getScene().getWindow());
-            }
-            Scene scene = new Scene(root);
-            dialogStage.setScene(scene);
-            // Terapkan CSS jika belum otomatis dari FXML root
-            // scene.getStylesheets().add(getClass().getResource("/com/labpro/css/CourierDialog.css").toExternalForm());
-
-
+            // ... (kode setup dialog stage)
+            dialogStage.setScene(new Scene(root));
             dialogStage.showAndWait();
 
-            Courier newCourier = controller.getNewCourier();
-            if (newCourier != null) {
-                allCouriers.add(0, newCourier);
-                setupPagination(); // Update tabel dan pagination
-                System.out.println("Courier added: " + newCourier.getName());
+            // Cek apakah pengguna menekan tombol "Add" di dialog
+            if (controller.isSaveClicked()) {
+                try {
+                    // Ambil semua data dari getter yang baru dibuat di dialog
+                    CourierDTO dto = new CourierDTO(
+                        controller.getEnteredName(),
+                        controller.getEnteredUsername(), // <-- Ambil username
+                        controller.getSelectedGender(),
+                        controller.getSelectedPhotoPath(),
+                        controller.getSelectedDob()
+                    );
+
+                    // Kirim DTO ke controller untuk diproses
+                    courierController.createCourier(dto);
+
+                    // Muat ulang data untuk memperbarui UI
+                    loadDataFromRepository();
+                    setupPagination();
+
+                    System.out.println("Kurir baru '" + dto.name + "' dan user terkait berhasil dibuat.");
+
+                } catch (ValidationException | CourierException e) {
+                    showAlert(Alert.AlertType.ERROR, "Gagal Menambahkan Kurir", e.getUserMessage());
+                }
             }
 
         } catch (IOException e) {
             e.printStackTrace();
-            // Tampilkan alert error
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Could not open add courier dialog: " + e.getMessage());
-            alert.showAndWait();
+            showAlert(Alert.AlertType.ERROR, "Error", "Tidak dapat membuka dialog tambah kurir: " + e.getMessage());
         }
     }
 
+    // Tambahkan metode helper ini jika belum ada untuk menampilkan alert
+    private void showAlert(Alert.AlertType alertType, String title, String message) {
+        Alert alert = new Alert(alertType);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
     private void handleEditCourier(Courier courier) {
-        System.out.println("courier edit: " + courier.getName());
         if (courier == null) return;
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/courier/EditCourierDialog.fxml")); // Sesuaikan path
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/courier/EditCourierDialog.fxml"));
             Parent root = loader.load();
-
             EditCourierDialogController controller = loader.getController();
             controller.setCourierToEdit(courier);
 
@@ -309,47 +328,60 @@ public class CourierManagementController implements Initializable {
             }
             Scene scene = new Scene(root);
             dialogStage.setScene(scene);
-            // scene.getStylesheets().add(getClass().getResource("/com/labpro/css/CourierDialog.css").toExternalForm());
-
-
             dialogStage.showAndWait();
 
             if (controller.isSaveClicked()) {
-                // Objek courier sudah termodifikasi, cukup refresh tabel
-                courierTable.refresh();
-                System.out.println("Courier updated: " + courier.getName());
+                try {
+                    // Dapatkan username dari objek User yang terhubung
+                    String username = (courier.getUser() != null) ? courier.getUser().getUsername() : "";
+
+                    // Panggil konstruktor DTO dengan 5 argumen
+                    CourierDTO dto = new CourierDTO(
+                        courier.getName(),
+                        username,
+                        courier.getGender(),
+                        courier.getPhotoPath(),
+                        courier.getBirthDate()
+                    );
+                    
+                    courierController.updateCourier(courier.getId(), dto);
+                    
+                    courierTable.refresh();
+                    System.out.println("Kurir berhasil diupdate di repository.");
+
+                } catch (NotFoundException | ValidationException | CourierException e) {
+                    showAlert(Alert.AlertType.ERROR, "Gagal Mengupdate Kurir", e.getUserMessage());
+                }
             }
 
         } catch (IOException e) {
             e.printStackTrace();
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Could not open edit courier dialog: " + e.getMessage());
-            alert.showAndWait();
+            showAlert(Alert.AlertType.ERROR, "Error", "Tidak dapat membuka dialog edit kurir: " + e.getMessage());
         }
     }
 
     private void handleDeleteCourier(Courier courier) {
-        System.out.println("Delete courier: " + courier.getName());
-
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Delete Courier");
-        alert.setHeaderText("Are you sure you want to delete this courier?");
-        alert.setContentText("Courier: " + courier.getName());
-
+        // ... (kode setup alert)
         alert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
-                // Remove from the main list
-                allCouriers.remove(courier);
+                // -- BAGIAN YANG DIUBAH --
+                try {
+                    // 1. Panggil controller untuk melakukan soft delete
+                    courierController.softDeleteCourier(courier.getId()); //
 
-                // Check if current page is now empty and adjust if necessary
-                int totalPages = (int) Math.ceil((double) allCouriers.size() / itemsPerPage);
-                if (currentPage > totalPages && totalPages > 0) {
-                    currentPage = totalPages;
+                    // 2. Muat ulang data dari repository untuk memperbarui UI
+                    loadDataFromRepository();
+                    setupPagination();
+                    System.out.println("Kurir berhasil di-soft delete dari repository.");
+
+                } catch (NotFoundException e) {
+                    showAlert(Alert.AlertType.ERROR, "Gagal Menghapus", e.getUserMessage()); //
                 }
-
+                // -- AKHIR BAGIAN YANG DIUBAH --
             }
         });
     }
-
 
     // Method to set courier list from external source
     public void setCourierList(List<Courier> couriers) {

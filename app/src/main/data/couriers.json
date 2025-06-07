@@ -1,31 +1,60 @@
-[
-  {
-    "id": "courier-001",
-    "name": "John Doe",
-    "gender": "MALE",
-    "photoPath": "/images/user_profile_placeholder.png",
-    "birthDate": "1990-05-15",
-    "isActive": true,
-    "deletedAt": null,
-    "userId": "user-courier-01"
+[ {
+  "id" : "courier-001",
+  "name" : "John Doe",
+  "gender" : "MALE",
+  "photoPath" : "/images/user_profile_placeholder.png",
+  "birthDate" : "1990-05-15",
+  "user" : {
+    "role" : "COURIER",
+    "id" : "user-courier-01",
+    "username" : "john_doe",
+    "role" : "COURIER"
   },
-  {
-    "id": "courier-002",
-    "name": "Jane Smith",
-    "gender": "FEMALE",
-    "photoPath": "/images/user_profile_placeholder.png",
-    "birthDate": "1992-08-21",
-    "isActive": true,
-    "deletedAt": null
+  "isActive" : true
+}, {
+  "id" : "courier-002",
+  "name" : "Jane Smith",
+  "gender" : "FEMALE",
+  "photoPath" : "/images/user_profile_placeholder.png",
+  "birthDate" : "1992-08-21",
+  "isActive" : true
+}, {
+  "id" : "courier-004",
+  "name" : "Siti Aminah",
+  "gender" : "FEMALE",
+  "photoPath" : "/images/user_profile_placeholder.png",
+  "birthDate" : "1995-02-20",
+  "user" : {
+    "role" : "COURIER",
+    "id" : "user-courier-02",
+    "username" : "siti_aminah",
+    "role" : "COURIER"
   },
-  {
-    "id": "courier-004",
-    "name": "Siti Aminah",
-    "gender": "FEMALE",
-    "photoPath": "/images/user_profile_placeholder.png",
-    "birthDate": "1995-02-20",
-    "isActive": true,
-    "deletedAt": null,
-    "userId": "user-courier-02"
-  }
-]
+  "isActive" : true
+}, {
+  "id" : "CR0004",
+  "name" : "dontol1",
+  "gender" : "MALE",
+  "photoPath" : "/images/default-avatar.png",
+  "birthDate" : "2025-06-02",
+  "user" : {
+    "role" : "COURIER",
+    "id" : "US0001",
+    "username" : "ireng",
+    "role" : "COURIER"
+  },
+  "isActive" : true
+}, {
+  "id" : "CR0005",
+  "name" : "dontol5",
+  "gender" : "MALE",
+  "photoPath" : "/images/default-avatar.png",
+  "birthDate" : "2025-06-01",
+  "user" : {
+    "role" : "COURIER",
+    "id" : "US0001",
+    "username" : "ireng5",
+    "role" : "COURIER"
+  },
+  "isActive" : true
+} ]
