@@ -6,15 +6,24 @@ import com.labpro.model.enums.Gender;
 import com.labpro.model.enums.ShipmentType;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 import javafx.util.StringConverter;
 
+import java.io.IOException;
 import java.net.URL;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -38,6 +47,7 @@ public class AddShipmentDialogController implements Initializable {
     @FXML private ComboBox<Parcel> chooseParcelComboBox; // Untuk memilih parcel yang akan ditambahkan
     @FXML private Button addButtonDialog;
     private Shipment newShipment = null;
+    @FXML private AnchorPane dialogRoot;
 
     // Untuk menyimpan data parcel yang tersedia untuk dipilih
     private ObservableList<Parcel> availableParcels = FXCollections.observableArrayList();
@@ -182,41 +192,53 @@ public class AddShipmentDialogController implements Initializable {
     }
 
     @FXML
-    private void handleAddAction() {
-        // 1. Validasi Input
+    private void handleAddAction(ActionEvent event) {
         if (!validateInput()) {
-            return; // Hentikan proses jika validasi gagal
+            return; // Hentikan jika validasi gagal
         }
 
-        // 2. Ambil data dari form
-        String destination = destinationField.getText();
-        String senderName = namaPengirimField.getText();
-        String senderPhone = nomorPengirimField.getText();
-        String recipientName = namaPenerimaField.getText();
-        String recipientPhone = nomorPenerimaField.getText();
-        String shipmentCode = shipmentCodeField.getText();
-        ShipmentType type = tipeComboBox.getValue();
-        Courier assignedCourier = courierComboBox.getValue();
-
         try {
-            // 3. Buat objek Shipment (Domestic atau International)
-            Shipment shipment;
-            if (type == ShipmentType.DOMESTIC) {
-                shipment = new DomesticShipment(destination, senderName, senderPhone, recipientName, recipientPhone, shipmentCode);
+            // Tampilkan modal konfirmasi
+            boolean confirmed = showConfirmationModal(
+                    "Confirm New Shipment",
+                    "Are you sure you want to add this shipment?",
+                    "/assets/icons/add_plus_icon_green.png" // Ganti dengan path ikon Anda
+            );
+
+            // Hanya jika pengguna menekan "Confirm"
+            if (confirmed) {
+                System.out.println("Shipment addition confirmed by user.");
+
+                String destination = destinationField.getText();
+                String senderName = namaPengirimField.getText();
+                String senderPhone = nomorPengirimField.getText();
+                String recipientName = namaPenerimaField.getText();
+                String recipientPhone = nomorPenerimaField.getText();
+                String shipmentCode = shipmentCodeField.getText();
+                ShipmentType type = tipeComboBox.getValue();
+                Courier assignedCourier = courierComboBox.getValue();
+
+                Shipment shipment;
+                if (type == ShipmentType.DOMESTIC) {
+                    shipment = new DomesticShipment(destination, senderName, senderPhone, recipientName, recipientPhone, shipmentCode);
+                } else {
+                    shipment = new InternationalShipment(destination, senderName, senderPhone, recipientName, recipientPhone, shipmentCode);
+                }
+
+                for (Parcel p : selectedParcels) {
+                    shipment.addParcel(p);
+                }
+                shipment.assignCourier(assignedCourier);
+
+                this.newShipment = shipment; // Simpan hasil
+                closeModal(event); // Tutup dialog utama
             } else {
-                shipment = new InternationalShipment(destination, senderName, senderPhone, recipientName, recipientPhone, shipmentCode);
+                System.out.println("Shipment addition cancelled by user.");
             }
 
-            // 4. Tambahkan parcel dan kurir ke shipment
-            for (Parcel p : selectedParcels) {
-                shipment.addParcel(p);
-            }
-            shipment.assignCourier(assignedCourier);
-
-            // 5. Simpan hasilnya di field class dan tutup dialog
-            this.newShipment = shipment;
-            handleClose();
-
+        } catch (IOException e) {
+            e.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Error", "Failed to load confirmation dialog.");
         } catch (ShipmentException e) {
             e.printStackTrace();
             showAlert(Alert.AlertType.ERROR, "Creation Error", "Failed to create shipment: " + e.getMessage());
@@ -247,6 +269,41 @@ public class AddShipmentDialogController implements Initializable {
         alert.setHeaderText(null);
         alert.setContentText(content);
         alert.showAndWait();
+    }
+
+    private boolean showConfirmationModal(String title, String message, String iconPath) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/confirmation/AddConfirmationModal.fxml"));
+        Parent confirmationRoot = loader.load();
+
+        AddConfirmationModalController controller = loader.getController();
+        controller.setDialogData(title, message, iconPath);
+
+        Stage confirmationStage = new Stage();
+        confirmationStage.initModality(Modality.APPLICATION_MODAL);
+        // Set owner ke stage dari dialog "Add Shipment" saat ini
+        confirmationStage.initOwner((Stage) dialogRoot.getScene().getWindow());
+        confirmationStage.initStyle(StageStyle.TRANSPARENT);
+
+        Scene confirmationScene = new Scene(confirmationRoot);
+        confirmationScene.setFill(null);
+        confirmationStage.setScene(confirmationScene);
+
+        controller.setStage(confirmationStage);
+        confirmationStage.showAndWait();
+
+        return controller.isConfirmed();
+    }
+
+    @FXML
+    void handleClose(ActionEvent event) {
+        closeModal(event);
+    }
+
+    // KUNCI 4: Metode closeModal dibuat lebih umum
+    private void closeModal(ActionEvent event) {
+        Node source = (Node) event.getSource();
+        Stage stage = (Stage) source.getScene().getWindow();
+        stage.close();
     }
 
 }
