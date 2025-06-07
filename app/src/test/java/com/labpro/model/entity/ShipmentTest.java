@@ -36,13 +36,18 @@ public class ShipmentTest {
             // this.validate(); 
             // Namun, jika test secara eksplisit memanggil validate, mungkin tidak perlu di sini.
         }
+
+        @Override
+        public void initializeObject() {
+            // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
+            // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+        }
         // Jika Shipment.validate() adalah abstract di versi Anda, Anda perlu implementasi di sini,
         // tapi berdasarkan kode Shipment.java Anda, ia sudah memiliki implementasi dasar.
     }
 
     private ConcreteShipment shipment1;
     private final String validPhone = "081234567890"; 
-
 
     @BeforeEach
     void setUp() throws ShipmentException {
@@ -244,6 +249,12 @@ public class ShipmentTest {
             public UntypedShipment(String dest, String sName, String sPhone, String rName, String rPhone) throws ShipmentException {
                 super(dest,sName,sPhone,rName,rPhone);
                 // this.type tidak diset secara eksplisit, jadi akan null
+            }
+
+            @Override
+            public void initializeObject() {
+                // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
+                // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
             }
         }
         UntypedShipment untyped = new UntypedShipment("Dest", "Sender", validPhone, "Recip", validPhone);

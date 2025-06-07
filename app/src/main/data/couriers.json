@@ -44,4 +44,17 @@
     "role" : "COURIER"
   },
   "isActive" : true
+}, {
+  "id" : "CR0005",
+  "name" : "dontol5",
+  "gender" : "MALE",
+  "photoPath" : "/images/default-avatar.png",
+  "birthDate" : "2025-06-01",
+  "user" : {
+    "role" : "COURIER",
+    "id" : "US0001",
+    "username" : "ireng5",
+    "role" : "COURIER"
+  },
+  "isActive" : true
 } ]
