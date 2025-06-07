@@ -23,8 +23,12 @@ import java.net.URL;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+import com.labpro.datastore.DataStore;
 import com.labpro.model.entity.*;
 import com.labpro.model.enums.*;
+import com.labpro.repository.CourierRepository;
+import com.labpro.repository.ParcelRepository;
+
 import javafx.stage.StageStyle;
 
 public class ShipmentTrackingController implements Initializable {
@@ -309,8 +313,11 @@ public class ShipmentTrackingController implements Initializable {
             // TODO: Ganti List.of() ini dengan sumber data kurir dan parsel Anda yang sebenarnya.
             // Contoh: List<Courier> allCouriers = courierService.getAllCouriers();
             //         List<Parcel> allParcels = parcelService.getAllParcels();
-            List<Courier> allCouriers = new ArrayList<Courier>();
-            List<Parcel> allParcels = new ArrayList<Parcel>();
+            DataStore datastore = DataStore.getInstance();
+            CourierRepository courierRepository = (CourierRepository) datastore.getRepository(Courier.class);
+            ParcelRepository parcelRepository = (ParcelRepository) datastore.getRepository(Parcel.class);
+            List<Courier> allCouriers = courierRepository.findActive();
+            List<Parcel> allParcels = parcelRepository.findUnassigned();
             dialogController.setShipmentToEdit(this.currentShipment, allCouriers, allParcels);
 
             Stage dialogStage = new Stage();

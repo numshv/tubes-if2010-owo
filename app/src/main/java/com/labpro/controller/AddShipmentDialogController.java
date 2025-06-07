@@ -1,9 +1,26 @@
 package com.labpro.controller; // Sesuaikan dengan paket Anda
 
+import java.io.IOException;
+import java.net.URL;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
+
+import com.labpro.datastore.DataStore;
 import com.labpro.exception.ShipmentException;
-import com.labpro.model.entity.*;
+import com.labpro.repository.CourierRepository;
+import com.labpro.repository.ParcelRepository;
+import com.labpro.model.entity.Courier;
+import com.labpro.model.entity.Dimension3D;
+import com.labpro.model.entity.DomesticShipment;
+import com.labpro.model.entity.InternationalShipment;
+import com.labpro.model.entity.Parcel;
+import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.Gender;
 import com.labpro.model.enums.ShipmentType;
+import com.labpro.repository.ShipmentRepository;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -13,7 +30,11 @@ import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -22,13 +43,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.StringConverter;
-
-import java.io.IOException;
-import java.net.URL;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ResourceBundle;
 
 public class AddShipmentDialogController implements Initializable {
 
@@ -125,15 +139,11 @@ public class AddShipmentDialogController implements Initializable {
 
         // DUMMY
         try{
-            List<Courier> couriers = new ArrayList<>();
-            couriers.add(new Courier("Edo R.", Gender.MALE, LocalDate.of(2000, 5, 15), "/images/courier1.jpg"));
-            couriers.add(new Courier("Budi Perkasa", Gender.MALE, LocalDate.of(1995, 3, 22), "/images/default-avatar.png"));
-            couriers.add(new Courier("Siti Nurhaliza", Gender.FEMALE, LocalDate.of(1998, 11, 10), "/images/courier2.jpg"));
-            List<Parcel> parcels = new ArrayList<>();
-            parcels.add(new Parcel(new Dimension3D(10, 10, 10), 1.0, "Buku Novel"));
-            parcels.add(new Parcel(new Dimension3D(5, 5, 5), 0.5, "Kosmetik"));
-            parcels.add(new Parcel(new Dimension3D(30, 20, 15), 5.0, "Laptop"));
-            parcels.add(new Parcel(new Dimension3D(15, 10, 5), 0.8, "Pakaian"));
+            DataStore datastore = DataStore.getInstance();
+            CourierRepository courierRepository = (CourierRepository) datastore.getRepository(Courier.class);
+            ParcelRepository parcelRepository = (ParcelRepository) datastore.getRepository(Parcel.class);
+            List<Courier> couriers = courierRepository.findActive();
+            List<Parcel> parcels = parcelRepository.findUnassigned();
 
             setAvailableData(couriers, parcels);
         }catch (Exception e){}
