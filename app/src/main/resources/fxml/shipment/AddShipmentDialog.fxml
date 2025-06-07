@@ -13,30 +13,48 @@
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane styleClass="add-shipment-dialog-pane" stylesheets="@../../css/AddShipmentDialog.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.AddShipmentDialogController">
+<AnchorPane prefWidth="700.0" fx:id="dialogRoot" styleClass="add-shipment-dialog-root" stylesheets="@../../css/AddShipmentDialog.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.AddShipmentDialogController">
     <children>
-        <VBox spacing="10.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0">
+        <VBox spacing="15.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <padding>
+                <Insets bottom="25.0" left="30.0" right="30.0" top="20.0" />
+            </padding>
             <children>
-                <HBox alignment="CENTER_LEFT">
-                    <Label styleClass="dialog-title" text="Add Pengiriman" HBox.hgrow="ALWAYS" />
-                    <Button fx:id="closeButton" onAction="#handleClose" styleClass="close-button" text="X" />
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <Label styleClass="dialog-title" text="Add New Shipment" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="closeButton" mnemonicParsing="false" onAction="#handleClose" styleClass="dialog-close-button">
+                            <graphic>
+                                <ImageView fitHeight="14.0" fitWidth="14.0" pickOnBounds="true" preserveRatio="true">
+                                    <image>
+                                        <Image url="@../../assets/Close.png" />
+                                    </image>
+                                </ImageView>
+                            </graphic>
+                        </Button>
+                    </children>
+                    <VBox.margin>
+                        <Insets bottom="10.0" />
+                    </VBox.margin>
                 </HBox>
 
-                <GridPane hgap="15.0" vgap="8.0">
+                <GridPane hgap="20.0" vgap="10.0">
                     <columnConstraints>
                         <ColumnConstraints hgrow="SOMETIMES" percentWidth="50.0" />
                         <ColumnConstraints hgrow="SOMETIMES" percentWidth="50.0" />
                     </columnConstraints>
                     <children>
-                        <VBox spacing="4.0">
-                            <Label text="Tipe" styleClass="form-label" />
+                        <VBox spacing="5.0">
+                            <Label text="Tipe Pengiriman" styleClass="form-label" />
                             <ComboBox fx:id="tipeComboBox" promptText="Pilih Tipe" styleClass="form-combo-box" prefWidth="Infinity" />
                         </VBox>
-                        <VBox spacing="4.0" GridPane.columnIndex="1">
-                            <Label text="Assigned Courier" styleClass="form-label" />
+                        <VBox spacing="5.0" GridPane.columnIndex="1">
+                            <Label text="Kurir Bertugas" styleClass="form-label" />
                             <ComboBox fx:id="courierComboBox" promptText="Pilih Kurir" styleClass="form-combo-box" prefWidth="Infinity" />
                         </VBox>
                     </children>
@@ -45,54 +63,54 @@
                 <Label text="Alamat Tujuan" styleClass="form-label" />
                 <TextField fx:id="destinationField" promptText="Masukkan alamat lengkap tujuan" styleClass="form-text-field" />
 
-                <VBox fx:id="shipmentCodeBox" managed="false" spacing="4.0" visible="false">
+                <VBox fx:id="shipmentCodeBox" managed="false" spacing="5.0" visible="false">
                     <children>
-                        <Label fx:id="shipmentCodeLabel" styleClass="form-label" text="Kode" />
+                        <Label fx:id="shipmentCodeLabel" styleClass="form-label" text="Kode Negara/Provinsi" />
                         <TextField fx:id="shipmentCodeField" styleClass="form-text-field" />
                     </children>
                     <VBox.margin>
-                        <Insets top="8.0" />
+                        <Insets top="5.0" />
                     </VBox.margin>
                 </VBox>
 
-                <GridPane hgap="15.0" vgap="8.0">
+                <GridPane hgap="20.0" vgap="10.0">
                     <columnConstraints>
                         <ColumnConstraints hgrow="SOMETIMES" percentWidth="50.0" />
                         <ColumnConstraints hgrow="SOMETIMES" percentWidth="50.0" />
                     </columnConstraints>
                     <children>
-                        <VBox spacing="4.0">
+                        <VBox spacing="5.0">
                             <Label text="Nama Pengirim" styleClass="form-label" />
                             <TextField fx:id="namaPengirimField" promptText="Ketik nama pengirim" styleClass="form-text-field" />
                         </VBox>
-                        <VBox spacing="4.0" GridPane.columnIndex="1">
+                        <VBox spacing="5.0" GridPane.columnIndex="1">
                             <Label text="Nama Penerima" styleClass="form-label" />
                             <TextField fx:id="namaPenerimaField" promptText="Ketik nama penerima" styleClass="form-text-field" />
                         </VBox>
-                        <VBox spacing="4.0" GridPane.rowIndex="1">
+                        <VBox spacing="5.0" GridPane.rowIndex="1">
                             <Label text="Nomor Pengirim" styleClass="form-label" />
                             <TextField fx:id="nomorPengirimField" promptText="Ketik nomor pengirim" styleClass="form-text-field" />
                         </VBox>
-                        <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
                             <Label text="Nomor Penerima" styleClass="form-label" />
                             <TextField fx:id="nomorPenerimaField" promptText="Ketik nomor penerima" styleClass="form-text-field" />
                         </VBox>
                     </children>
                     <VBox.margin>
-                        <Insets top="8.0" />
+                        <Insets top="5.0" />
                     </VBox.margin>
                 </GridPane>
 
                 <Label text="Parcel yang akan Dikirim" styleClass="form-label" />
                 <ScrollPane fx:id="selectedParcelsScrollPane" styleClass="selected-parcels-scrollpane" fitToWidth="true" prefHeight="80.0">
                     <content>
-                        <FlowPane fx:id="selectedParcelsFlowPane" styleClass="selected-parcels-flowpane" hgap="6.0" vgap="6.0" />
+                        <FlowPane fx:id="selectedParcelsFlowPane" styleClass="selected-parcels-flowpane" hgap="8.0" vgap="8.0" />
                     </content>
                 </ScrollPane>
 
                 <ComboBox fx:id="chooseParcelComboBox" promptText="Pilih Parcel untuk Ditambahkan" styleClass="form-combo-box" prefWidth="Infinity" />
 
-                <Button fx:id="addButtonDialog" onAction="#handleAddAction" styleClass="dialog-add-button" text="Add Shipment" alignment="CENTER" prefWidth="Infinity" />
+                <Button fx:id="addButtonDialog" onAction="#handleAddAction" styleClass="dialog-submit-button" text="Add Shipment" alignment="CENTER" prefWidth="Infinity" />
             </children>
         </VBox>
     </children>

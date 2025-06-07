@@ -94,10 +94,10 @@
 
                                 <VBox spacing="20.0" HBox.hgrow="ALWAYS">
                                     <children>
-                                        <VBox styleClass="table-section-container">
+                                        <VBox styleClass="table-section-container" VBox.vgrow="ALWAYS">
                                             <children>
                                                 <Label text="List Parsel" styleClass="table-section-title" />
-                                                <TableView fx:id="parcelTable" styleClass="tracking-table-view">
+                                                <TableView fx:id="parcelTable" styleClass="tracking-table-view" VBox.vgrow="ALWAYS">
                                                     <columns>
                                                         <TableColumn fx:id="parcelIdColumn" prefWidth="50.0" text="ID" />
                                                         <TableColumn fx:id="parcelDimensiColumn" prefWidth="120.0" text="Dimensi (p x l x t)" />
@@ -106,16 +106,6 @@
                                                     </columns>
                                                     <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                                                 </TableView>
-                                                <HBox alignment="CENTER_RIGHT" spacing="5.0" styleClass="pagination-container-tracking">
-                                                    <padding>
-                                                        <Insets top="5.0"/>
-                                                    </padding>
-                                                    <children>
-                                                        <Button fx:id="parcelPrevButton" text="‹" styleClass="pagination-button-tracking" onAction="#handleParcelPrevPage"/>
-                                                        <Label fx:id="parcelPageLabel" text="1" styleClass="page-number-tracking"/>
-                                                        <Button fx:id="parcelNextButton" text="›" styleClass="pagination-button-tracking" onAction="#handleParcelNextPage"/>
-                                                    </children>
-                                                </HBox>
                                             </children>
                                         </VBox>
 
