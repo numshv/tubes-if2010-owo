@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.labpro.exception.ParcelException;
@@ -14,6 +16,7 @@ import com.labpro.model.base.Model;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.PROPERTY,
@@ -37,8 +40,11 @@ public abstract class Shipment implements Model {
     protected String senderPhone;
     protected String recipientName;
     protected String recipientPhone;
+    @JsonIgnore // Tidak disimpan di JSON asli
     protected List<Parcel> parcels;
+    @JsonIgnore // Tidak disimpan di JSON asli
     protected Courier assignedCourier;
+    @JsonIgnore // Tidak disimpan di JSON asli
     protected List<StatusLog> statusLogs;
 
     // Static counter untuk ID Shipment
@@ -70,30 +76,30 @@ public abstract class Shipment implements Model {
         return noResiSequence;
     }
 
-	protected Shipment() {
+    protected Shipment() {
         this.id = generateNextShipmentId();
         this.noResi = generateNextNoResi(); // Generate noResi di sini
-		this.status = ShipmentStatus.WAITING_CONFIRMATION;
-		this.createdDate = LocalDateTime.now();
-		this.updatedDate = LocalDateTime.now();
-		this.parcels = new ArrayList<>();
-		this.statusLogs = new ArrayList<>();
-	}
+        this.status = ShipmentStatus.WAITING_CONFIRMATION;
+        this.createdDate = LocalDateTime.now();
+        this.updatedDate = LocalDateTime.now();
+        this.parcels = new ArrayList<>();
+        this.statusLogs = new ArrayList<>();
+    }
 
-	protected Shipment(	String destination, 
-						String senderName, 
-						String senderPhone, 
-						String recipientName, 
-						String recipientPhone) throws ShipmentException {
-		this(); // Memanggil konstruktor default di atas yang sudah meng-generate ID dan noResi
-		this.destination = destination;
-		this.senderName = senderName;
-		this.senderPhone = senderPhone;
-		this.recipientName = recipientName;
-		this.recipientPhone = recipientPhone;
-	}
+    protected Shipment(String destination, 
+                      String senderName, 
+                      String senderPhone, 
+                      String recipientName, 
+                      String recipientPhone) throws ShipmentException {
+        this(); // Memanggil konstruktor default di atas yang sudah meng-generate ID dan noResi
+        this.destination = destination;
+        this.senderName = senderName;
+        this.senderPhone = senderPhone;
+        this.recipientName = recipientName;
+        this.recipientPhone = recipientPhone;
+    }
 
-	@Override
+    @Override
     public String getId() {
         return this.id;
     }
@@ -103,8 +109,22 @@ public abstract class Shipment implements Model {
     }
 
     public ShipmentType getType() {
-		return this.type;
-	}
+        return this.type;
+    }
+
+    // Getter untuk JSON serialization dengan nama field yang konsisten
+    @JsonProperty("type")
+    public String getTypeForJson() {
+        return this.type != null ? this.type.name() : null;
+    }
+
+    // Setter untuk JSON deserialization
+    @JsonProperty("type")
+    public void setTypeFromJson(String typeName) {
+        if (typeName != null) {
+            this.type = ShipmentType.valueOf(typeName);
+        }
+    }
     
     protected void setType(ShipmentType type) {
         this.type = type;
@@ -114,15 +134,23 @@ public abstract class Shipment implements Model {
         return this.status;
     }
 
+    // Getter untuk JSON serialization dengan nama field yang konsisten
+    @JsonProperty("status")
+    public String getStatusForJson() {
+        return this.status != null ? this.status.name() : null;
+    }
+
+    // Setter untuk JSON deserialization
+    @JsonProperty("status")
+    public void setStatusFromJson(String statusName) {
+        if (statusName != null) {
+            this.status = ShipmentStatus.valueOf(statusName);
+        }
+    }
+
     public int getNoResi() {
         return this.noResi; // Getter untuk noResi
     }
-
-    // setNoResi() biasanya tidak diperlukan jika digenerate otomatis dan unik.
-    // Hapus jika tidak ada kasus penggunaan di mana noResi perlu di-set manual setelah pembuatan.
-    // public void setNoResi(int noResi) {
-    //     this.noResi = noResi;
-    // }
 
     public LocalDateTime getCreatedDate() {
         return this.createdDate;
@@ -148,55 +176,25 @@ public abstract class Shipment implements Model {
         return this.recipientPhone;
     }
 
+    @JsonIgnore
     public List<Parcel> getParcels() {
         return this.parcels;
     }
 
+    @JsonIgnore
     public Courier getAssignedCourier() {
         return this.assignedCourier;
     }
 
+    @JsonIgnore
     public List<StatusLog> getStatusLogs() {
         return this.statusLogs;
     }
 
-    public void updateStatus(ShipmentStatus newStatus, String message) {
-		if (newStatus == null || !canTransitionTo(newStatus)) {
-			throw new IllegalArgumentException("Invalid status transition from " + this.status + " to " + newStatus);
-		}
-        String courierName = (this.assignedCourier != null) ? this.assignedCourier.getName() : "SYSTEM";
-		
-		this.status = newStatus;
-		StatusLog log = new StatusLog(LocalDateTime.now(), newStatus, message, courierName);
-		this.statusLogs.add(log);
-		this.updatedDate = LocalDateTime.now();
-	}
-
-    public void addParcel(Parcel parcel) {
-		if (parcel == null) {
-			throw new IllegalArgumentException("Parcel cannot be null");
-		}
-		parcels.add(parcel);
-		parcel.setAssociatedShipment(this);
-	}
-
-    public void removeParcel(Parcel parcel) {
-		if (parcel == null || parcels == null || !parcels.contains(parcel)) {
-			throw new IllegalArgumentException("Parcel not found in this shipment or parcel is null");
-		}
-		parcels.remove(parcel);
-		parcel.setAssociatedShipment(null); 
-	}
-
-    public void assignCourier(Courier courier) {
-		this.assignedCourier = courier;
-        this.updatedDate = LocalDateTime.now(); 
-	}
-
-    public boolean canTransitionTo(ShipmentStatus newStatus) {
-        if (this.status == null) return true; 
-		return this.status.canTransitionTo(newStatus);
-	}
+    // Setter untuk ID (diperlukan untuk deserialization)
+    public void setId(String id) {
+        this.id = id;
+    }
 
     public void setDestination(String destination) {
         if (destination == null || destination.trim().isEmpty()) {
@@ -204,6 +202,18 @@ public abstract class Shipment implements Model {
         }
         this.destination = destination.trim();
         this.updatedDate = LocalDateTime.now();
+    }
+
+    public void setNoResi(int noResi) {
+        this.noResi = noResi;
+    }
+
+    public void setCreatedDate(LocalDateTime createdDate) {
+        this.createdDate = createdDate;
+    }
+
+    public void setUpdatedDate(LocalDateTime updatedDate) {
+        this.updatedDate = updatedDate;
     }
 
     public void setSenderName(String senderName) {
@@ -250,6 +260,43 @@ public abstract class Shipment implements Model {
         this.updatedDate = LocalDateTime.now();
     }
 
+    public void updateStatus(ShipmentStatus newStatus, String message) {
+        if (newStatus == null || !canTransitionTo(newStatus)) {
+            throw new IllegalArgumentException("Invalid status transition from " + this.status + " to " + newStatus);
+        }
+        String courierName = (this.assignedCourier != null) ? this.assignedCourier.getName() : "SYSTEM";
+        
+        this.status = newStatus;
+        StatusLog log = new StatusLog(LocalDateTime.now(), newStatus, message, courierName);
+        this.statusLogs.add(log);
+        this.updatedDate = LocalDateTime.now();
+    }
+
+    public void addParcel(Parcel parcel) {
+        if (parcel == null) {
+            throw new IllegalArgumentException("Parcel cannot be null");
+        }
+        parcels.add(parcel);
+        parcel.setAssociatedShipment(this);
+    }
+
+    public void removeParcel(Parcel parcel) {
+        if (parcel == null || parcels == null || !parcels.contains(parcel)) {
+            throw new IllegalArgumentException("Parcel not found in this shipment or parcel is null");
+        }
+        parcels.remove(parcel);
+        parcel.setAssociatedShipment(null); 
+    }
+
+    public void assignCourier(Courier courier) {
+        this.assignedCourier = courier;
+        this.updatedDate = LocalDateTime.now(); 
+    }
+
+    public boolean canTransitionTo(ShipmentStatus newStatus) {
+        if (this.status == null) return true; 
+        return this.status.canTransitionTo(newStatus);
+    }
 
     @Override
     public void validate() throws ShipmentException {
@@ -317,7 +364,7 @@ public abstract class Shipment implements Model {
         }
     }
 
-	@Override
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
@@ -325,10 +372,10 @@ public abstract class Shipment implements Model {
         return Objects.equals(id, shipment.id);
     }
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(id);
-	}
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
 
     public static synchronized void initializeShipmentIdSequence(long highestCurrentSequence) {
         shipmentIdSequence = highestCurrentSequence;

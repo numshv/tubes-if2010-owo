@@ -75,34 +75,41 @@ public class CourierController extends BaseController {
         this.userRepository = userRepository;
     }
 
+    // di dalam kelas CourierController
+
+    // Ubah hanya baris deklarasi metode ini
     public Courier createCourier(CourierDTO courierDTO) throws ValidationException, CourierException {
-        if (this.courierRepository == null) throw new IllegalStateException("CourierRepository belum diinisialisasi.");
+        // Isi metode biarkan sama seperti yang sudah Anda buat
+        if (this.courierRepository == null || this.userRepository == null) {
+            throw new IllegalStateException("Repository belum diinisialisasi.");
+        }
         if (courierDTO == null) {
             throw new ValidationException("CourierDTO tidak boleh null.");
         }
-        if (courierDTO.name == null || courierDTO.name.trim().isEmpty()) {
-            throw new ValidationException("Nama kurir pada DTO tidak boleh kosong.");
+        if (courierDTO.username == null || courierDTO.username.trim().isEmpty()) {
+            throw new ValidationException("Username tidak boleh kosong.");
         }
-        if (courierDTO.gender == null) {
-            throw new ValidationException("Gender kurir pada DTO tidak boleh null.");
-        }
-        if (courierDTO.birthDate == null) {
-            throw new ValidationException("Tanggal lahir kurir pada DTO tidak boleh null.");
-        }
-
-        Courier courier = new Courier(
+        
+        Courier newCourier = new Courier(
             courierDTO.name,
             courierDTO.gender,
             courierDTO.birthDate,
             courierDTO.photoPath
         );
 
-        this.courierRepository.save(courier);
-        publishEvent("COURIER_CREATED", courier);
+        CourierUser newUser = new CourierUser(courierDTO.username, newCourier);
+        newCourier.setUser(newUser);
+
+        newCourier.validate();
+
+        this.courierRepository.save(newCourier);
+        this.userRepository.save(newUser);
+
+        publishEvent("COURIER_CREATED", newCourier);
         if (notificationService != null) {
-             notificationService.sendNotification("Kurir baru dibuat: " + courier.getName(), (User) null);
+            notificationService.sendNotification("Kurir baru dibuat: " + newCourier.getName(), (User) null);
         }
-        return courier;
+        return newCourier;
     }
 
     public Courier updateCourier(String id, CourierDTO courierDTO) throws NotFoundException, ValidationException, CourierException {

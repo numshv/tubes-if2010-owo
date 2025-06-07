@@ -2,19 +2,18 @@ package com.labpro.model.user;
 
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.labpro.exception.LogisticsException;
 import com.labpro.exception.ValidationException;
 import com.labpro.model.entity.Courier;
-import com.labpro.model.entity.Shipment; // Assuming this is used by getAssignedShipments
+import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.UserRole;
 
 public class CourierUser extends User {
 
+    @JsonIgnore
     private Courier courierProfile;
-
-    // The ID generation (CRXXXX) is now moved to Courier.java
-    // private static long courierIdSequence = 0; // Removed
-    // private static synchronized String generateNextCourierId() { ... } // Removed
 
     public CourierUser() {
         super(); // Memanggil konstruktor superclass
@@ -29,6 +28,28 @@ public class CourierUser extends User {
         this.courierProfile = courierProfile;
     }
 
+    // Getter untuk JSON serialization dengan nama field yang konsisten
+    @JsonProperty("role")
+    public String getRoleForJson() {
+        return this.role != null ? this.role.name() : null;
+    }
+
+    // Setter untuk JSON deserialization
+    @JsonProperty("role")
+    public void setRoleFromJson(String roleName) {
+        if (roleName != null) {
+            this.role = UserRole.valueOf(roleName);
+        }
+    }
+
+    // Override getter role untuk tetap menggunakan enum
+    @Override
+    @JsonIgnore
+    public UserRole getRole() {
+        return this.role;
+    }
+
+    @JsonIgnore
     public Courier getCourierProfile() {
         return this.courierProfile;
     }
@@ -40,6 +61,7 @@ public class CourierUser extends User {
         this.courierProfile = courierProfile;
     }
 
+    @JsonIgnore
     public Shipment getAssignedShipments() {
         // TODO: Implementasi metode ini
         System.out.println("TODO: Implement getAssignedShipments for CourierUser " + getUsername());
@@ -63,40 +85,18 @@ public class CourierUser extends User {
         if (this.courierProfile == null) {
             throw new ValidationException("Courier profile cannot be null for a CourierUser.");
         }
-        // Optional: validate the courierProfile object itself
-        // try {
-        //     this.courierProfile.validate();
-        // } catch (com.labpro.exception.CourierException e) { // Assuming CourierException is the correct type
-        //     throw new ValidationException("Associated courier profile is invalid: " + e.getMessage(), e);
-        // }
     }
 
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
-        // If equality is based on ID only (as in User class), cast to User
-        // If specific CourierUser fields are also part of equality, cast to CourierUser
-        // For consistency with User's equals (which is abstract and relies on subclasses)
-        // and AdminUser's equals (which only checks ID), we'll keep ID check.
-        // However, if courierProfile should also be part of equality for CourierUser:
-        // CourierUser that = (CourierUser) obj;
-        // return Objects.equals(getId(), that.getId()) &&
-        // Objects.equals(courierProfile, that.courierProfile);
-        // Sticking to ID-based equality for now to align with AdminUser's override.
         User that = (User) obj;
         return Objects.equals(getId(), that.getId());
     }
 
     @Override
     public int hashCode() {
-        // If equals checks only ID, hashCode should also be based on ID.
-        // return Objects.hash(super.hashCode(), courierProfile); // If courierProfile included in equals
         return super.hashCode(); // Relies on User's hashCode which uses ID
     }
-
-    // This method is no longer needed here as ID generation for CR is in Courier.java
-    // public static synchronized void initializeCourierIdSequence(long highestCurrentSequence) {
-    //     courierIdSequence = highestCurrentSequence;
-    // }
 }

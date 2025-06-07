@@ -1,39 +1,74 @@
-[
-  {
-    "id": "courier-001",
-    "name": "John Doe",
-    "gender": "MALE",
-    "photoPath": "/images/user_profile_placeholder.png",
-    "birthDate": "1990-05-15",
-    "isActive": true,
-    "deletedAt": null,
-    "user": {
-      "id": "user-courier-01",
-      "username": "john_doe",
-      "role": "COURIER"
-    }
+[ {
+  "id" : "courier-001",
+  "name" : "John Doe",
+  "gender" : "MALE",
+  "photoPath" : "/images/user_profile_placeholder.png",
+  "birthDate" : "1990-05-15",
+  "user" : {
+    "role" : "COURIER",
+    "id" : "user-courier-01",
+    "username" : "john_doe",
+    "role" : "COURIER"
   },
-  {
-    "id": "courier-002",
-    "name": "Jane Smith",
-    "gender": "FEMALE",
-    "photoPath": "/images/user_profile_placeholder.png",
-    "birthDate": "1992-08-21",
-    "isActive": true,
-    "deletedAt": null
+  "isActive" : true
+}, {
+  "id" : "courier-002",
+  "name" : "Jane Smith",
+  "gender" : "FEMALE",
+  "photoPath" : "/images/user_profile_placeholder.png",
+  "birthDate" : "1992-08-21",
+  "isActive" : true
+}, {
+  "id" : "courier-004",
+  "name" : "Siti Aminah",
+  "gender" : "FEMALE",
+  "photoPath" : "/images/user_profile_placeholder.png",
+  "birthDate" : "1995-02-20",
+  "user" : {
+    "role" : "COURIER",
+    "id" : "user-courier-02",
+    "username" : "siti_aminah",
+    "role" : "COURIER"
   },
-  {
-    "id": "courier-004",
-    "name": "Siti Aminah",
-    "gender": "FEMALE",
-    "photoPath": "/images/user_profile_placeholder.png",
-    "birthDate": "1995-02-20",
-    "isActive": true,
-    "deletedAt": null,
-    "user": {
-      "id": "user-courier-02",
-      "username": "siti_aminah",
-      "role": "COURIER"
-    }
-  }
-]
+  "isActive" : true
+}, {
+  "id" : "CR0004",
+  "name" : "Jarwo",
+  "gender" : "MALE",
+  "photoPath" : "/images/default-avatar.png",
+  "birthDate" : "2025-06-01",
+  "deletedAt" : "2025-06-07T20:51:46.3158692",
+  "user" : {
+    "role" : "COURIER",
+    "id" : "US0001",
+    "username" : "dontol",
+    "role" : "COURIER"
+  },
+  "isActive" : false
+}, {
+  "id" : "CR0005",
+  "name" : "blonde",
+  "gender" : "MALE",
+  "photoPath" : "/images/default-avatar.png",
+  "birthDate" : "2025-06-02",
+  "user" : {
+    "role" : "COURIER",
+    "id" : "US0001",
+    "username" : "hidup_blonde",
+    "role" : "COURIER"
+  },
+  "isActive" : true
+}, {
+  "id" : "CR0006",
+  "name" : "gus jafar",
+  "gender" : "MALE",
+  "photoPath" : "/images/default-avatar.png",
+  "birthDate" : "2025-06-01",
+  "user" : {
+    "role" : "COURIER",
+    "id" : "US0001",
+    "username" : "seperti_ini",
+    "role" : "COURIER"
+  },
+  "isActive" : true
+} ]
