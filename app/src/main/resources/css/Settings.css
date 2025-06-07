@@ -187,3 +187,46 @@
   -fx-font-size: 16px;
   -fx-text-fill: #6c757d;
 }
+
+/* Container untuk plugin yang aktif (area kuning) */
+.plugin-active-container-scrollpane {
+  -fx-background-color: #fffbeb; /* Warna kuning pucat */
+  -fx-border-color: #fde68a;
+  -fx-border-width: 1px;
+  -fx-border-radius: 8px;
+  -fx-background-radius: 8px;
+  -fx-min-height: 100px; /* Tinggi minimal agar terlihat */
+  -fx-max-height: 150px;
+}
+
+.plugin-active-container {
+  -fx-padding: 10px;
+  -fx-background-color: transparent; /* FlowPane di dalam ScrollPane harus transparan */
+}
+
+/* Tag untuk setiap plugin */
+.plugin-tag {
+  -fx-background-color: #fde68a; /* Warna kuning lebih pekat */
+  -fx-padding: 5px 10px;
+  -fx-background-radius: 6px;
+  -fx-border-radius: 6px;
+}
+
+.plugin-tag-label {
+  -fx-font-size: 13px;
+  -fx-text-fill: #92400e; /* Warna teks coklat tua */
+  -fx-font-weight: 500;
+}
+
+.plugin-tag-remove-button {
+  -fx-background-color: transparent;
+  -fx-text-fill: #92400e;
+  -fx-font-size: 12px;
+  -fx-font-weight: bold;
+  -fx-cursor: hand;
+  -fx-padding: 0 0 0 5px;
+}
+
+.plugin-tag-remove-button:hover {
+  -fx-text-fill: #d97706;
+}
