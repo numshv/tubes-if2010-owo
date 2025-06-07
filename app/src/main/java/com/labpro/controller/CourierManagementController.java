@@ -1,11 +1,20 @@
 package com.labpro.controller;
 
-import com.labpro.exception.CourierException;
-import com.labpro.service.threading.Clock;
-import com.labpro.model.entity.*;
-import com.labpro.model.enums.*;
+import java.io.IOException;
+import java.net.URL;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
 
-import javafx.beans.property.SimpleStringProperty;
+import com.labpro.datastore.DataStore;
+import com.labpro.exception.CourierException;
+import com.labpro.model.entity.Courier;
+import com.labpro.model.enums.Gender;
+import com.labpro.repository.CourierRepository;
+import com.labpro.service.threading.Clock;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -14,22 +23,18 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-
-import java.io.IOException;
-import java.net.URL;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ResourceBundle;
 
 public class CourierManagementController implements Initializable {
 
@@ -51,14 +56,41 @@ public class CourierManagementController implements Initializable {
     private ObservableList<Courier> currentPageCouriers;
     private int currentPage = 1;
     private final int itemsPerPage = 5;
+    
+
+    private CourierRepository courierRepository;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupClock();
-        setupDummyData();
+// 1. Dapatkan instance repository dari DataStore
+        this.courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
+
+        // 2. Ganti pemanggilan setupDummyData() dengan metode baru
+        if (this.courierRepository != null) {
+            loadDataFromRepository();
+        } else {
+            // Fallback ke data dummy jika repository tidak ditemukan
+            System.err.println("CourierRepository not found. Falling back to dummy data.");
+            setupDummyData();
+        }
         setupTableColumns();
         setupPagination();
         setupTableProperties();
+    }
+
+    private void loadDataFromRepository() {
+        // Ambil semua data kurir dari repository
+        this.allCouriers = new ArrayList<>(courierRepository.findAll());
+        
+        // Jika repository kosong setelah load, mungkin file JSON-nya kosong.
+        // Anda bisa memilih untuk tetap menggunakan data dummy sebagai fallback.
+        if (this.allCouriers.isEmpty()) {
+            System.out.println("No couriers found in repository. Loading dummy data as a fallback.");
+            setupDummyData();
+        } else {
+            System.out.println(this.allCouriers.size() + " couriers loaded from repository.");
+        }
     }
 
     private void setupPagination() {
