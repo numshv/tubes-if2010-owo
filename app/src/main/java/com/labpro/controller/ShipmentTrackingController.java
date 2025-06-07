@@ -1,5 +1,6 @@
 package com.labpro.controller; // Sesuaikan dengan struktur paket Anda
 
+import com.labpro.dto.ShipmentDTO;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -66,6 +67,7 @@ public class ShipmentTrackingController implements Initializable {
 
     private MainViewController mainViewController; // Untuk navigasi kembali
     private Shipment currentShipment;
+    private ShipmentController shipmentController;
     private ObservableList<Parcel> allParcels = FXCollections.observableArrayList();
 
     private int parcelCurrentPage = 1;
@@ -88,6 +90,7 @@ public class ShipmentTrackingController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupParcelTableColumns();
         setupLogStatusTableColumns();
+        this.shipmentController = new ShipmentController();
     }
 
     public void initializeData(Shipment shipment) {
@@ -290,12 +293,10 @@ public class ShipmentTrackingController implements Initializable {
     @FXML
     private void handleEditShipment() {
         if (this.currentShipment == null) {
-            // Logika alert Anda sudah benar
             new Alert(Alert.AlertType.WARNING, "Tidak ada shipment yang dipilih untuk diedit.").showAndWait();
             return;
         }
 
-        // Dapatkan node utama untuk diberi efek blur
         Node backgroundNode = editButton.getScene().getRoot();
 
         try {
@@ -309,16 +310,12 @@ public class ShipmentTrackingController implements Initializable {
 
             EditShipmentDialogController dialogController = loader.getController();
 
-            // PENTING: Kirim data asli, bukan list kosong!
-            // TODO: Ganti List.of() ini dengan sumber data kurir dan parsel Anda yang sebenarnya.
-            // Contoh: List<Courier> allCouriers = courierService.getAllCouriers();
-            //         List<Parcel> allParcels = parcelService.getAllParcels();
-            DataStore datastore = DataStore.getInstance();
-            CourierRepository courierRepository = (CourierRepository) datastore.getRepository(Courier.class);
-            ParcelRepository parcelRepository = (ParcelRepository) datastore.getRepository(Parcel.class);
-            List<Courier> allCouriers = courierRepository.findActive();
-            List<Parcel> allParcels = parcelRepository.findUnassigned();
-            dialogController.setShipmentToEdit(this.currentShipment, allCouriers, allParcels);
+            CourierRepository courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
+            ParcelRepository parcelRepository = (ParcelRepository) DataStore.getInstance().getRepository(Parcel.class);
+            List<Courier> allActiveCouriers = courierRepository.findActive();
+            List<Parcel> allUnassignedParcels = parcelRepository.findUnassigned();
+
+            dialogController.setShipmentToEdit(this.currentShipment, allActiveCouriers, allUnassignedParcels);
 
             Stage dialogStage = new Stage();
             dialogStage.setTitle("Edit Shipment");
@@ -335,11 +332,24 @@ public class ShipmentTrackingController implements Initializable {
             // Tampilkan dialog dan tunggu
             dialogStage.showAndWait();
 
-            // Setelah dialog ditutup, periksa apakah ada perubahan
             if (dialogController.isSaveClicked()) {
-                System.out.println("Shipment " + this.currentShipment.getId() + " berhasil diperbarui.");
-                // Muat ulang data di halaman ini untuk menampilkan perubahan
-                initializeData(this.currentShipment);
+                System.out.println("save clicked");
+                ShipmentDTO editedDTO = dialogController.getEditedShipmentDTO();
+                String shipmentId = dialogController.getShipmentId();
+
+                if (editedDTO != null && shipmentId != null) {
+                    // Memanggil lapisan logika untuk melakukan update dan menyimpan ke repository
+                    try{
+                        Shipment updatedShipment = shipmentController.updateShipment(shipmentId, editedDTO);
+
+                        // Refresh tampilan dengan objek yang sudah benar-benar ter-update dari repository
+                        initializeData(updatedShipment);
+                        System.out.println("Shipment " + shipmentId + " berhasil diperbarui.");
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+
+                }
             } else {
                 System.out.println("Edit Shipment dibatalkan.");
             }

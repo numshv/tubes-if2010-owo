@@ -4,6 +4,7 @@
     "destination": "Jl. Merdeka No. 10, Jakarta",
     "noResi": 1,
     "type": "DOMESTIC",
+    "provinceCode": "JKT",
     "status": "WAITING_COURIER",
     "createdDate": "2025-05-20T10:00:00",
     "updatedDate": "2025-05-20T11:00:00",
@@ -18,6 +19,7 @@
     "destination": "Jl. Sudirman Kav. 5, Bandung",
     "noResi": 5,
     "type": "DOMESTIC",
+    "provinceCode": "JKT",
     "status": "SHIPPED",
     "createdDate": "2025-05-21T09:30:00",
     "updatedDate": "2025-05-21T14:00:00",
@@ -32,6 +34,7 @@
     "destination": "Jl. Pahlawan No. 45, Surabaya",
     "noResi": 2,
     "type": "DOMESTIC",
+    "provinceCode": "JKT",
     "status": "ARRIVED",
     "createdDate": "2025-05-19T15:00:00",
     "updatedDate": "2025-05-22T11:00:00",
@@ -46,6 +49,7 @@
     "destination": "Jl. Gatot Subroto No. 12, Medan",
     "noResi": 3,
     "type": "DOMESTIC",
+    "provinceCode": "JKT",
     "status": "FAILED",
     "createdDate": "2025-05-22T11:00:00",
     "updatedDate": "2025-05-22T16:30:00",
@@ -53,20 +57,6 @@
     "senderPhone": "082299887766",
     "recipientName": "Kevin Sanjaya",
     "recipientPhone": "081234567890",
-    "parcels": []
-  },
-  {
-    "id": "shipment-105",
-    "destination": "Jl. Asia Afrika No. 8, Bandung",
-    "noResi": 4,
-    "type": "DOMESTIC",
-    "status": "WAITING_COURIER",
-    "createdDate": "2025-05-23T08:00:00",
-    "updatedDate": "2025-05-23T08:30:00",
-    "senderName": "Gadget World",
-    "senderPhone": "081212121212",
-    "recipientName": "Rina Nose",
-    "recipientPhone": "087878787878",
     "parcels": []
   }
 ]
