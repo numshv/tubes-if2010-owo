@@ -1,23 +1,40 @@
 package com.labpro.controller;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.geometry.Pos;
-import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.util.Callback;
-
+import java.io.IOException;
 import java.net.URL;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+
+import com.labpro.datastore.DataStore;
+import com.labpro.exception.CourierException;
+import com.labpro.model.entity.Courier;
+import com.labpro.model.enums.Gender;
+import com.labpro.repository.CourierRepository;
+import com.labpro.service.threading.Clock;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 public class CourierManagementController implements Initializable {
 
@@ -27,13 +44,11 @@ public class CourierManagementController implements Initializable {
     @FXML private TableView<Courier> courierTable;
     @FXML private TableColumn<Courier, String> photoColumn;
     @FXML private TableColumn<Courier, String> nameColumn;
-    @FXML private TableColumn<Courier, String> genderColumn;
-    @FXML private TableColumn<Courier, String> dobColumn;
+    @FXML private TableColumn<Courier, Gender> genderColumn;
+    @FXML private TableColumn<Courier, LocalDate> dobColumn;
     @FXML private TableColumn<Courier, Void> editColumn;
     @FXML private TableColumn<Courier, Void> deleteColumn;
-    @FXML private Button prevButton;
-    @FXML private Button nextButton;
-    @FXML private Label pageLabel;
+    @FXML private PaginationController paginationControlController;
 
     // Full list of all couriers
     private List<Courier> allCouriers;
@@ -41,212 +56,184 @@ public class CourierManagementController implements Initializable {
     private ObservableList<Courier> currentPageCouriers;
     private int currentPage = 1;
     private final int itemsPerPage = 5;
+    
+
+    private CourierRepository courierRepository;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        setupTimeLabel();
-        setupDummyData();
+        setupClock();
+// 1. Dapatkan instance repository dari DataStore
+        this.courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
+
+        // 2. Ganti pemanggilan setupDummyData() dengan metode baru
+        if (this.courierRepository != null) {
+            loadDataFromRepository();
+        } else {
+            // Fallback ke data dummy jika repository tidak ditemukan
+            System.err.println("CourierRepository not found. Falling back to dummy data.");
+            setupDummyData();
+        }
         setupTableColumns();
+        setupPagination();
         setupTableProperties();
-        updateTableData();
-        updatePagination();
     }
 
-    private void setupTimeLabel() {
-        LocalDateTime now = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
-        timeLabel.setText(formatter.format(now) + " PM");
+    private void loadDataFromRepository() {
+        // Ambil semua data kurir dari repository
+        this.allCouriers = new ArrayList<>(courierRepository.findAll());
+        
+        // Jika repository kosong setelah load, mungkin file JSON-nya kosong.
+        // Anda bisa memilih untuk tetap menggunakan data dummy sebagai fallback.
+        if (this.allCouriers.isEmpty()) {
+            System.out.println("No couriers found in repository. Loading dummy data as a fallback.");
+            setupDummyData();
+        } else {
+            System.out.println(this.allCouriers.size() + " couriers loaded from repository.");
+        }
     }
+
+    private void setupPagination() {
+        int totalPages = (int) Math.ceil((double) allCouriers.size() / itemsPerPage);
+        totalPages = Math.max(totalPages, 1);
+
+        paginationControlController.updatePaging(totalPages, 1);
+        paginationControlController.setOnPageChange(newPage -> updateTablePage(newPage, itemsPerPage));
+        updateTablePage(1, itemsPerPage);
+    }
+
+    private void updateTablePage(int page, int itemsPerPage) {
+        int fromIndex = (page - 1) * itemsPerPage;
+        int toIndex = Math.min(fromIndex + itemsPerPage, allCouriers.size());
+
+        if (fromIndex < allCouriers.size()) {
+            courierTable.setItems(FXCollections.observableArrayList(allCouriers.subList(fromIndex, toIndex)));
+        } else {
+            courierTable.setItems(FXCollections.emptyObservableList());
+        }
+    }
+
+    private void setupClock() {
+        if (timeLabel != null) {
+            timeLabel.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        }
+        System.out.println(Clock.getInstance().hourMinuteTimeProperty());
+        timeLabel.textProperty().bind(Clock.getInstance().hourMinuteTimeProperty());
+    }
+
 
     private void setupDummyData() {
-        allCouriers = new ArrayList<>();
-        currentPageCouriers = FXCollections.observableArrayList();
-
-        // Create dummy courier data
-        allCouriers.addAll(createDummyCouriers());
+        try {
+            allCouriers = createDummyCouriers();
+        } catch (Exception e) {
+            e.printStackTrace();
+            allCouriers = new ArrayList<>(); // Inisialisasi list kosong jika ada error
+        }
     }
 
-    private List<Courier> createDummyCouriers() {
+    private List<Courier> createDummyCouriers() throws CourierException {
         List<Courier> couriers = new ArrayList<>();
+        couriers.add(new Courier("Muhammad Edo", Gender.MALE, LocalDate.of(2005, 4, 27), "/images/courier1.jpg"));
+        couriers.add(new Courier("Siti Aminah", Gender.FEMALE, LocalDate.of(1998, 8, 15), "/images/courier2.jpg"));
 
-        couriers.add(new Courier("1", "Muhammad Edo Edo Muhammad Muhammad", "binary", "27/04/2005", "/images/courier1.jpg"));
-        couriers.add(new Courier("2", "Muhammad Edo Edo Muhammad Muhammad", "he/him", "27/04/2025", "/images/courier2.jpg"));
-        couriers.add(new Courier("3", "Muhammad Edo Edo Muhammad Muhammad", "she/her", "27/04/2005BC", "/images/courier3.jpg"));
-        couriers.add(new Courier("4", "Muhammad Edo Edo Muhammad Muhammad", "they/them", "27/04/2005", "/images/courier4.jpg"));
-        couriers.add(new Courier("5", "Ahmad Budi Santoso", "he/him", "15/08/1990", "/images/courier5.jpg"));
-        couriers.add(new Courier("6", "Siti Nurhaliza", "she/her", "22/03/1995", "/images/courier6.jpg"));
-        couriers.add(new Courier("7", "Andi Wijaya", "he/him", "10/12/1988", "/images/courier7.jpg"));
-        couriers.add(new Courier("8", "Maya Sari", "she/her", "05/07/1992", "/images/courier8.jpg"));
-        couriers.add(new Courier("9", "Rizki Pratama", "he/him", "18/11/1993", "/images/courier9.jpg"));
-        couriers.add(new Courier("10", "Dewi Lestari", "she/her", "30/09/1991", "/images/courier10.jpg"));
-
-        // Add more dummy data to test pagination
-        for (int i = 11; i <= 25; i++) {
-            couriers.add(new Courier(String.valueOf(i), "Courier " + i, "he/him", "01/01/1990", "/images/default-avatar.png"));
+        for (int i = 3; i <= 25; i++) {
+            couriers.add(new Courier(
+                    "Kurir " + i,
+                    (i % 2 == 0) ? Gender.MALE : Gender.FEMALE,
+                    LocalDate.of(1995, 1, 1).plusYears(i - 3),
+                    "/images/default-avatar.png"
+            ));
         }
-
         return couriers;
     }
 
     private void setupTableColumns() {
-        // Photo column
         photoColumn.setCellValueFactory(new PropertyValueFactory<>("photoPath"));
-        photoColumn.setCellFactory(new Callback<TableColumn<Courier, String>, TableCell<Courier, String>>() {
+        photoColumn.setCellFactory(param -> new TableCell<Courier, String>() {
+            private final ImageView imageView = new ImageView();
             @Override
-            public TableCell<Courier, String> call(TableColumn<Courier, String> param) {
-                return new TableCell<Courier, String>() {
-                    private final ImageView imageView = new ImageView();
-
-                    @Override
-                    protected void updateItem(String imagePath, boolean empty) {
-                        super.updateItem(imagePath, empty);
-                        if (empty || imagePath == null) {
-                            setGraphic(null);
-                        } else {
-                            try {
-                                // Use default image if path doesn't exist
-                                Image image = new Image(getClass().getResourceAsStream("/images/default-avatar.png"));
-                                imageView.setImage(image);
-                                imageView.setFitWidth(40);
-                                imageView.setFitHeight(40);
-                                imageView.setPreserveRatio(true);
-                                imageView.getStyleClass().add("courier-photo");
-                                setGraphic(imageView);
-                            } catch (Exception e) {
-                                // If image loading fails, show placeholder
-                                Label placeholder = new Label("👤");
-                                placeholder.setStyle("-fx-font-size: 24px;");
-                                setGraphic(placeholder);
-                            }
-                        }
-                        setAlignment(Pos.CENTER);
+            protected void updateItem(String imagePath, boolean empty) {
+                super.updateItem(imagePath, empty);
+                if (empty || imagePath == null || imagePath.isEmpty()) {
+                    setGraphic(null);
+                } else {
+                    try {
+                        Image image = new Image(getClass().getResourceAsStream(imagePath));
+                        if(image.isError()) throw new Exception("Image not found");
+                        imageView.setImage(image);
+                    } catch (Exception e) {
+                        // Jika path gambar spesifik gagal, gunakan default
+                        imageView.setImage(new Image(getClass().getResourceAsStream("/assets/default-avatar.png")));
                     }
-                };
+                    imageView.setFitWidth(40);
+                    imageView.setFitHeight(40);
+                    setGraphic(imageView);
+                }
+                setAlignment(Pos.CENTER);
             }
         });
 
-        // Name column
         nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
-        nameColumn.setCellFactory(column -> {
-            return new TableCell<Courier, String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item);
-                    }
-                    setAlignment(Pos.CENTER);
-                }
-            };
-        });
 
-        // Gender column
+        // Kolom Gender: Mengambil enum Gender dan menampilkan namanya
         genderColumn.setCellValueFactory(new PropertyValueFactory<>("gender"));
-        genderColumn.setCellFactory(column -> {
-            return new TableCell<Courier, String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item);
-                    }
-                    setAlignment(Pos.CENTER);
-                }
-            };
-        });
-
-        // Date of birth column
-        dobColumn.setCellValueFactory(new PropertyValueFactory<>("dateOfBirth"));
-        dobColumn.setCellFactory(column -> {
-            return new TableCell<Courier, String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item);
-                    }
-                    setAlignment(Pos.CENTER);
-                }
-            };
-        });
-
-        // Edit column
-        editColumn.setCellFactory(new Callback<TableColumn<Courier, Void>, TableCell<Courier, Void>>() {
+        genderColumn.setCellFactory(column -> new TableCell<Courier, Gender>() {
             @Override
-            public TableCell<Courier, Void> call(TableColumn<Courier, Void> param) {
-                return new TableCell<Courier, Void>() {
-                    private final Button editBtn = new Button("✏️");
-
-                    {
-                        editBtn.getStyleClass().add("edit-button");
-                        editBtn.setOnAction(event -> {
-                            Courier courier = getTableView().getItems().get(getIndex());
-                            handleEditCourier(courier);
-                        });
-                    }
-
-                    @Override
-                    protected void updateItem(Void item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty) {
-                            setGraphic(null);
-                        } else {
-                            setGraphic(editBtn);
-                        }
-                        setAlignment(Pos.CENTER);
-                    }
-                };
+            protected void updateItem(Gender item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    // Mengubah MALE -> Male, FEMALE -> Female
+                    setText(item.name().charAt(0) + item.name().substring(1).toLowerCase());
+                }
+                setAlignment(Pos.CENTER);
             }
         });
 
-        // Delete column
-        deleteColumn.setCellFactory(new Callback<TableColumn<Courier, Void>, TableCell<Courier, Void>>() {
+        // PropertyValueFactory akan mengambil objek LocalDate dari courier.getBirthDate()
+        dobColumn.setCellValueFactory(new PropertyValueFactory<>("birthDate"));
+
+        dobColumn.setCellFactory(column -> new TableCell<Courier, LocalDate>() { // <<-- UBAH TIPE KEDUA MENJADI LocalDate
+            private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
             @Override
-            public TableCell<Courier, Void> call(TableColumn<Courier, Void> param) {
-                return new TableCell<Courier, Void>() {
-                    private final Button deleteBtn = new Button("🗑️");
+            protected void updateItem(LocalDate item, boolean empty) { // Sekarang ini adalah override yang VALID
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item.format(formatter));
+                }
+                setAlignment(Pos.CENTER);
+            }
+        });
+        // Kolom Aksi (Edit dan Delete)
+        setupActionColumn(editColumn, "✏️", "edit-button", this::handleEditCourier);
+        setupActionColumn(deleteColumn, "🗑️", "delete-button", this::handleDeleteCourier);
+    }
 
-                    {
-                        deleteBtn.getStyleClass().add("delete-button");
-                        deleteBtn.setOnAction(event -> {
-                            Courier courier = getTableView().getItems().get(getIndex());
-                            handleDeleteCourier(courier);
-                        });
-                    }
+    private void setupActionColumn(TableColumn<Courier, Void> column, String buttonText, String styleClass, java.util.function.Consumer<Courier> handler) {
+        column.setCellFactory(param -> new TableCell<Courier, Void>() {
+            private final Button btn = new Button(buttonText);
+            {
+                btn.getStyleClass().add(styleClass);
+                btn.setOnAction(event -> {
+                    Courier courier = getTableView().getItems().get(getIndex());
+                    handler.accept(courier);
+                });
+            }
 
-                    @Override
-                    protected void updateItem(Void item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty) {
-                            setGraphic(null);
-                        } else {
-                            setGraphic(deleteBtn);
-                        }
-                        setAlignment(Pos.CENTER);
-                    }
-                };
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty ? null : btn);
+                setAlignment(Pos.CENTER);
             }
         });
     }
 
     private void setupTableProperties() {
-        // Disable scrollbars and set fixed row height
-        courierTable.setRowFactory(tv -> {
-            TableRow<Courier> row = new TableRow<>();
-            return row;
-        });
-
-        // Set the table to show exactly itemsPerPage rows
-        courierTable.setFixedCellSize(50); // Set a fixed row height
-        courierTable.setPrefHeight(itemsPerPage * 50 + 30); // Header height + rows
-        courierTable.setMaxHeight(itemsPerPage * 50 + 30);
-        courierTable.setMinHeight(itemsPerPage * 50 + 30);
+        courierTable.setFixedCellSize(60); // Tinggi baris yang lebih sesuai untuk gambar
     }
 
     private void updateTableData() {
@@ -266,28 +253,78 @@ public class CourierManagementController implements Initializable {
         courierTable.setItems(currentPageCouriers);
     }
 
-    private void updatePagination() {
-        int totalPages = (int) Math.ceil((double) allCouriers.size() / itemsPerPage);
-        pageLabel.setText(String.valueOf(currentPage));
-
-        prevButton.setDisable(currentPage <= 1);
-        nextButton.setDisable(currentPage >= totalPages);
-
-        // Update table data for current page
-        updateTableData();
-    }
-
     @FXML
     private void handleAddCourier() {
-        System.out.println("Add courier clicked");
-        // TODO: Implement add courier functionality
-        // This could open a dialog or navigate to an add courier form
+        System.out.println("courier add: ");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/courier/AddCourierDialog.fxml")); // Sesuaikan path ke FXML Anda
+            Parent root = loader.load();
+
+            AddCourierDialogController controller = loader.getController();
+
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("Add New Courier");
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+            if (addButton != null && addButton.getScene() != null) { // addButton adalah tombol Add di CourierManagementView
+                dialogStage.initOwner(addButton.getScene().getWindow());
+            }
+            Scene scene = new Scene(root);
+            dialogStage.setScene(scene);
+            // Terapkan CSS jika belum otomatis dari FXML root
+            // scene.getStylesheets().add(getClass().getResource("/com/labpro/css/CourierDialog.css").toExternalForm());
+
+
+            dialogStage.showAndWait();
+
+            Courier newCourier = controller.getNewCourier();
+            if (newCourier != null) {
+                allCouriers.add(0, newCourier);
+                setupPagination(); // Update tabel dan pagination
+                System.out.println("Courier added: " + newCourier.getName());
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            // Tampilkan alert error
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Could not open add courier dialog: " + e.getMessage());
+            alert.showAndWait();
+        }
     }
 
     private void handleEditCourier(Courier courier) {
-        System.out.println("Edit courier: " + courier.getName());
-        // TODO: Implement edit courier functionality
-        // This could open a dialog or navigate to an edit courier form
+        System.out.println("courier edit: " + courier.getName());
+        if (courier == null) return;
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/courier/EditCourierDialog.fxml")); // Sesuaikan path
+            Parent root = loader.load();
+
+            EditCourierDialogController controller = loader.getController();
+            controller.setCourierToEdit(courier);
+
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("Edit Courier");
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+            if (courierTable != null && courierTable.getScene() != null) {
+                dialogStage.initOwner(courierTable.getScene().getWindow());
+            }
+            Scene scene = new Scene(root);
+            dialogStage.setScene(scene);
+            // scene.getStylesheets().add(getClass().getResource("/com/labpro/css/CourierDialog.css").toExternalForm());
+
+
+            dialogStage.showAndWait();
+
+            if (controller.isSaveClicked()) {
+                // Objek courier sudah termodifikasi, cukup refresh tabel
+                courierTable.refresh();
+                System.out.println("Courier updated: " + courier.getName());
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Could not open edit courier dialog: " + e.getMessage());
+            alert.showAndWait();
+        }
     }
 
     private void handleDeleteCourier(Courier courier) {
@@ -309,82 +346,22 @@ public class CourierManagementController implements Initializable {
                     currentPage = totalPages;
                 }
 
-                updatePagination();
             }
         });
     }
 
-    @FXML
-    private void handlePrevPage() {
-        if (currentPage > 1) {
-            currentPage--;
-            updatePagination();
-        }
-    }
-
-    @FXML
-    private void handleNextPage() {
-        int totalPages = (int) Math.ceil((double) allCouriers.size() / itemsPerPage);
-        if (currentPage < totalPages) {
-            currentPage++;
-            updatePagination();
-        }
-    }
 
     // Method to set courier list from external source
     public void setCourierList(List<Courier> couriers) {
         allCouriers.clear();
         allCouriers.addAll(couriers);
         currentPage = 1; // Reset to first page
-        updatePagination();
     }
 
     // Method to add a new courier
     public void addCourier(Courier courier) {
         allCouriers.add(courier);
-        updatePagination();
     }
 
-    // Method to get total number of pages
-    public int getTotalPages() {
-        return (int) Math.ceil((double) allCouriers.size() / itemsPerPage);
-    }
 
-    // Method to get current page
-    public int getCurrentPage() {
-        return currentPage;
-    }
-
-    // Courier model class
-    public static class Courier {
-        private String id;
-        private String name;
-        private String gender;
-        private String dateOfBirth;
-        private String photoPath;
-
-        public Courier(String id, String name, String gender, String dateOfBirth, String photoPath) {
-            this.id = id;
-            this.name = name;
-            this.gender = gender;
-            this.dateOfBirth = dateOfBirth;
-            this.photoPath = photoPath;
-        }
-
-        // Getters and setters
-        public String getId() { return id; }
-        public void setId(String id) { this.id = id; }
-
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-
-        public String getGender() { return gender; }
-        public void setGender(String gender) { this.gender = gender; }
-
-        public String getDateOfBirth() { return dateOfBirth; }
-        public void setDateOfBirth(String dateOfBirth) { this.dateOfBirth = dateOfBirth; }
-
-        public String getPhotoPath() { return photoPath; }
-        public void setPhotoPath(String photoPath) { this.photoPath = photoPath; }
-    }
 }

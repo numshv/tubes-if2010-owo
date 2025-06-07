@@ -14,6 +14,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule; // Import XmlMapper
 import com.labpro.exception.DataStoreException;
 import com.labpro.model.base.Model;
 
+
 public class XmlDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> {
    private XmlMapper objectMapper;
    private Class<T> entityClass;
@@ -67,6 +68,7 @@ public class XmlDataStoreAdapter<T extends Model> implements DataStoreAdapter<T>
     }
 
     @Override
+
    public String getFormat() {
        return "xml";
    }
@@ -74,5 +76,6 @@ public class XmlDataStoreAdapter<T extends Model> implements DataStoreAdapter<T>
    @Override
    public boolean validateData(List<T> data) {
        return data != null;
+
    }
 }

@@ -6,6 +6,10 @@ public class Dimension3D {
     private double width;
     private double height;
 
+    public Dimension3D() {
+        // This allows Jackson to create an initial object
+    }
+
     public Dimension3D(double length, double width, double height) {
 		if (length <= 0 || width <= 0 || height <= 0) {
 			throw new IllegalArgumentException("length, width, and height must be greater than zero");

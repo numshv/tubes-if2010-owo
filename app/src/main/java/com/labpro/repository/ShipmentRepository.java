@@ -11,6 +11,10 @@ import com.labpro.model.enums.ShipmentType;
 
 public class ShipmentRepository extends BaseRepository<Shipment> {
 
+    public ShipmentRepository() {
+        super(); // Ini akan memanggil konstruktor BaseRepository() yang membuat ArrayList kosong
+    }
+
     public ShipmentRepository(List<Shipment> entities) {
         super(entities);
     }

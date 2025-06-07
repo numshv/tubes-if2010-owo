@@ -1,23 +1,57 @@
 package com.labpro.controller;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.geometry.Pos;
-import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.util.Callback;
-
+import java.io.IOException;
 import java.net.URL;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+
+import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.enums.ShipmentStatus;
+import com.labpro.model.enums.ShipmentType;
+import com.labpro.repository.ShipmentRepository;
+import com.labpro.service.threading.Clock;
+
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.effect.GaussianBlur;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+import javafx.util.Duration;
 
 public class ShipmentManagementController implements Initializable {
 
@@ -27,363 +61,603 @@ public class ShipmentManagementController implements Initializable {
     @FXML private TableView<Shipment> shipmentTable;
     @FXML private TableColumn<Shipment, String> idColumn;
     @FXML private TableColumn<Shipment, String> alamatColumn;
-    @FXML private TableColumn<Shipment, String> tipeColumn;
-    @FXML private TableColumn<Shipment, String> statusColumn;
+    @FXML private TableColumn<Shipment, ShipmentType> tipeColumn;
+    @FXML private TableColumn<Shipment, ShipmentStatus> statusColumn;
     @FXML private TableColumn<Shipment, String> tglKirimColumn;
     @FXML private TableColumn<Shipment, String> tglDiperbaruiColumn;
     @FXML private TableColumn<Shipment, Void> moreInfoColumn;
     @FXML private TableColumn<Shipment, Void> parcelsColumn;
-    @FXML private Button prevButton;
-    @FXML private Button nextButton;
-    @FXML private Label pageLabel;
+    @FXML private VBox navbar;
 
-    // Full list of all Shipment
-    private List<Shipment> allShipments;
-    // Observable list for current page display
+    @FXML private TextField searchField;
+    @FXML private ImageView searchIcon;
+    @FXML private StackPane searchbarContainer;
+
+    @FXML private Button tipeFilterButton;
+    @FXML private VBox tipeDropdownMenu;
+    @FXML private ImageView tipeDropdownIcon;
+    @FXML private HBox tipeAllOption;
+    @FXML private HBox tipeDomestikOption;
+    @FXML private HBox tipeInternasionalOption;
+
+    @FXML private Button statusFilterButton;
+    @FXML private VBox statusDropdownMenu;
+    @FXML private ImageView statusDropdownIcon;
+    @FXML private HBox statusAllOption;
+    @FXML private HBox statusMenungguKonfirmasiOption;
+    @FXML private HBox statusDiprosesOption;
+    @FXML private HBox statusMenungguKurirOption;
+    @FXML private HBox statusDikirimOption;
+    @FXML private HBox statusTibaDiTujuanOption;
+    @FXML private HBox statusGagalOption;
+
+    @FXML private StackPane overlayContainer;
+    @FXML private PaginationController paginationControlController;
+
+    private MainViewController mainViewController;
+
+    private boolean isTipeDropdownOpen = false;
+    private boolean isStatusDropdownOpen = false;
+    private String selectedTipeFilter = "Semua tipe";
+    private String selectedStatusFilter = "Semua status";
+
+    private ObservableList<Shipment> allShipments;
+    private FilteredList<Shipment> filteredShipments;
     private ObservableList<Shipment> currentPageShipments;
     private int currentPage = 1;
     private final int itemsPerPage = 5;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        setupTimeLabel();
-        setupDummyData();
+        setupClock();
+        navbar.setClip(null);
+        setupData();
         setupTableColumns();
         setupTableProperties();
-        updateTableData();
-        updatePagination();
+
+        setupSearchField();
+        setupSearchIcon();
+        setupPagination();
+
+        searchField.setFocusTraversable(false);
+        javafx.application.Platform.runLater(() -> searchField.setFocusTraversable(true));
+
+        tipeDropdownMenu.setVisible(false);
+        tipeDropdownMenu.setManaged(false);
+        statusDropdownMenu.setVisible(false);
+        statusDropdownMenu.setManaged(false);
+
+        if (tipeDropdownMenu != null) tipeDropdownMenu.toFront();
+        if (statusDropdownMenu != null) statusDropdownMenu.toFront();
+
+
+        setupClickAwayListeners();
+
+        searchField.focusedProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal) {
+                searchbarContainer.getStyleClass().remove("unfocused");
+                if (!searchbarContainer.getStyleClass().contains("focused")) {
+                    searchbarContainer.getStyleClass().add("focused");
+                }
+            } else {
+                searchbarContainer.getStyleClass().remove("focused");
+                if (!searchbarContainer.getStyleClass().contains("unfocused")) {
+                    searchbarContainer.getStyleClass().add("unfocused");
+                }
+            }
+        });
+        updateTipeSelection(selectedTipeFilter); // This will now use new options
+        updateStatusSelection(selectedStatusFilter); // This will now use new options
     }
 
-    private void setupTimeLabel() {
-        LocalDateTime now = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
-        timeLabel.setText(formatter.format(now) + " PM");
-    }
-
-    private void setupDummyData() {
-        allShipments = new ArrayList<>();
-        currentPageShipments = FXCollections.observableArrayList();
-
-        // Create dummy Shipment data
-        allShipments.addAll(createDummyShipments());
-    }
-
-    private List<Shipment> createDummyShipments() {
-        List<Shipment> shipments = new ArrayList<>();
-
-        shipments.add(new Shipment("123456", "Jl. Tungtungtung sahurr hur hur sahurr", "Internasional", "Menunggu Konfirmasi", "22-02-1984", "22-03-1984"));
-
-        // Add more dummy data to test pagination
-        for (int i = 123457; i <= 123490; i++) {
-            shipments.add(new Shipment(String.valueOf(i), "Jl. Tungtungtung sahurr hur hur sahurr", "Internasional", "Menunggu Konfirmasi", "06-01-2019","06-01-2019"));
+    private void setupClock() {
+        if (timeLabel != null) {
+            timeLabel.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         }
+        System.out.println(Clock.getInstance().hourMinuteTimeProperty());
+        timeLabel.textProperty().bind(Clock.getInstance().hourMinuteTimeProperty());
+    }
 
-        return shipments;
+    private void setupPagination() {
+        int totalPages = (int) Math.ceil((double) allShipments.size() / itemsPerPage);
+        totalPages = Math.max(totalPages, 1);
+
+        paginationControlController.updatePaging(totalPages, 1);
+        paginationControlController.setOnPageChange(newPage -> updateTablePage(newPage, itemsPerPage));
+        updateTablePage(1, itemsPerPage);
+    }
+
+    private void updateTablePage(int page, int itemsPerPage) {
+        int fromIndex = (page - 1) * itemsPerPage;
+        int toIndex = Math.min(fromIndex + itemsPerPage, allShipments.size());
+
+        if (fromIndex < allShipments.size()) {
+            shipmentTable.setItems(FXCollections.observableArrayList(allShipments.subList(fromIndex, toIndex)));
+        } else {
+            shipmentTable.setItems(FXCollections.emptyObservableList());
+        }
+    }
+
+
+    public void setMainViewController(MainViewController mainViewController) {
+        this.mainViewController = mainViewController;
+    }
+
+    private void setupData() {
+        allShipments = FXCollections.observableArrayList();
+        try {
+            DataStore datastore = DataStore.getInstance();
+            ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
+            allShipments.addAll(repository.getEntities());
+        } catch (Exception e) {
+            e.printStackTrace(); // Handle error pembuatan data dummy
+        }
+        filteredShipments = new FilteredList<>(allShipments, s -> true);
+    }
+
+    private String getStatusStyleClass(String status) {
+        if (status == null) return "status-default";
+        switch (status.toLowerCase()) {
+            case "menunggu konfirmasi": return "status-menunggu-konfirmasi";
+            case "diproses": return "status-diproses";
+            case "menunggu kurir": return "status-menunggu-kurir";
+            case "dikirim": return "status-dikirim";
+            case "tiba di tujuan": return "status-tiba-di-tujuan"; // Enum Anda ARRIVED, sesuaikan jika perlu
+            case "gagal": return "status-gagal";
+            default: return "status-default";
+        }
+    }
+
+    private String getTipeStyleClass(String tipe) {
+        if (tipe == null) return "tipe-default";
+        switch (tipe.toLowerCase()) {
+            case "internasional": return "tipe-internasional";
+            case "domestik": return "tipe-domestik";
+            default: return "tipe-default";
+        }
     }
 
     private void setupTableColumns() {
+        idColumn.setCellValueFactory(new PropertyValueFactory<>("noResi")); // Menampilkan noResi lebih umum daripada ID internal
+        alamatColumn.setCellValueFactory(new PropertyValueFactory<>("destination"));
 
-        // id column
-        idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
-        idColumn.setCellFactory(column -> {
-            return new TableCell<Shipment, String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item);
-                    }
-                    setAlignment(Pos.CENTER);
-                }
-            };
-        });
-
-        // alamat column
-        alamatColumn.setCellValueFactory(new PropertyValueFactory<>("alamat"));
-        alamatColumn.setCellFactory(column -> {
-            return new TableCell<Shipment, String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item);
-                    }
-                    setAlignment(Pos.CENTER);
-                }
-            };
-        });
-
-        // tipe column
-        tipeColumn.setCellValueFactory(new PropertyValueFactory<>("tipe"));
-        tipeColumn.setCellFactory(column -> {
-            return new TableCell<Shipment, String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item);
-                    }
-                    setAlignment(Pos.CENTER);
-                }
-            };
-        });
-
-
-        // status column
-        statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
-        statusColumn.setCellFactory(column -> {
-            return new TableCell<Shipment, String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item);
-                    }
-                    setAlignment(Pos.CENTER);
-                }
-            };
-        });
-
-
-        // tgl kirim column
-        tglKirimColumn.setCellValueFactory(new PropertyValueFactory<>("tglKirim"));
-        tglKirimColumn.setCellFactory(column -> {
-            return new TableCell<Shipment, String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item);
-                    }
-                    setAlignment(Pos.CENTER);
-                }
-            };
-        });
-
-        // tgl diperbarui column
-        tglDiperbaruiColumn.setCellValueFactory(new PropertyValueFactory<>("tglDiperbarui"));
-        tglDiperbaruiColumn.setCellFactory(column -> {
-            return new TableCell<Shipment, String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item);
-                    }
-                    setAlignment(Pos.CENTER);
-                }
-            };
-        });
-
-        // parcel column
-        parcelsColumn.setCellFactory(new Callback<TableColumn<Shipment, Void>, TableCell<Shipment, Void>>() {
+        // Kolom Tipe
+        tipeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
+        tipeColumn.setCellFactory(column -> new TableCell<Shipment, ShipmentType>() {
+            private final Label tipeLabel = new Label();
             @Override
-            public TableCell<Shipment, Void> call(TableColumn<Shipment, Void> param) {
-                return new TableCell<Shipment, Void>() {
-                    private final Button parcelsBtn = new Button("", new ImageView(new Image(getClass().getResourceAsStream("/assets/parcelsIcon.png"), 16, 16, true, true)));
-
-                    {
-                        parcelsBtn.getStyleClass().add("parcel-button");
-                        parcelsBtn.setOnAction(event -> {
-                            Shipment shipment = getTableView().getItems().get(getIndex());
-                            handleViewParcels(shipment);
-                        });
-                    }
-
-                    @Override
-                    protected void updateItem(Void item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty) {
-                            setGraphic(null);
-                        } else {
-                            setGraphic(parcelsBtn);
-                        }
-                        setAlignment(Pos.CENTER);
-                    }
-                };
+            protected void updateItem(ShipmentType item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    String tipeText = item.getDisplayName(); // Gunakan getDisplayName()
+                    tipeLabel.setText(tipeText);
+                    tipeLabel.getStyleClass().setAll("cell-tipe-label", getTipeStyleClass(tipeText));
+                    setGraphic(tipeLabel);
+                }
+                setAlignment(Pos.CENTER);
             }
         });
 
-        // more info column
-        moreInfoColumn.setCellFactory(new Callback<TableColumn<Shipment, Void>, TableCell<Shipment, Void>>() {
+        // Kolom Status
+        statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
+        statusColumn.setCellFactory(column -> new TableCell<Shipment, ShipmentStatus>() {
+            private final Label statusLabel = new Label();
             @Override
-            public TableCell<Shipment, Void> call(TableColumn<Shipment, Void> param) {
-                return new TableCell<Shipment, Void>() {
-                    private final Button moreInfoBtn = new Button("", new ImageView(new Image(getClass().getResourceAsStream("/assets/moreInfoIcon.png"), 16, 16, true, true)));
+            protected void updateItem(ShipmentStatus item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    String statusText = item.getDisplayName(); // Gunakan getDisplayName()
+                    statusLabel.setText(statusText);
+                    statusLabel.getStyleClass().setAll("cell-status-label", getStatusStyleClass(statusText));
+                    setGraphic(statusLabel);
+                }
+                setAlignment(Pos.CENTER);
+            }
+        });
+
+        // Kolom Tanggal
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        tglKirimColumn.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getCreatedDate().format(formatter))
+        );
+        tglDiperbaruiColumn.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getUpdatedDate().format(formatter))
+        );
+
+        setupActionColumns();
+    }
+
+    private void setupGenericColumn(TableColumn<Shipment, String> column, String property) {
+        column.setCellValueFactory(new PropertyValueFactory<>(property));
+        column.setCellFactory(col -> new TableCell<Shipment, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                } else {
+                    setText(item);
+                    setGraphic(null);
+                }
+                setAlignment(Pos.CENTER);
+            }
+        });
+    }
 
 
-                    {
-                        moreInfoBtn.getStyleClass().add("more-info-button");
-                        moreInfoBtn.setOnAction(event -> {
-                            Shipment shipment = getTableView().getItems().get(getIndex());
-                            handleViewTracking(shipment);
-                        });
-                    }
 
-                    @Override
-                    protected void updateItem(Void item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty) {
-                            setGraphic(null);
-                        } else {
-                            setGraphic(moreInfoBtn);
-                        }
-                        setAlignment(Pos.CENTER);
-                    }
-                };
+
+    private void setupActionColumns() {
+        parcelsColumn.setCellFactory(param -> new TableCell<Shipment, Void>() {
+            private final ImageView parcelsIconView = new ImageView(new Image(getClass().getResourceAsStream("/assets/parcelsIcon.png"), 16, 16, true, true));
+            private final Button parcelsBtn = new Button("", parcelsIconView);
+            {
+                parcelsBtn.setStyle("-fx-background-color: transparent; -fx-padding: 4px;");
+                parcelsBtn.setCursor(Cursor.HAND);
+                parcelsBtn.setOnAction(event -> handleViewParcels(getTableView().getItems().get(getIndex())));
+            }
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty ? null : parcelsBtn); setAlignment(Pos.CENTER);
+            }
+        });
+        moreInfoColumn.setCellFactory(param -> new TableCell<Shipment, Void>() {
+            private final ImageView moreInfoIconView = new ImageView(new Image(getClass().getResourceAsStream("/assets/moreInfoIcon.png"), 16, 16, true, true));
+            private final Button moreInfoBtn = new Button("", moreInfoIconView);
+            {
+                moreInfoBtn.setStyle("-fx-background-color: transparent; -fx-padding: 4px;");
+                moreInfoBtn.setCursor(Cursor.HAND);
+                moreInfoBtn.setOnAction(event -> handleViewTracking(getTableView().getItems().get(getIndex())));
+            }
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty ? null : moreInfoBtn); setAlignment(Pos.CENTER);
             }
         });
     }
 
     private void setupTableProperties() {
-        // Disable scrollbars and set fixed row height
-        shipmentTable.setRowFactory(tv -> {
-            TableRow<Shipment> row = new TableRow<>();
-            return row;
-        });
-
-        // Set the table to show exactly itemsPerPage rows
-        shipmentTable.setFixedCellSize(50); // Set a fixed row height
-        shipmentTable.setPrefHeight(itemsPerPage * 50 + 30); // Header height + rows
-        shipmentTable.setMaxHeight(itemsPerPage * 50 + 30);
-        shipmentTable.setMinHeight(itemsPerPage * 50 + 30);
-    }
-
-    private void updateTableData() {
-        // Calculate start and end indices for current page
-        int startIndex = (currentPage - 1) * itemsPerPage;
-        int endIndex = Math.min(startIndex + itemsPerPage, allShipments.size());
-
-        // Clear current page data
-        currentPageShipments.clear();
-
-        // Add items for current page
-        if (startIndex < allShipments.size()) {
-            currentPageShipments.addAll(allShipments.subList(startIndex, endIndex));
+        shipmentTable.setRowFactory(tv -> new TableRow<>());
+        shipmentTable.setFixedCellSize(60);
+        double headerHeight = 32;
+        Node headerNode = shipmentTable.lookup(".column-header-background");
+        if (headerNode != null && headerNode.getBoundsInLocal().getHeight() > 0) {
+            headerHeight = headerNode.getBoundsInLocal().getHeight();
         }
-
-        // Set the table items to current page data
-        shipmentTable.setItems(currentPageShipments);
+        shipmentTable.setPrefHeight(itemsPerPage * shipmentTable.getFixedCellSize() + headerHeight + 2);
+        shipmentTable.setMaxHeight(itemsPerPage * shipmentTable.getFixedCellSize() + headerHeight + 2);
+        shipmentTable.setMinHeight(itemsPerPage * shipmentTable.getFixedCellSize() + headerHeight + 2);
     }
 
-    private void updatePagination() {
-        int totalPages = (int) Math.ceil((double) allShipments.size() / itemsPerPage);
-        pageLabel.setText(String.valueOf(currentPage));
 
-        prevButton.setDisable(currentPage <= 1);
-        nextButton.setDisable(currentPage >= totalPages);
 
-        // Update table data for current page
-        updateTableData();
+    private void handleViewTracking(Shipment shipment) {
+        System.out.println("ShipmentManagementController: View tracking for shipment: " + shipment.getId()); // Good for debugging
+
+        if (this.mainViewController != null) {
+            this.mainViewController.showShipmentTrackingView(shipment);
+        } else {
+            System.err.println("Error: MainViewController reference is not set in ShipmentManagementController.");
+            System.err.println("Navigation to tracking view will not work. Ensure MainViewController calls setMainViewController().");
+        }
     }
 
     @FXML
     private void handleAddShipment() {
-        System.out.println("Add Shipment clicked");
-        // TODO: Implement add Shipment functionality
-        // This could open a dialog or navigate to an add Shipment form
-    }
+        Node backgroundNode = overlayContainer; // Use the main content area as the blur target
 
-    private void handleViewParcels(Shipment shipment) {
-        // TODO: Implement Shipment functionality
-        // This could open a dialog or navigate to an  Shipment form
-    }
+        try {
+            // Apply blur effect before doing anything else
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(new GaussianBlur(10));
+            }
 
-    private void handleViewTracking(Shipment shipment) {
-        //TODO: implement it
-    }
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/AddShipmentDialog.fxml"));
+            Parent dialogRoot = loader.load();
+            AddShipmentDialogController dialogController = loader.getController();
 
-    @FXML
-    private void handlePrevPage() {
-        if (currentPage > 1) {
-            currentPage--;
-            updatePagination();
+            Stage dialogStage = new Stage();
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.initOwner(addButton.getScene().getWindow());
+
+            // Make the stage transparent for custom styling (e.g., rounded corners)
+            dialogStage.initStyle(StageStyle.TRANSPARENT);
+
+            Scene scene = new Scene(dialogRoot);
+            // Make the scene background transparent
+            scene.setFill(null);
+            dialogStage.setScene(scene);
+
+            // Show the modal and wait for it to be closed
+            dialogStage.showAndWait();
+
+            // After the modal is closed, process the result
+            Shipment newShipment = dialogController.getNewShipment();
+            if (newShipment != null) {
+                this.addShipment(newShipment);
+                System.out.println("New shipment added: " + newShipment.getNoResi());
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            // Optionally, show an error alert to the user
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Error: Could not load the Add Shipment dialog.");
+            alert.showAndWait();
+        } finally {
+            // This block ALWAYS executes, ensuring the blur is removed
+            // whether the dialog was closed, cancelled, or an error occurred.
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(null);
+            }
         }
     }
-
-    @FXML
-    private void handleNextPage() {
-        int totalPages = (int) Math.ceil((double) allShipments.size() / itemsPerPage);
-        if (currentPage < totalPages) {
-            currentPage++;
-            updatePagination();
-        }
-    }
-
-    // Method to set Shipment list from external source
-    public void setShipmentList(List<Shipment> shipments) {
-        allShipments.clear();
-        allShipments.addAll(shipments);
-        currentPage = 1; // Reset to first page
-        updatePagination();
-    }
-
-    // Method to add a new Shipment
+    /**
+     * Adds a shipment to the main list and updates filters and pagination.
+     * This method is already in your code.
+     * @param shipment The shipment to add.
+     */
     public void addShipment(Shipment shipment) {
-        allShipments.add(shipment);
-        updatePagination();
-    }
-
-    // Method to get total number of pages
-    public int getTotalPages() {
-        return (int) Math.ceil((double) allShipments.size() / itemsPerPage);
-    }
-
-    // Method to get current page
-    public int getCurrentPage() {
-        return currentPage;
-    }
-
-    // Shipment model class
-    public static class Shipment {
-        private String id;
-        private String alamat;
-        private String tipe;
-        private String status;
-        private String tglKirim;
-        private String tglDiperbarui;
-
-        public Shipment(String id, String alamat, String tipe, String status, String tglKirim, String tglDiperbarui) {
-            this.id = id;
-            this.alamat = alamat;
-            this.tipe = tipe;
-            this.status = status;
-            this.tglKirim = tglKirim;
-            this.tglDiperbarui = tglDiperbarui;
-        }
-
-        // Getters and setters
-        public String getId() { return id; }
-        public void setId(String id) { this.id = id; }
-
-        public String getAlamat() { return alamat; }
-        public void setAlamat(String name) { this.alamat = name; }
-
-        public String getTipe() { return tipe; }
-        public void setTipe(String gender) { this.tipe = gender; }
-
-        public String getStatus() { return status; }
-        public void setStatus(String dateOfBirth) { this.status = dateOfBirth; }
-
-        public String getTglKirim() { return tglKirim; }
-        public void setTglKirim(String photoPath) { this.tglKirim = photoPath; }
-
-        public String getTglDiperbarui() { return tglDiperbarui; }
-
-        public void setTglDiperbarui(String tglDiperbarui) {
-            this.tglDiperbarui = tglDiperbarui;
+        if (shipment != null) {
+            allShipments.add(0, shipment); // Add to the beginning of the list for better visibility
+            applyFilters(); // This should re-apply filters and update pagination
         }
     }
+
+    private void handleViewParcels(Shipment shipment) { System.out.println("View parcels for shipment: " + shipment.getId()); }
+
+
+    private void setupSearchField() { searchField.setOnKeyReleased(this::handleKeyReleased); }
+    private void setupSearchIcon() {
+        searchIcon.setOnMouseClicked(this::handleSearchIconClick);
+        searchIcon.setOnMouseEntered(e -> searchIcon.setOpacity(0.8));
+        searchIcon.setOnMouseExited(e -> searchIcon.setOpacity(0.6));
+    }
+    @FXML private void handleKeyReleased(KeyEvent event) {
+        onSearchTextChanged(searchField.getText());
+        if (event.getCode().toString().equals("ENTER")) performSearch(searchField.getText());
+    }
+    @FXML private void handleSearchIconClick(MouseEvent event) { performSearch(searchField.getText()); }
+    private void onSearchTextChanged(String searchText) { applyFilters(); }
+    private void performSearch(String searchText) { System.out.println("Explicit search: " + searchText); }
+
+    private void setupClickAwayListeners() {
+        javafx.application.Platform.runLater(() -> {
+            Node rootNode = tipeFilterButton.getScene().getRoot();
+            if (rootNode != null) rootNode.addEventFilter(MouseEvent.MOUSE_CLICKED, this::handleGlobalClick);
+        });
+    }
+    private void handleGlobalClick(MouseEvent event) {
+        Node target = (Node) event.getTarget();
+        if (isTipeDropdownOpen && !isNodeOrChildOf(tipeFilterButton, target) && !isNodeOrChildOf(tipeDropdownMenu, target)) hideTipeDropdown();
+        if (isStatusDropdownOpen && !isNodeOrChildOf(statusFilterButton, target) && !isNodeOrChildOf(statusDropdownMenu, target)) hideStatusDropdown();
+    }
+    private boolean isNodeOrChildOf(Node parentNode, Node targetNode) { /* ... (no changes) ... */
+        if (targetNode == null || parentNode == null) return false;
+        if (targetNode.equals(parentNode)) return true;
+        Parent p = targetNode.getParent();
+        while (p != null) { if (p.equals(parentNode)) return true; p = p.getParent(); }
+        return false;
+    }
+
+    // MODIFIED: positionDropdown helper method
+    private void positionDropdown(Node dropdownNode, Node anchorButton, StackPane parentOverlayPane) {
+        if (anchorButton == null || parentOverlayPane == null || dropdownNode == null || anchorButton.getScene() == null) {
+            // Defer if nodes aren't ready or not in scene
+            if (anchorButton != null && anchorButton.getScene() == null) {
+                javafx.application.Platform.runLater(() -> positionDropdown(dropdownNode, anchorButton, parentOverlayPane));
+            } else {
+                System.err.println("Cannot position dropdown, critical nodes are null or anchor not in scene.");
+                // Position at default or hide if critical error
+                dropdownNode.setLayoutX(0); // Fallback position
+                dropdownNode.setLayoutY(0); // Fallback position
+            }
+            return;
+        }
+
+        Point2D anchorSceneCoords = anchorButton.localToScene(0, anchorButton.getLayoutBounds().getHeight());
+        if (anchorSceneCoords == null) {
+            System.err.println("Cannot get scene coordinates for anchorButton.");
+            return;
+        }
+        Point2D dropdownPositionInOverlay = parentOverlayPane.sceneToLocal(anchorSceneCoords);
+        if (dropdownPositionInOverlay == null) {
+            System.err.println("Cannot convert to overlayContainer's local coordinates.");
+            return;
+        }
+
+        dropdownNode.setLayoutX(dropdownPositionInOverlay.getX());
+        dropdownNode.setLayoutY(dropdownPositionInOverlay.getY() + 2); // Small offset
+    }
+
+
+    // MODIFIED: showTipeDropdown and showStatusDropdown to call positionDropdown
+    @FXML
+    private void toggleTipeDropdown() {
+        if (isStatusDropdownOpen) hideStatusDropdown();
+        if (isTipeDropdownOpen) hideTipeDropdown();
+        else showTipeDropdown();
+    }
+
+    private void showTipeDropdown() {
+        if (tipeDropdownMenu == null || tipeFilterButton == null || overlayContainer == null) {
+            System.err.println("Cannot show Tipe dropdown: critical FXML elements are null.");
+            return;
+        }
+        // Defer if button is not yet in scene for coordinate calculation
+        if (tipeFilterButton.getScene() == null) {
+            javafx.application.Platform.runLater(this::showTipeDropdown);
+            return;
+        }
+
+        positionDropdown(tipeDropdownMenu, tipeFilterButton, overlayContainer); // Position first
+        tipeDropdownMenu.setVisible(true);
+        tipeDropdownMenu.setManaged(true); // Make it participate in layout if StackPane needs
+        tipeDropdownMenu.toFront();    // Then bring to front
+
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(150), tipeDropdownMenu);
+        fadeIn.setFromValue(0.0); fadeIn.setToValue(1.0);
+        ScaleTransition scaleIn = new ScaleTransition(Duration.millis(150), tipeDropdownMenu);
+        scaleIn.setFromX(0.95); scaleIn.setFromY(0.95); scaleIn.setToX(1.0); scaleIn.setToY(1.0);
+        new ParallelTransition(fadeIn, scaleIn).play();
+        isTipeDropdownOpen = true;
+    }
+
+    private void hideTipeDropdown() {
+        // Removed positionDropdown and toFront from here
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(100), tipeDropdownMenu);
+        fadeOut.setFromValue(1.0); fadeOut.setToValue(0.0);
+        ScaleTransition scaleOut = new ScaleTransition(Duration.millis(100), tipeDropdownMenu);
+        scaleOut.setFromX(1.0); scaleOut.setFromY(1.0); scaleOut.setToX(0.95); scaleOut.setToY(0.95);
+        ParallelTransition hideTransition = new ParallelTransition(fadeOut, scaleOut);
+        hideTransition.setOnFinished(e -> {
+            tipeDropdownMenu.setVisible(false);
+            tipeDropdownMenu.setManaged(false);
+        });
+        hideTransition.play();
+        isTipeDropdownOpen = false;
+    }
+
+    @FXML
+    private void toggleStatusDropdown() {
+        if (isTipeDropdownOpen) hideTipeDropdown();
+        if (isStatusDropdownOpen) hideStatusDropdown();
+        else showStatusDropdown();
+    }
+
+    private void showStatusDropdown() {
+        if (statusDropdownMenu == null || statusFilterButton == null || overlayContainer == null) {
+            System.err.println("Cannot show Status dropdown: critical FXML elements are null.");
+            return;
+        }
+        // Defer if button is not yet in scene for coordinate calculation
+        if (statusFilterButton.getScene() == null) {
+            javafx.application.Platform.runLater(this::showStatusDropdown);
+            return;
+        }
+
+        positionDropdown(statusDropdownMenu, statusFilterButton, overlayContainer); // Position first
+        statusDropdownMenu.setVisible(true);
+        statusDropdownMenu.setManaged(true);
+        statusDropdownMenu.toFront();   // Then bring to front
+
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(150), statusDropdownMenu);
+        fadeIn.setFromValue(0.0); fadeIn.setToValue(1.0);
+        ScaleTransition scaleIn = new ScaleTransition(Duration.millis(150), statusDropdownMenu);
+        scaleIn.setFromX(0.95); scaleIn.setFromY(0.95); scaleIn.setToX(1.0); scaleIn.setToY(1.0);
+        new ParallelTransition(fadeIn, scaleIn).play();
+        isStatusDropdownOpen = true;
+    }
+
+    private void hideStatusDropdown() {
+        // Removed positionDropdown and toFront from here
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(100), statusDropdownMenu);
+        fadeOut.setFromValue(1.0); fadeOut.setToValue(0.0);
+        ScaleTransition scaleOut = new ScaleTransition(Duration.millis(100), statusDropdownMenu);
+        scaleOut.setFromX(1.0); scaleOut.setFromY(1.0); scaleOut.setToX(0.95); scaleOut.setToY(0.95);
+        ParallelTransition hideTransition = new ParallelTransition(fadeOut, scaleOut);
+        hideTransition.setOnFinished(e -> {
+            statusDropdownMenu.setVisible(false);
+            statusDropdownMenu.setManaged(false);
+        });
+        hideTransition.play();
+        isStatusDropdownOpen = false;
+    }
+
+    // MODIFIED: Click handlers for Tipe dropdown
+    @FXML private void onTipeAllClicked(MouseEvent event) { updateTipeSelection("Semua tipe"); hideTipeDropdown(); applyFilters(); }
+    @FXML private void onTipeDomestikClicked(MouseEvent event) { updateTipeSelection("Domestik"); hideTipeDropdown(); applyFilters(); }    // Was onTipeRegularClicked
+    @FXML private void onTipeInternasionalClicked(MouseEvent event) { updateTipeSelection("Internasional"); hideTipeDropdown(); applyFilters(); } // Was onTipeExpressClicked
+    // Remove onTipeSameDayClicked if "Same Day" option is removed from FXML
+
+    // MODIFIED: Click handlers for Status dropdown (add new ones, remove old ones not in FXML)
+    @FXML private void onStatusAllClicked(MouseEvent event) { updateStatusSelection("Semua status"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusMenungguKonfirmasiClicked(MouseEvent event) { updateStatusSelection("Menunggu Konfirmasi"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusDiprosesClicked(MouseEvent event) { updateStatusSelection("Diproses"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusMenungguKurirClicked(MouseEvent event) { updateStatusSelection("Menunggu Kurir"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusDikirimClicked(MouseEvent event) { updateStatusSelection("Dikirim"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusTibaDiTujuanClicked(MouseEvent event) { updateStatusSelection("Tiba di Tujuan"); hideStatusDropdown(); applyFilters(); }
+    @FXML private void onStatusGagalClicked(MouseEvent event) { updateStatusSelection("Gagal"); hideStatusDropdown(); applyFilters(); }
+    // Remove onStatusPendingClicked, onStatusInTransitClicked, etc. if those options are removed from FXML
+
+    // MODIFIED: updateTipeSelection to reflect new options
+    private void updateTipeSelection(String selectedOption) {
+        selectedTipeFilter = selectedOption;
+        tipeFilterButton.setText(selectedOption);
+        // Ensure all @FXML HBox options are non-null before using Stream
+        // Add null checks or ensure FXML IDs match controller fields.
+        // For this example, assuming tipeAllOption, tipeDomestikOption, tipeInternasionalOption are valid.
+        Stream.of(tipeAllOption, tipeDomestikOption, tipeInternasionalOption) // Removed tipeRegularOption, tipeExpressOption, tipeSameDayOption
+                .filter(java.util.Objects::nonNull)
+                .forEach(opt -> removeStyleClass(opt, "selected"));
+
+        if ("Semua tipe".equals(selectedOption) && tipeAllOption != null) addStyleClass(tipeAllOption, "selected");
+        else if ("Domestik".equals(selectedOption) && tipeDomestikOption != null) addStyleClass(tipeDomestikOption, "selected");
+        else if ("Internasional".equals(selectedOption) && tipeInternasionalOption != null) addStyleClass(tipeInternasionalOption, "selected");
+    }
+
+    // MODIFIED: updateStatusSelection to reflect new options
+    private void updateStatusSelection(String selectedOption) {
+        selectedStatusFilter = selectedOption;
+        statusFilterButton.setText(selectedOption);
+        Stream.of(statusAllOption, statusMenungguKonfirmasiOption, statusDiprosesOption, statusMenungguKurirOption,
+                        statusDikirimOption, statusTibaDiTujuanOption, statusGagalOption) // Add all new status FXML HBox IDs
+                .filter(java.util.Objects::nonNull)
+                .forEach(opt -> removeStyleClass(opt, "selected"));
+
+        if ("Semua status".equals(selectedOption) && statusAllOption != null) addStyleClass(statusAllOption, "selected");
+        else if ("Menunggu Konfirmasi".equals(selectedOption) && statusMenungguKonfirmasiOption != null) addStyleClass(statusMenungguKonfirmasiOption, "selected");
+        else if ("Diproses".equals(selectedOption) && statusDiprosesOption != null) addStyleClass(statusDiprosesOption, "selected");
+        else if ("Menunggu Kurir".equals(selectedOption) && statusMenungguKurirOption != null) addStyleClass(statusMenungguKurirOption, "selected");
+        else if ("Dikirim".equals(selectedOption) && statusDikirimOption != null) addStyleClass(statusDikirimOption, "selected");
+        else if ("Tiba di Tujuan".equals(selectedOption) && statusTibaDiTujuanOption != null) addStyleClass(statusTibaDiTujuanOption, "selected");
+        else if ("Gagal".equals(selectedOption) && statusGagalOption != null) addStyleClass(statusGagalOption, "selected");
+    }
+
+
+    private void addStyleClass(Node node, String styleClass) { /* ... (no changes) ... */
+        if (node != null && !node.getStyleClass().contains(styleClass)) node.getStyleClass().add(styleClass);
+    }
+
+    private void removeStyleClass(Node node, String styleClass) { /* ... (no changes) ... */
+        if (node != null) node.getStyleClass().remove(styleClass);
+    }
+
+    private void applyFilters() {
+        String searchText = searchField.getText() != null ? searchField.getText().toLowerCase().trim() : "";
+
+        Predicate<Shipment> combinedFilter = shipment -> {
+            boolean tipeMatch = selectedTipeFilter.equals("Semua tipe") ||
+                    (shipment.getType() != null && shipment.getType().getDisplayName().equalsIgnoreCase(selectedTipeFilter));
+
+            boolean statusMatch = selectedStatusFilter.equals("Semua status") ||
+                    (shipment.getStatus() != null && shipment.getStatus().getDisplayName().equalsIgnoreCase(selectedStatusFilter));
+
+            boolean searchMatch = searchText.isEmpty() ||
+                    (shipment.getId().toLowerCase().contains(searchText)) ||
+                    (Integer.toString(shipment.getNoResi()).contains(searchText)) ||
+                    (shipment.getDestination().toLowerCase().contains(searchText)) ||
+                    (shipment.getRecipientName().toLowerCase().contains(searchText));
+
+            return tipeMatch && statusMatch && searchMatch;
+        };
+
+        filteredShipments.setPredicate(combinedFilter);
+        setupPagination();
+    }
+
+    public void setShipmentList(List<Shipment> shipments) { /* ... (no changes) ... */
+        allShipments.clear(); allShipments.addAll(shipments);
+        currentPage = 1;
+        applyFilters();
+    }
+
+
+
 }

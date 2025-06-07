@@ -1,6 +1,7 @@
 package com.labpro.datastore;
 
-import java.util.ArrayList;
+import java.io.File;
+import java.util.ArrayList; // SOLUSI 2: Menambahkan import yang hilang
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,14 +19,14 @@ import com.labpro.repository.BaseRepository;
 public class DataStore {
 
     private static final DataStore instance = new DataStore();
-    private Map<Class<? extends Model>, BaseRepository<? extends Model>> repositories; // Perbaikan tipe generic
+    private Map<Class<? extends Model>, BaseRepository<? extends Model>> repositories;
     private String basePath;
-    private String format;
+    private String defaultFormat;
 
     private DataStore() {
         this.repositories = new HashMap<>();
-        this.basePath = "app/src/main/data";
-        this.format = "json";
+        this.basePath = "app/src/main/data/";
+        this.defaultFormat = "json";
     }
 
     public static DataStore getInstance() {
@@ -113,18 +114,36 @@ public class DataStore {
     }
 
     public void setBasePath(String path) {
-        this.basePath = path;
+        if (path != null && !path.trim().isEmpty()) {
+            this.basePath = path.trim();
+            if (!this.basePath.endsWith(File.separator)) {
+                this.basePath += File.separator;
+            }
+            // Buat direktori jika belum ada
+            File dataDir = new File(this.basePath);
+            if (!dataDir.exists()) {
+                dataDir.mkdirs();
+            }
+        } else {
+            System.err.println("Base path tidak valid, menggunakan path default.");
+        }
     }
-
-    public void setFormat(String format) {
-        this.format = format;
-    }
-
+    
     public String getBasePath() {
         return this.basePath;
     }
 
-    public String getFormat() {
-        return this.format;
+    public void setDefaultFormat(String format) {
+        if ("json".equalsIgnoreCase(format) || "xml".equalsIgnoreCase(format)) {
+            this.defaultFormat = format.toLowerCase();
+            this.defaultFormat = format.toLowerCase(); // SOLUSI 1: Menggunakan nama variabel yang benar
+        } else {
+            System.err.println("Format default tidak valid, harus 'json' atau 'xml'. Menggunakan default saat ini: " + this.defaultFormat);
+            System.err.println("Format default tidak valid, harus 'json' atau 'xml'. Menggunakan default saat ini: " + this.defaultFormat); // SOLUSI 1
+        }
+    }
+
+    public String getDefaultFormat() { // Mengganti nama method getFormat menjadi getDefaultFormat
+        return this.defaultFormat;
     }
 }

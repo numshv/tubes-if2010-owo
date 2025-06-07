@@ -20,6 +20,15 @@ import com.labpro.model.enums.ParcelStatus;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
 
+@JsonTypeInfo(
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.PROPERTY,
+    property = "type" // Properti di JSON untuk menyimpan info tipe
+)
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = DomesticShipment.class, name = "DOMESTIC"),
+    @JsonSubTypes.Type(value = InternationalShipment.class, name = "INTERNATIONAL")
+})
 public abstract class Shipment implements Model {
 
     protected String id;

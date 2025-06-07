@@ -14,12 +14,14 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.labpro.exception.DataStoreException;
 import com.labpro.model.base.Model;
 
-public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> {
+public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> { // Perbaikan: Menggunakan generic T dari interface
 
     private final ObjectMapper objectMapper;
     private final Class<T> entityClass;
 
+
     public JsonDataStoreAdapter(Class<T> entityClass) {
+
         this.entityClass = entityClass;
         this.objectMapper = new ObjectMapper();
         this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
@@ -28,22 +30,23 @@ public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T
     }
 
     @Override
-    public List<T> read(String filePath) throws DataStoreException {
+    public List<T> read(String filePath) throws DataStoreException { // Ditambahkan throws DataStoreException
         File file = new File(filePath);
 
         if (!file.exists()) {
             try {
+
                 File parentDir = file.getParentFile();
                 if (parentDir != null && !parentDir.exists()) {
                     Files.createDirectories(parentDir.toPath());
                 }
                 Files.write(Paths.get(filePath), "<ArrayList/>".getBytes());
+
             } catch (IOException e) {
                 throw new DataStoreException("Failed to create new data file: " + filePath, e);
             }
             return Collections.emptyList();
         }
-
         if (file.length() == 0) {
             return Collections.emptyList();
         }
@@ -52,16 +55,22 @@ public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T
             List<T> result = objectMapper.readValue(file, objectMapper.getTypeFactory().constructCollectionType(List.class, entityClass));
             return result == null ? Collections.emptyList() : result;
         } catch (JsonProcessingException e) {
-            throw new DataStoreException("Error parsing XML data from file: " + filePath + ". File content may be invalid or not match expected structure.", e);
+            throw new DataStoreException("Error parsing JSON data from file: " + filePath + ". File content may be invalid or not match expected structure.", e);
         } catch (IOException e) {
-            throw new DataStoreException("Error reading XML data file: " + filePath, e);
+            throw new DataStoreException("Error reading JSON data file: " + filePath, e);
         }
     }
 
     @Override
-    public void write(String filePath, List<T> data) throws DataStoreException {
+    public void write(String filePath, List<T> data) throws DataStoreException { // Ditambahkan throws DataStoreException
         try {
-            objectMapper.writeValue(new File(filePath), data);
+            // Pastikan direktori ada sebelum menulis file
+            File file = new File(filePath);
+            File parentDir = file.getParentFile();
+            if (parentDir != null && !parentDir.exists()) {
+                parentDir.mkdirs();
+            }
+            objectMapper.writeValue(file, data);
         } catch (IOException e) {
             throw new DataStoreException("Failed to write to file: " + filePath, e);
         }
@@ -76,5 +85,7 @@ public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T
     public boolean validateData(List<T> data) {
         return data != null;
     }
+
     // implement a more thorough validation
 }
+
