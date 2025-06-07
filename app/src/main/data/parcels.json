@@ -27,7 +27,7 @@
   },
   "weight" : 2.0,
   "itemType" : "Pakaian",
-  "status" : "WAITING_COURIER"
+  "status" : "REGISTERED"
 }, {
   "id" : "parcel-04",
   "dimensions" : {
@@ -37,5 +37,5 @@
   },
   "weight" : 5.5,
   "itemType" : "Furnitur",
-  "status" : "SHIPPED"
+  "status" : "REGISTERED"
 } ]

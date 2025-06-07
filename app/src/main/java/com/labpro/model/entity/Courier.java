@@ -59,6 +59,12 @@ public class Courier implements Model, SoftDeletable {
         return this.id;
     }
 
+    @Override
+    public void initializeObject() {
+        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
+        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+    }
+
     public String getName() {
         return this.name;
     }

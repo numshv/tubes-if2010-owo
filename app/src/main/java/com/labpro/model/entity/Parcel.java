@@ -48,6 +48,11 @@ public class Parcel implements Model {
         return "PC" + paddedSequence;
     }
 
+    @Override
+    public void initializeObject() {
+        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
+        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+    }
     // Properti untuk JSON serialization/deserialization
     @JsonProperty("associatedShipment")
     public AssociatedShipmentInfo getAssociatedShipmentInfo() {

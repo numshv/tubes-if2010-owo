@@ -4,6 +4,7 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.labpro.exception.LogisticsException;
@@ -11,7 +12,6 @@ import com.labpro.exception.ValidationException;
 import com.labpro.model.base.Model;
 import com.labpro.model.enums.UserRole;
 
-@JsonIgnoreProperties(ignoreUnknown = true) // Ignore unknown properties during deserialization
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.PROPERTY,
@@ -22,11 +22,13 @@ import com.labpro.model.enums.UserRole;
     @JsonSubTypes.Type(value = AdminUser.class, name = "ADMIN"),
     @JsonSubTypes.Type(value = CourierUser.class, name = "COURIER")
 })
+
+@JsonIgnoreProperties(ignoreUnknown = true) // Ignore unknown properties during deserialization
 public abstract class User implements Model {
 
     protected String id;
     protected String username;
-    @JsonIgnore
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     protected UserRole role;
     @JsonIgnore // Tidak disimpan di JSON asli
     protected boolean isActive;
@@ -91,6 +93,10 @@ public abstract class User implements Model {
         }
         String paddedSequence = String.format("%4s", sequencePart).replace(' ', '0');
         return "US" + paddedSequence;
+    }
+
+    @Override
+    public void initializeObject() {
     }
 
     @Override

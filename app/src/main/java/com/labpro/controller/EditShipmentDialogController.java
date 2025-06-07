@@ -1,7 +1,11 @@
 package com.labpro.controller; // Sesuaikan dengan paket Anda
 
+import com.labpro.datastore.DataStore;
 import com.labpro.exception.ShipmentException;
 import com.labpro.model.entity.*;
+import com.labpro.repository.CourierRepository;
+import com.labpro.repository.ParcelRepository;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -48,9 +52,9 @@ public class EditShipmentDialogController implements Initializable {
     private Shipment shipmentBeingEdited;
     private boolean saveClicked = false;
 
-    private final ObservableList<Parcel> availableParcels = FXCollections.observableArrayList();
-    private final ObservableList<Parcel> selectedParcelsData = FXCollections.observableArrayList();
-    private final ObservableList<Courier> availableCouriers = FXCollections.observableArrayList();
+    private ObservableList<Parcel> availableParcels = FXCollections.observableArrayList();
+    private ObservableList<Parcel> selectedParcelsData = FXCollections.observableArrayList();
+    private ObservableList<Courier> availableCouriers = FXCollections.observableArrayList();
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -65,6 +69,23 @@ public class EditShipmentDialogController implements Initializable {
                 chooseParcelComboBox.getSelectionModel().clearSelection();
             }
         });
+        try{
+            DataStore datastore = DataStore.getInstance();
+            CourierRepository courierRepository = (CourierRepository) datastore.getRepository(Courier.class);
+            ParcelRepository parcelRepository = (ParcelRepository) datastore.getRepository(Parcel.class);
+            List<Courier> couriers = courierRepository.findActive();
+            List<Parcel> parcels = parcelRepository.findUnassigned();
+
+            setAvailableData(couriers, parcels);
+        }catch (Exception e){}
+    }
+
+    public void setAvailableData(List<Courier> couriers, List<Parcel> unassignedParcels) {
+        this.availableCouriers.setAll(couriers);
+        courierComboBox.setItems(this.availableCouriers);
+
+        this.availableParcels.setAll(unassignedParcels);
+        chooseParcelComboBox.setItems(this.availableParcels);
     }
 
     public void setShipmentToEdit(Shipment shipment, List<Courier> allCouriers, List<Parcel> allUnassignedParcels) {
@@ -84,9 +105,9 @@ public class EditShipmentDialogController implements Initializable {
         for (Parcel p : selectedParcelsData) {
             addParcelToSelectedUI(p);
         }
-        this.availableParcels.clear();
-        this.availableParcels.addAll(allUnassignedParcels);
-        this.availableParcels.addAll(shipment.getParcels());
+        // this.availableParcels.clear();
+        // this.availableParcels.addAll(allUnassignedParcels);
+        // this.availableParcels.addAll(shipment.getParcels());
         chooseParcelComboBox.setItems(this.availableParcels);
     }
 

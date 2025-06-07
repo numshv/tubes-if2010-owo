@@ -36,6 +36,12 @@ public class InternationalShipment extends Shipment {
         return this.countryCode;
     }
 
+    @Override
+    public void initializeObject() {
+        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
+        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+    }
+
     public void setCountryCode(String countryCode) {
         if (countryCode == null || countryCode.trim().isEmpty()) {
             throw new IllegalArgumentException("Country code cannot be set to null or empty.");

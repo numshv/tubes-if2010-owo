@@ -33,41 +33,14 @@
   "isActive" : true
 }, {
   "id" : "CR0004",
-  "name" : "Jarwo",
-  "gender" : "MALE",
-  "photoPath" : "/images/default-avatar.png",
-  "birthDate" : "2025-06-01",
-  "deletedAt" : "2025-06-07T20:51:46.3158692",
-  "user" : {
-    "role" : "COURIER",
-    "id" : "US0001",
-    "username" : "dontol",
-    "role" : "COURIER"
-  },
-  "isActive" : false
-}, {
-  "id" : "CR0005",
-  "name" : "blonde",
+  "name" : "dontol1",
   "gender" : "MALE",
   "photoPath" : "/images/default-avatar.png",
   "birthDate" : "2025-06-02",
   "user" : {
     "role" : "COURIER",
     "id" : "US0001",
-    "username" : "hidup_blonde",
-    "role" : "COURIER"
-  },
-  "isActive" : true
-}, {
-  "id" : "CR0006",
-  "name" : "gus jafar",
-  "gender" : "MALE",
-  "photoPath" : "/images/default-avatar.png",
-  "birthDate" : "2025-06-01",
-  "user" : {
-    "role" : "COURIER",
-    "id" : "US0001",
-    "username" : "seperti_ini",
+    "username" : "ireng",
     "role" : "COURIER"
   },
   "isActive" : true

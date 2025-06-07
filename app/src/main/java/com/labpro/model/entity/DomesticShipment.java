@@ -49,6 +49,12 @@ public class DomesticShipment extends Shipment {
     }
 
     @Override
+    public void initializeObject() {
+        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
+        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+    }
+
+    @Override
     public void validate() throws ShipmentException {
         super.validate(); // Panggil validasi dari kelas Shipment (superclass)
         

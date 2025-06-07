@@ -6,6 +6,8 @@ public interface Model {
 
     public String getId();
 
+    public void initializeObject();
+
     @Override
     public boolean equals(Object obj);
 
