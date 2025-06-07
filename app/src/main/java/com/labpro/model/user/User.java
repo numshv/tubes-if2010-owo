@@ -2,13 +2,10 @@ package com.labpro.model.user;
 
 import java.util.Objects;
 
-<<<<<<< Updated upstream
-=======
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
->>>>>>> Stashed changes
 import com.labpro.exception.LogisticsException;
 import com.labpro.exception.ValidationException;
 import com.labpro.model.base.Model;
@@ -29,10 +26,7 @@ public abstract class User implements Model {
 
     protected String id;
     protected String username;
-<<<<<<< Updated upstream
-=======
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
->>>>>>> Stashed changes
     protected UserRole role;
     protected boolean isActive;
 

@@ -79,21 +79,6 @@ public class Parcel implements Model {
         this.id = id.trim();
     }
 
-
-    public void setAssociatedShipment(Shipment shipment) {
-        this.associatedShipment = shipment;
-    }
-
-<<<<<<< Updated upstream
-=======
-    public void setId(String id) {
-        if (id == null || id.trim().isEmpty()) {
-            throw new IllegalArgumentException("Parcel ID cannot be null or empty.");
-        }
-        this.id = id.trim();
-    }
-
-
     public void setAssociatedShipment(Shipment shipment) {
         this.associatedShipment = shipment;
         this.shipmentId = shipment.id;
@@ -104,7 +89,6 @@ public class Parcel implements Model {
         this.associatedShipment = DataStore.getInstance().getRepository(Shipment.class).findById(this.shipmentId).orElse(null);
     }
 
->>>>>>> Stashed changes
     public void updateStatus(ParcelStatus status) {
 		if (status == null) {
 			throw new IllegalArgumentException("Status cannot be null");

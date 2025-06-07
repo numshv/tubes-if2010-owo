@@ -5,14 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-<<<<<<< Updated upstream
-=======
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.labpro.datastore.DataStore;
->>>>>>> Stashed changes
 import com.labpro.exception.ParcelException;
 import com.labpro.exception.ShipmentException;
 import com.labpro.model.base.Model;
@@ -34,10 +31,7 @@ public abstract class Shipment implements Model {
     protected String id;
     protected String destination;
     protected int noResi; // Atribut noResi
-<<<<<<< Updated upstream
-=======
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
->>>>>>> Stashed changes
     protected ShipmentType type;
     protected ShipmentStatus status;
     protected LocalDateTime createdDate;

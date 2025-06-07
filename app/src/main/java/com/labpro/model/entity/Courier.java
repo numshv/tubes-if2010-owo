@@ -4,12 +4,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-<<<<<<< Updated upstream
-=======
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.labpro.datastore.DataStore;
->>>>>>> Stashed changes
+
 import com.labpro.exception.CourierException;
 import com.labpro.model.base.Model;
 import com.labpro.model.base.SoftDeletable;
@@ -26,13 +24,6 @@ public class Courier implements Model, SoftDeletable {
     private LocalDateTime deletedAt;
     private static long courierEntityIdSequence = 0;
 
-<<<<<<< Updated upstream
-    /**
-     * Generates the next ID for a Courier entity.
-     * Format: CRXXXX (where XXXX is a 4-digit base-36 number).
-     * @return The generated courier entity ID.
-     */
-=======
     @JsonProperty("isActive")
     private boolean isActive;
 
@@ -40,7 +31,6 @@ public class Courier implements Model, SoftDeletable {
     @JsonIgnore
     private User user;
 
->>>>>>> Stashed changes
     private static synchronized String generateNextCourierEntityId() {
         courierEntityIdSequence++;
         String sequencePart = Long.toString(courierEntityIdSequence, 36).toUpperCase();
@@ -68,18 +58,6 @@ public class Courier implements Model, SoftDeletable {
         this.validate();
     }
 
-<<<<<<< Updated upstream
-    // This method was present but empty and not standard for ID generation.
-    // It's replaced by generateNextCourierEntityId() and direct assignment in constructor.
-    // private static String generateId() {
-    // return "";
-    // }
-
-	@Override
-	public String getId() {
-		return this.id;
-	}
-=======
     @Override
     public void initializeObject(){
         this.user = DataStore.getInstance().getRepository(User.class).findById(this.userId).orElse(null);
@@ -89,7 +67,6 @@ public class Courier implements Model, SoftDeletable {
     public String getId() {
         return this.id;
     }
->>>>>>> Stashed changes
 
     public String getName() {
         return this.name;
