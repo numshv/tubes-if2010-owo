@@ -6,8 +6,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 import com.labpro.datastore.DataStore;
+import com.labpro.dto.ShipmentDTO;
 import com.labpro.exception.ShipmentException;
 import com.labpro.repository.CourierRepository;
 import com.labpro.repository.ParcelRepository;
@@ -60,7 +62,7 @@ public class AddShipmentDialogController implements Initializable {
     @FXML private FlowPane selectedParcelsFlowPane;
     @FXML private ComboBox<Parcel> chooseParcelComboBox; // Untuk memilih parcel yang akan ditambahkan
     @FXML private Button addButtonDialog;
-    private Shipment newShipment = null;
+    private ShipmentDTO newShipment = null;
     @FXML private AnchorPane dialogRoot;
 
     // Untuk menyimpan data parcel yang tersedia untuk dipilih
@@ -115,7 +117,6 @@ public class AddShipmentDialogController implements Initializable {
             }
         });
 
-        // Konfigurasi bagaimana objek Parcel ditampilkan di ComboBox
         chooseParcelComboBox.setConverter(new StringConverter<Parcel>() {
             @Override
             public String toString(Parcel parcel) {
@@ -127,7 +128,6 @@ public class AddShipmentDialogController implements Initializable {
             }
         });
 
-        // Listener untuk ComboBox pilih parcel
         chooseParcelComboBox.setOnAction(event -> {
             Parcel selected = chooseParcelComboBox.getSelectionModel().getSelectedItem();
             if (selected != null) {
@@ -137,27 +137,17 @@ public class AddShipmentDialogController implements Initializable {
             }
         });
 
-        // DUMMY
-        try{
-            DataStore datastore = DataStore.getInstance();
-            CourierRepository courierRepository = (CourierRepository) datastore.getRepository(Courier.class);
-            ParcelRepository parcelRepository = (ParcelRepository) datastore.getRepository(Parcel.class);
-            List<Courier> couriers = courierRepository.findActive();
-            List<Parcel> parcels = parcelRepository.findUnassigned();
-
-            setAvailableData(couriers, parcels);
-        }catch (Exception e){}
     }
 
     public void setAvailableData(List<Courier> couriers, List<Parcel> unassignedParcels) {
         this.availableCouriers.setAll(couriers);
         courierComboBox.setItems(this.availableCouriers);
 
-        this.availableParcels.setAll(unassignedParcels);
+        this.availableParcels.setAll(new ArrayList<>(unassignedParcels));
         chooseParcelComboBox.setItems(this.availableParcels);
     }
 
-    public Shipment getNewShipment() {
+    public ShipmentDTO getNewShipment() {
         return this.newShipment;
     }
 
@@ -228,20 +218,37 @@ public class AddShipmentDialogController implements Initializable {
                 ShipmentType type = tipeComboBox.getValue();
                 Courier assignedCourier = courierComboBox.getValue();
 
-                Shipment shipment;
-                if (type == ShipmentType.DOMESTIC) {
-                    shipment = new DomesticShipment(destination, senderName, senderPhone, recipientName, recipientPhone, shipmentCode);
-                } else {
-                    shipment = new InternationalShipment(destination, senderName, senderPhone, recipientName, recipientPhone, shipmentCode);
-                }
+                List<String> selectedParcelIds = selectedParcels.stream()
+                        .map(Parcel::getId)
+                        .collect(Collectors.toList());
 
-                for (Parcel p : selectedParcels) {
-                    shipment.addParcel(p);
-                }
-                shipment.assignCourier(assignedCourier);
+                this.newShipment = new ShipmentDTO(
+                        destination,
+                        type,
+                        senderName,
+                        senderPhone,
+                        recipientName,
+                        recipientPhone,
+                        selectedParcelIds,
+                        shipmentCode,
+                        assignedCourier.getId()
+                );
+                closeModal(event);
 
-                this.newShipment = shipment; // Simpan hasil
-                closeModal(event); // Tutup dialog utama
+//                Shipment shipment;
+//                if (type == ShipmentType.DOMESTIC) {
+//                    shipment = new DomesticShipment(destination, senderName, senderPhone, recipientName, recipientPhone, shipmentCode);
+//                } else {
+//                    shipment = new InternationalShipment(destination, senderName, senderPhone, recipientName, recipientPhone, shipmentCode);
+//                }
+//
+//                for (Parcel p : selectedParcels) {
+//                    shipment.addParcel(p);
+//                }
+//                shipment.assignCourier(assignedCourier);
+//
+//                this.newShipment = shipment; // Simpan hasil
+//                closeModal(event); // Tutup dialog utama
             } else {
                 System.out.println("Shipment addition cancelled by user.");
             }
@@ -249,9 +256,6 @@ public class AddShipmentDialogController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
             showAlert(Alert.AlertType.ERROR, "Error", "Failed to load confirmation dialog.");
-        } catch (ShipmentException e) {
-            e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Creation Error", "Failed to create shipment: " + e.getMessage());
         }
     }
 

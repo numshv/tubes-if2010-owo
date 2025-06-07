@@ -2,6 +2,7 @@ package com.labpro.model.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -28,6 +29,10 @@ public class Courier implements Model, SoftDeletable {
     private boolean isActive;
 
     private User user;
+
+    private List<String> shipmentIds;
+    @JsonIgnore
+    private List<Shipment> shipments;
 
     private static synchronized String generateNextCourierEntityId() {
         courierEntityIdSequence++;

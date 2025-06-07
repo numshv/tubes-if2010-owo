@@ -9,12 +9,19 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import com.labpro.datastore.DataStore;
+import com.labpro.dto.ShipmentDTO;
+import com.labpro.model.entity.Courier;
+import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
+import com.labpro.repository.ShipmentSearcher;
+import com.labpro.repository.SearchCriteria;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
 import com.labpro.repository.ShipmentRepository;
 import com.labpro.service.threading.Clock;
 
+import com.labpro.util.Page;
+import com.labpro.util.Pageable;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
@@ -95,23 +102,31 @@ public class ShipmentManagementController implements Initializable {
     @FXML private PaginationController paginationControlController;
 
     private MainViewController mainViewController;
+    private ShipmentController shipmentController;
+    private CourierController courierController;
+    private ParcelController parcelController;
 
     private boolean isTipeDropdownOpen = false;
     private boolean isStatusDropdownOpen = false;
     private String selectedTipeFilter = "Semua tipe";
     private String selectedStatusFilter = "Semua status";
 
-    private ObservableList<Shipment> allShipments;
-    private FilteredList<Shipment> filteredShipments;
-    private ObservableList<Shipment> currentPageShipments;
+    private final ObservableList<Shipment> masterData = FXCollections.observableArrayList();
+    private FilteredList<Shipment> filteredData;
+
     private int currentPage = 1;
     private final int itemsPerPage = 5;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        this.shipmentController = new ShipmentController();
+        this.courierController = new CourierController();
+        this.parcelController = new ParcelController();
+
+        this.filteredData = new FilteredList<>(masterData, p -> true);
+
         setupClock();
         navbar.setClip(null);
-        setupData();
         setupTableColumns();
         setupTableProperties();
 
@@ -148,6 +163,7 @@ public class ShipmentManagementController implements Initializable {
         });
         updateTipeSelection(selectedTipeFilter); // This will now use new options
         updateStatusSelection(selectedStatusFilter); // This will now use new options
+        loadAndDisplayData();
     }
 
     private void setupClock() {
@@ -159,20 +175,25 @@ public class ShipmentManagementController implements Initializable {
     }
 
     private void setupPagination() {
-        int totalPages = (int) Math.ceil((double) allShipments.size() / itemsPerPage);
+        int totalPages = (int) Math.ceil((double) filteredData.size() / itemsPerPage);
         totalPages = Math.max(totalPages, 1);
 
-        paginationControlController.updatePaging(totalPages, 1);
+        int currentPageNow = paginationControlController.getCurrentPage();
+        if (currentPageNow > totalPages) {
+            currentPageNow = totalPages;
+        }
+
+        paginationControlController.updatePaging(totalPages, currentPageNow);
         paginationControlController.setOnPageChange(newPage -> updateTablePage(newPage, itemsPerPage));
-        updateTablePage(1, itemsPerPage);
+        updateTablePage(currentPageNow, itemsPerPage); // Tampilkan halaman yang sudah disesuaikan
     }
 
     private void updateTablePage(int page, int itemsPerPage) {
         int fromIndex = (page - 1) * itemsPerPage;
-        int toIndex = Math.min(fromIndex + itemsPerPage, allShipments.size());
+        int toIndex = Math.min(fromIndex + itemsPerPage, filteredData.size());
 
-        if (fromIndex < allShipments.size()) {
-            shipmentTable.setItems(FXCollections.observableArrayList(allShipments.subList(fromIndex, toIndex)));
+        if (fromIndex < filteredData.size()) {
+            shipmentTable.setItems(FXCollections.observableArrayList(filteredData.subList(fromIndex, toIndex)));
         } else {
             shipmentTable.setItems(FXCollections.emptyObservableList());
         }
@@ -183,17 +204,17 @@ public class ShipmentManagementController implements Initializable {
         this.mainViewController = mainViewController;
     }
 
-    private void setupData() {
-        allShipments = FXCollections.observableArrayList();
-        try {
-            DataStore datastore = DataStore.getInstance();
-            ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
-            allShipments.addAll(repository.getEntities());
-        } catch (Exception e) {
-            e.printStackTrace(); // Handle error pembuatan data dummy
-        }
-        filteredShipments = new FilteredList<>(allShipments, s -> true);
-    }
+//    private void setupData() {
+//        allShipments = FXCollections.observableArrayList();
+//        try {
+//            DataStore datastore = DataStore.getInstance();
+//            ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
+//            allShipments.addAll(repository.getEntities());
+//        } catch (Exception e) {
+//            e.printStackTrace(); // Handle error pembuatan data dummy
+//        }
+//        filteredShipments = new FilteredList<>(allShipments, s -> true);
+//    }
 
     private String getStatusStyleClass(String status) {
         if (status == null) return "status-default";
@@ -351,69 +372,69 @@ public class ShipmentManagementController implements Initializable {
 
     @FXML
     private void handleAddShipment() {
-        Node backgroundNode = overlayContainer; // Use the main content area as the blur target
-
+        Node backgroundNode = overlayContainer; // Gunakan StackPane sebagai target blur
         try {
-            // Apply blur effect before doing anything else
             if (backgroundNode != null) {
                 backgroundNode.setEffect(new GaussianBlur(10));
             }
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/AddShipmentDialog.fxml"));
             Parent dialogRoot = loader.load();
+
             AddShipmentDialogController dialogController = loader.getController();
+
+            List<Courier> activeCouriers = courierController.getAvailableCouriers(); // Asumsi metode ini ada
+            List<Parcel> unassignedParcels = parcelController.getUnassignedParcels(); // Asumsi metode ini ada
+            dialogController.setAvailableData(activeCouriers, unassignedParcels);
 
             Stage dialogStage = new Stage();
             dialogStage.initModality(Modality.APPLICATION_MODAL);
             dialogStage.initOwner(addButton.getScene().getWindow());
-
-            // Make the stage transparent for custom styling (e.g., rounded corners)
             dialogStage.initStyle(StageStyle.TRANSPARENT);
 
             Scene scene = new Scene(dialogRoot);
-            // Make the scene background transparent
             scene.setFill(null);
             dialogStage.setScene(scene);
 
-            // Show the modal and wait for it to be closed
             dialogStage.showAndWait();
 
-            // After the modal is closed, process the result
-            Shipment newShipment = dialogController.getNewShipment();
+            ShipmentDTO newShipment = dialogController.getNewShipment();
+            System.out.println(newShipment);
             if (newShipment != null) {
-                this.addShipment(newShipment);
-                System.out.println("New shipment added: " + newShipment.getNoResi());
+                shipmentController.createShipment(newShipment);
+                loadAndDisplayData();
             }
 
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
-            // Optionally, show an error alert to the user
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Error: Could not load the Add Shipment dialog.");
-            alert.showAndWait();
         } finally {
-            // This block ALWAYS executes, ensuring the blur is removed
-            // whether the dialog was closed, cancelled, or an error occurred.
             if (backgroundNode != null) {
                 backgroundNode.setEffect(null);
             }
         }
     }
-    /**
-     * Adds a shipment to the main list and updates filters and pagination.
-     * This method is already in your code.
-     * @param shipment The shipment to add.
-     */
-    public void addShipment(Shipment shipment) {
-        if (shipment != null) {
-            allShipments.add(0, shipment); // Add to the beginning of the list for better visibility
-            applyFilters(); // This should re-apply filters and update pagination
+
+
+    private void loadAndDisplayData() {
+        try {
+            Page<Shipment> shipmentPage = shipmentController.getShipmentsPaged(new Pageable(0, Integer.MAX_VALUE));
+            masterData.clear();
+            if (shipmentPage != null && shipmentPage.hasContent()) {
+                masterData.addAll(shipmentPage.getContent());
+            }
+            applyFilters();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
+
+
 
     private void handleViewParcels(Shipment shipment) { System.out.println("View parcels for shipment: " + shipment.getId()); }
 
 
-    private void setupSearchField() { searchField.setOnKeyReleased(this::handleKeyReleased); }
+    private void setupSearchField() { searchField.setOnKeyReleased(this::handleKeyReleased);  }
+
     private void setupSearchIcon() {
         searchIcon.setOnMouseClicked(this::handleSearchIconClick);
         searchIcon.setOnMouseEntered(e -> searchIcon.setOpacity(0.8));
@@ -644,16 +665,20 @@ public class ShipmentManagementController implements Initializable {
                     (Integer.toString(shipment.getNoResi()).contains(searchText)) ||
                     (shipment.getDestination().toLowerCase().contains(searchText)) ||
                     (shipment.getRecipientName().toLowerCase().contains(searchText));
+           
+            // ShipmentRepository sr = (ShipmentRepository) DataStore.getInstance().getRepository(Shipment.class);
+            // ShipmentSearcher<Shipment> searcher = new ShipmentSearcher<>(sr);
+            // SearchCriteria criteria = new SearchCriteria();
 
             return tipeMatch && statusMatch && searchMatch;
         };
 
-        filteredShipments.setPredicate(combinedFilter);
+        filteredData.setPredicate(combinedFilter);
         setupPagination();
     }
 
     public void setShipmentList(List<Shipment> shipments) { /* ... (no changes) ... */
-        allShipments.clear(); allShipments.addAll(shipments);
+        masterData.clear(); masterData.addAll(shipments);
         currentPage = 1;
         applyFilters();
     }
