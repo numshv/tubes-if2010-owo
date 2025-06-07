@@ -101,38 +101,42 @@ public class ParcelController extends BaseController {
             throw new ValidationException("ParcelDTO tidak boleh null untuk pembaruan.");
         }
 
-        Optional<Parcel> optionalParcel = parcelRepository.findById(id); 
+        Optional<Parcel> optionalParcel = parcelRepository.findById(id);
         if (!optionalParcel.isPresent()) {
-            throw new NotFoundException("Parcel", id); 
+            throw new NotFoundException("Parcel", id);
         }
 
         Parcel parcel = optionalParcel.get();
         boolean updated = false;
-
+        
         if (parcelDTO.length > 0 || parcelDTO.width > 0 || parcelDTO.height > 0) {
-            Dimension3D currentDimensions = parcel.getDimensions(); 
-            double newLength = parcelDTO.length > 0 ? parcelDTO.length : currentDimensions.getLength(); 
-            double newWidth = parcelDTO.width > 0 ? parcelDTO.width : currentDimensions.getWidth(); 
-            double newHeight = parcelDTO.height > 0 ? parcelDTO.height : currentDimensions.getHeight(); 
-            
+            Dimension3D currentDimensions = parcel.getDimensions();
+            double newLength = parcelDTO.length > 0 ? parcelDTO.length : currentDimensions.getLength();
+            double newWidth = parcelDTO.width > 0 ? parcelDTO.width : currentDimensions.getWidth();
+            double newHeight = parcelDTO.height > 0 ? parcelDTO.height : currentDimensions.getHeight();
+
             if (newLength != currentDimensions.getLength() || newWidth != currentDimensions.getWidth() || newHeight != currentDimensions.getHeight()) {
-                parcel.setDimensions(new Dimension3D(newLength, newWidth, newHeight)); 
+                parcel.setDimensions(new Dimension3D(newLength, newWidth, newHeight));
                 updated = true;
             }
         }
-
-        if (parcelDTO.weight > 0 && parcel.getWeight() != parcelDTO.weight) { 
-            parcel.setWeight(parcelDTO.weight); 
-            updated = true;
-        }
-        if (parcelDTO.itemType != null && !parcelDTO.itemType.trim().isEmpty() && !parcel.getItemType().equals(parcelDTO.itemType.trim())) { 
-            parcel.setItemType(parcelDTO.itemType.trim()); 
+        
+        // Cek perubahan pada berat
+        if (parcelDTO.weight > 0 && parcel.getWeight() != parcelDTO.weight) {
+            parcel.setWeight(parcelDTO.weight);
             updated = true;
         }
 
+        // Cek perubahan pada tipe barang
+        if (parcelDTO.itemType != null && !parcelDTO.itemType.trim().isEmpty() && !parcel.getItemType().equals(parcelDTO.itemType.trim())) {
+            parcel.setItemType(parcelDTO.itemType.trim());
+            updated = true;
+        }
+
+        // Jika ada perubahan, validasi dan simpan ke repository (memori)
         if (updated) {
-            parcel.validate(); 
-            parcelRepository.save(parcel); 
+            parcel.validate();
+            parcelRepository.save(parcel); // Ini akan meng-update atau menambahkan jika belum ada
             publishEvent("PARCEL_UPDATED", parcel);
             if (notificationService != null) {
                 notificationService.sendNotification("Data parcel diperbarui: ID " + parcel.getId(), (User) null);
@@ -146,21 +150,25 @@ public class ParcelController extends BaseController {
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("ID Parcel tidak boleh kosong untuk penghapusan.");
         }
-        Optional<Parcel> optionalParcel = parcelRepository.findById(id); 
+        
+        Optional<Parcel> optionalParcel = parcelRepository.findById(id);
         if (!optionalParcel.isPresent()) {
-            throw new NotFoundException("Parcel", id); 
+            throw new NotFoundException("Parcel", id);
         }
 
         Parcel parcel = optionalParcel.get();
-        if (parcel.isAssigned()) { 
-            throw new ParcelException("Parcel dengan ID " + id + " sudah terkait dengan pengiriman dan tidak dapat dihapus."); 
+        // Aturan Bisnis: Jangan hapus parsel yang sudah terikat ke pengiriman
+        if (parcel.isAssigned()) {
+            throw new ParcelException("Parsel dengan ID " + id + " sudah terkait dengan pengiriman dan tidak dapat dihapus.");
         }
 
-        boolean deleted = parcelRepository.delete(id); 
+        // Hapus dari repository di memori
+        boolean deleted = parcelRepository.delete(id);
+        
         if (deleted) {
-            publishEvent("PARCEL_DELETED", id); 
+            publishEvent("PARCEL_DELETED", id);
             if (notificationService != null) {
-                notificationService.sendNotification("Parcel dihapus: ID " + id, (User) null);
+                notificationService.sendNotification("Parsel dihapus: ID " + id, (User) null);
             }
         }
         return deleted;
