@@ -18,7 +18,7 @@
         <VBox fx:id="navMenuContainer" styleClass="settings-nav-menu" spacing="5.0" BorderPane.alignment="CENTER">
             <children>
                 <Button fx:id="userProfileBtn" text="User Profile" styleClass="nav-button" onAction="#handleUserProfileClick"/>
-                <Button fx:id="pluginsBtn" text="Plugins" styleClass="nav-button" onAction="#handlePluginsClick"/>
+                <Button fx:id="pluginsBtn" text="Program Settings" styleClass="nav-button" onAction="#handlePluginsClick"/>
                 <VBox VBox.vgrow="ALWAYS" />
 
                 <Button fx:id="backBtn" text="Back" styleClass="back-button" onAction="#handleBackClick">

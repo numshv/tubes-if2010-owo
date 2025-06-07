@@ -1,0 +1,1 @@
+Main-Class: com.labpro.service.plugin.CourierLoadPlugin
