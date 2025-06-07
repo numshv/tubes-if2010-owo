@@ -31,6 +31,10 @@ public class Courier implements Model, SoftDeletable {
     @JsonIgnore
     private User user;
 
+    private List<String> shipmentIds;
+    @JsonIgnore
+    private List<Shipment> shipments;
+
     private static synchronized String generateNextCourierEntityId() {
         courierEntityIdSequence++;
         String sequencePart = Long.toString(courierEntityIdSequence, 36).toUpperCase();

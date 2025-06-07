@@ -10,6 +10,8 @@ import java.util.stream.Stream;
 
 import com.labpro.datastore.DataStore;
 import com.labpro.model.entity.Shipment;
+import com.labpro.repository.ShipmentSearcher;
+import com.labpro.repository.SearchCriteria;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
 import com.labpro.repository.ShipmentRepository;
@@ -644,6 +646,10 @@ public class ShipmentManagementController implements Initializable {
                     (Integer.toString(shipment.getNoResi()).contains(searchText)) ||
                     (shipment.getDestination().toLowerCase().contains(searchText)) ||
                     (shipment.getRecipientName().toLowerCase().contains(searchText));
+           
+            // ShipmentRepository sr = (ShipmentRepository) DataStore.getInstance().getRepository(Shipment.class);
+            // ShipmentSearcher<Shipment> searcher = new ShipmentSearcher<>(sr);
+            // SearchCriteria criteria = new SearchCriteria();
 
             return tipeMatch && statusMatch && searchMatch;
         };
