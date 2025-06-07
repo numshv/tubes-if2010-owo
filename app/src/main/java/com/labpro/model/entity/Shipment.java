@@ -19,8 +19,8 @@ import com.labpro.model.enums.ShipmentType;
     property = "@type" // Properti di JSON untuk menyimpan info tipe
 )
 @JsonSubTypes({
-    @JsonSubTypes.Type(value = DomesticShipment.class, name = "domestic"),
-    @JsonSubTypes.Type(value = InternationalShipment.class, name = "international")
+    @JsonSubTypes.Type(value = DomesticShipment.class, name = "DOMESTIC"),
+    @JsonSubTypes.Type(value = InternationalShipment.class, name = "INTERNATIONAL")
 })
 public abstract class Shipment implements Model {
 

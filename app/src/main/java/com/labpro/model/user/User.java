@@ -13,12 +13,12 @@ import com.labpro.model.enums.UserRole;
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.PROPERTY,
-    property = "role", // Gunakan field 'role' yang sudah ada sebagai pembeda
+    property = "@role", // Gunakan field 'role' yang sudah ada sebagai pembeda
     defaultImpl = CourierUser.class // Tipe default jika 'role' tidak ada
 )
 @JsonSubTypes({
-    @Type(value = AdminUser.class, name = "ADMIN"),
-    @Type(value = CourierUser.class, name = "COURIER")
+    @JsonSubTypes.Type(value = AdminUser.class, name = "ADMIN"),
+    @JsonSubTypes.Type(value = CourierUser.class, name = "COURIER")
 })
 
 public abstract class User implements Model {
