@@ -81,7 +81,6 @@ public class ShipmentTrackingController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupParcelTableColumns();
         setupLogStatusTableColumns();
-        updateParcelPagination();
     }
 
     public void initializeData(Shipment shipment) {
@@ -224,7 +223,6 @@ public class ShipmentTrackingController implements Initializable {
             allParcels.addAll(currentShipment.getParcels());
         }
         updateParcelTable();
-        updateParcelPagination();
     }
 
 
