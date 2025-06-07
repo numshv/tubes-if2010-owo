@@ -7,11 +7,7 @@
     "birthDate": "1990-05-15",
     "isActive": true,
     "deletedAt": null,
-    "user": {
-      "id": "user-courier-01",
-      "username": "john_doe",
-      "role": "COURIER"
-    }
+    "userId": "user-courier-01"
   },
   {
     "id": "courier-002",
@@ -30,10 +26,6 @@
     "birthDate": "1995-02-20",
     "isActive": true,
     "deletedAt": null,
-    "user": {
-      "id": "user-courier-02",
-      "username": "siti_aminah",
-      "role": "COURIER"
-    }
+    "userId": "user-courier-02"
   }
 ]

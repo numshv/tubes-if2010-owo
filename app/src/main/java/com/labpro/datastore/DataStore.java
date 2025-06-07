@@ -25,7 +25,7 @@ public class DataStore {
 
     private DataStore() {
         this.repositories = new HashMap<>();
-        this.basePath = "app/src/main/data/";
+        this.basePath = "src/main/data/";
         this.defaultFormat = "json";
     }
 

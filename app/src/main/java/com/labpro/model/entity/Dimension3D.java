@@ -1,4 +1,5 @@
 package com.labpro.model.entity;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 public class Dimension3D {
 
@@ -30,7 +31,17 @@ public class Dimension3D {
     public double getHeight() {
         return this.height;
     }
+    public void setLength(double length) {
+        this.length = length;
+    }
+    public void setWidth(double width) {
+        this.width = width;
+    }
+    public void setHeight(double height) {
+        this.height = height;
+    }
 
+    @JsonIgnore
     public double getVolume() {
         return this.height * this.width * this.length;
     }

@@ -1,12 +1,11 @@
 package com.labpro.model.entity;
 
 import java.util.Objects;
-import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.labpro.datastore.DataStore;
 import com.labpro.exception.ParcelException;
 import com.labpro.model.base.Model;
-import com.labpro.datastore.DataStore;
 import com.labpro.model.enums.ParcelStatus; 
 
 public class Parcel implements Model {
@@ -17,6 +16,7 @@ public class Parcel implements Model {
     private String itemType;
     private ParcelStatus status;
     private String shipmentId;
+    
     @JsonIgnore
     private Shipment associatedShipment;
     private static long parcelIdSequence = 0;
