@@ -150,21 +150,25 @@ public class ParcelController extends BaseController {
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("ID Parcel tidak boleh kosong untuk penghapusan.");
         }
-        Optional<Parcel> optionalParcel = parcelRepository.findById(id); 
+        
+        Optional<Parcel> optionalParcel = parcelRepository.findById(id);
         if (!optionalParcel.isPresent()) {
-            throw new NotFoundException("Parcel", id); 
+            throw new NotFoundException("Parcel", id);
         }
 
         Parcel parcel = optionalParcel.get();
-        if (parcel.isAssigned()) { 
-            throw new ParcelException("Parcel dengan ID " + id + " sudah terkait dengan pengiriman dan tidak dapat dihapus."); 
+        // Aturan Bisnis: Jangan hapus parsel yang sudah terikat ke pengiriman
+        if (parcel.isAssigned()) {
+            throw new ParcelException("Parsel dengan ID " + id + " sudah terkait dengan pengiriman dan tidak dapat dihapus.");
         }
 
-        boolean deleted = parcelRepository.delete(id); 
+        // Hapus dari repository di memori
+        boolean deleted = parcelRepository.delete(id);
+        
         if (deleted) {
-            publishEvent("PARCEL_DELETED", id); 
+            publishEvent("PARCEL_DELETED", id);
             if (notificationService != null) {
-                notificationService.sendNotification("Parcel dihapus: ID " + id, (User) null);
+                notificationService.sendNotification("Parsel dihapus: ID " + id, (User) null);
             }
         }
         return deleted;
