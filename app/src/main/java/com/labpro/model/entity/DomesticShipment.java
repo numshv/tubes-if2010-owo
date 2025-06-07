@@ -6,6 +6,10 @@ import com.labpro.model.enums.ShipmentType;
 public class DomesticShipment extends Shipment {
 
     private String provinceCode;
+     public DomesticShipment() {
+        super(); // Memanggil constructor default dari superclass (Shipment)
+        this.setType(ShipmentType.DOMESTIC); // Pastikan tipe di-set
+    }
 
     public DomesticShipment(String destination,
                         // ShipmentType type, // Tidak perlu parameter type, akan di-set internal

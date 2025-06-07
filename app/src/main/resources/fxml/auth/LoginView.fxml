@@ -1,40 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.labpro.controller.TextInputFieldController?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.labpro.controller.LoginViewController"
-      alignment="CENTER" spacing="30.0"
-      prefWidth="1280.0" prefHeight="720.0"
-      style="-fx-background-color: #f5f5f5;">
+<AnchorPane styleClass="root-pane" stylesheets="@/css/LoginView.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.LoginViewController">
+   <padding>
+      <Insets top="30.0" right="30.0" bottom="30.0" left="30.0" />
+   </padding>
+   <children>
+      <HBox alignment="CENTER" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <children>
+            <VBox alignment="CENTER_LEFT" maxWidth="550.0" maxHeight="500" spacing="20.0" styleClass="login-form-panel">
+               <children>
+                  <Label styleClass="logo-text" text="LOGO OWO" />
+                  <VBox spacing="5.0">
+                     <children>
+                        <Label styleClass="welcome-title" text="Welcome Back!" />
+                        <Label styleClass="welcome-subtitle" text="Lorem ipsum dolor sit amet, consectetur adipiscing elit." />
+                     </children>
+                  </VBox>
+                  <VBox prefWidth="100.0" spacing="8.0">
+                     <children>
+                        <Label styleClass="form-label" text="Username" />
+                        <fx:include fx:id="usernameField" source="/fxml/components/TextInputField.fxml" />
+                        <Label fx:id="errorLabel" styleClass="error-label" text="" />
+                     </children>
+                  </VBox>
+                  <Button fx:id="loginBtn" mnemonicParsing="false" onAction="#handleLogin" prefHeight="45.0" prefWidth="420.0" styleClass="login-button" text="Login" />
+               </children>
+            </VBox>
 
-    <children>
-        <!-- Login Container -->
-        <VBox alignment="CENTER" spacing="20.0" maxWidth="400.0" maxHeight="300.0"
-              style="-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);">
-
-            <padding>
-                <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
-            </padding>
-
-            <children>
-                <!-- Logo/Title -->
-                <Label text="OWO" style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #333333;" />
-
-                <!-- Subtitle -->
-                <Label text="Admin Login" style="-fx-font-size: 16px; -fx-text-fill: #666666;" />
-
-                <!-- Spacer -->
-                <Region prefHeight="20.0" />
-
-                <!-- Login Button -->
-                <Button fx:id="loginBtn" text="Login to Dashboard"
-                        onAction="#handleLogin"
-                        prefWidth="200.0" prefHeight="45.0"
-                        style="-fx-background-color: #333333; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;" />
-            </children>
-        </VBox>
-    </children>
-</VBox>
+            <VBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+               <children>
+                  <ImageView fitHeight="500.0" fitWidth="500.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../../assets/login_illustration.png" />
+                     </image>
+                  </ImageView>
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+   </children>
+</AnchorPane>

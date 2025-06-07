@@ -8,6 +8,10 @@ public class InternationalShipment extends Shipment {
     private String countryCode;
     private boolean customsCleared;
     private CustomsInformation customsInformation; // Opsional, bisa null
+     public InternationalShipment() {
+        super(); // Memanggil constructor default dari superclass (Shipment)
+        this.setType(ShipmentType.INTERNATIONAL); // Pastikan tipe di-set
+    }
 
     public InternationalShipment(String destination,
                                  String senderName,

@@ -15,14 +15,15 @@ public class Parcel implements Model {
     private String itemType;
     private ParcelStatus status;
     private Shipment associatedShipment;
+    private static long parcelIdSequence = 0;
 
     public Parcel() {
-        this.id = UUID.randomUUID().toString();
+        this.id = generateNextParcelId();
         this.status = ParcelStatus.REGISTERED;
     }
 
 	public Parcel(Dimension3D dimensions, double weight, String itemType) throws ParcelException {
-		this.id = UUID.randomUUID().toString();
+		this.id = generateNextParcelId();
 		this.dimensions = dimensions;
 		this.weight = weight;
 		this.itemType = itemType;
@@ -30,16 +31,16 @@ public class Parcel implements Model {
 		this.validate();
 	}
 
-	/**
-     * Mengatur shipment yang terasosiasi dengan parcel ini.
-     * Menerima null jika parcel dilepas dari shipment.
-     * @param shipment Shipment yang akan diasosiasikan, atau null.
-     */
-	public void setAssociatedShipment(Shipment shipment) {
-		// Pengecekan `if (shipment == null) { throw new IllegalArgumentException("Shipment cannot be null"); }`
-		// DIHAPUS karena saat parcel dilepas dari shipment (removeParcel), associatedShipment memang di-set ke null.
-		this.associatedShipment = shipment;
-	}
+    private static synchronized String generateNextParcelId() {
+        parcelIdSequence++;
+        String sequencePart = Long.toString(parcelIdSequence, 36).toUpperCase();
+        
+        if (parcelIdSequence > 2176782335L) { 
+            throw new IllegalStateException("Shipment ID sequence has exceeded the 6-digit base-36 limit.");
+        }
+        String paddedSequence = String.format("%6s", sequencePart).replace(' ', '0');
+        return "PC" + paddedSequence;
+    }
 
 	@Override
     public String getId() {
@@ -64,6 +65,18 @@ public class Parcel implements Model {
 
     public Shipment getAssociatedShipment() {
         return this.associatedShipment;
+    }
+
+    public void setId(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Parcel ID cannot be null or empty.");
+        }
+        this.id = id.trim();
+    }
+
+
+    public void setAssociatedShipment(Shipment shipment) {
+        this.associatedShipment = shipment;
     }
 
     public void updateStatus(ParcelStatus status) {

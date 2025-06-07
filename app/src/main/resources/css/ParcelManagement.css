@@ -1,9 +1,30 @@
 .dashboard-root {
-  -fx-background-color: #f4f7fc; /* Warna latar belakang abu-abu muda */
+  -fx-background-image: url("../assets/gradient_bg.png");
+  -fx-background-size: cover;
+  -fx-background-repeat: no-repeat;
 }
 
 .content-container {
-  -fx-padding: 24px 40px; /* Padding di sekitar konten utama */
+  -fx-background-color: white;
+  -fx-min-width: 0;
+  /* -fx-pref-width: ;
+    -fx-max-width: ; */
+  -fx-margin: 20 30 20 30;
+  -fx-border-radius: 10;
+  -fx-background-radius: 10;
+}
+
+.bottom-main-container {
+  -fx-background-color: transparent;
+  -fx-min-width: 0;
+  /* -fx-pref-width: Region.USE_COMPUTED_SIZE;
+  -fx-max-width: Region.USE_COMPUTED_SIZE; */
+  -fx-min-height: 0;
+  /* -fx-pref-height: Region.USE_COMPUTED_SIZE;
+  -fx-max-height: Region.USE_COMPUTED_SIZE; */
+  -fx-background-radius: 10;
+  -fx-border-radius: 10;
+  -fx-margin: 20 30 20 30;
 }
 
 .header-container {
@@ -21,21 +42,25 @@
 
 .dashboard-subtitle {
   -fx-font-size: 20px;
-  -fx-text-fill: #6b7280;
+  -fx-text-fill: #1e1e1e;
 }
 
 .clock-label {
   -fx-font-size: 30px;
-  -fx-font-weight: 500;
-  -fx-text-fill: #374151;
+  -fx-font-weight: bold;
+  -fx-text-fill: #000000;
 }
 
 .shipment-list-card {
   -fx-background-color: #ffffff;
-  -fx-background-radius: 12px;
-  -fx-padding: 15px 24px 24px 24px;
+  -fx-background-radius: 10px;
+  -fx-padding: 10 20 10 20;
   -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 10, 0, 0, 2);
   -fx-spacing: 15px; /* Jarak antar elemen di dalam card */
+  -fx-border-radius: 10;
+  -fx-border-width: 1;
+  -fx-border-style: solid;
+  -fx-border-color: lightgray;
 }
 
 .card-header {
@@ -65,21 +90,22 @@
 
 .shipment-table .column-header,
 .shipment-table .filler {
-  -fx-background-color: transparent;
+  -fx-background-color: #f1f2f6;
   -fx-border-color: transparent transparent #e5e7eb transparent; /* Bottom border for headers */
 }
 
 .shipment-table .column-header .label {
-  -fx-font-size: 15px;
-  -fx-font-weight: 600; /* Semibold */
-  -fx-text-fill: #000000; /* Darker gray text */
+  -fx-font-size: 13px;
+  -fx-font-weight: bold; /* Semibold */
+  -fx-text-fill: #2d3436; /* Darker gray text */
   -fx-padding: 12px 5px;
 }
 
 .shipment-table .table-cell {
-  -fx-padding: 6px 5px;
+  -fx-padding: 6px 0px;
+  -fx-background-color: white;
   -fx-border-color: transparent transparent #e5e7eb transparent; /* Bottom border for cells */
-  -fx-font-size: 15px;
+  -fx-font-size: 13px;
   -fx-text-fill: #000000;
   /* -fx-alignment: center-left; */
 }
@@ -92,7 +118,7 @@
 }
 
 .shipment-table .placeholder .label {
-  -fx-font-size: 15px;
+  -fx-font-size: 13px;
   -fx-text-fill: #000000;
 }
 
@@ -100,9 +126,9 @@
   -fx-padding: 3px 10px;
   -fx-border-radius: 5px;
   -fx-background-radius: 5px;
-  -fx-text-fill: #000000;
-  -fx-font-weight: 500; /* Medium weight */
-  -fx-font-size: 13px;
+  -fx-text-fill: #ffffff;
+  -fx-font-weight: bold; /* Medium weight */
+  -fx-font-size: 11px;
   -fx-alignment: center;
   -fx-max-width: 120px; /* Batasi lebar agar konsisten */
   -fx-pref-width: 120px;
@@ -129,7 +155,7 @@
   -fx-border-color: #d1d5db; /* Gray border */
   -fx-border-radius: 6px;
   -fx-background-radius: 6px;
-  -fx-font-size: 12px;
+  -fx-font-size: 11px;
   /* -fx-padding: 4px 8px; */
   -fx-pref-width: 140px; /* Sesuaikan lebar */
 }
@@ -176,4 +202,8 @@
 .status-unregistered {
   -fx-background-color: #f28585; /* Merah */
   -fx-text-fill: #000000;
+}
+
+.table-view .table-row-cell {
+  -fx-background-color: white;
 }

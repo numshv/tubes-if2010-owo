@@ -45,6 +45,10 @@ public class ShipmentAdminNavbarController implements Initializable {
     @FXML
     private Button hamburgerBtn;
 
+    @FXML
+    private HBox userSection;
+
+
     // Enum for navigation options
     public enum NavigationPage {
         MANAJEMEN_PENGIRIMAN,
@@ -62,6 +66,7 @@ public class ShipmentAdminNavbarController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Set initial active tab
+        userSection.setClip(null);
         setActiveTab(manajemenPengirimanBtn);
 
         // Set placeholder user data
@@ -114,6 +119,7 @@ public class ShipmentAdminNavbarController implements Initializable {
      */
     @FXML
     private void handleManajemenKurir(ActionEvent event) {
+        System.out.println("kurir clicked");
         setActiveTab(manajemenKurirBtn);
         if (navigationListener != null) {
             navigationListener.onNavigate(NavigationPage.MANAJEMEN_KURIR);

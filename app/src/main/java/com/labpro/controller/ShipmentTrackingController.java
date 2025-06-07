@@ -1,29 +1,31 @@
 package com.labpro.controller; // Sesuaikan dengan struktur paket Anda
 
-import com.labpro.controller.ShipmentManagementController.Shipment;
-import com.labpro.controller.ShipmentManagementController.Parcel; // << PASTIKAN INI BENAR
-
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.effect.GaussianBlur;
+import javafx.scene.layout.*;
+import javafx.scene.shape.Circle;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map; // Untuk logStatus
-import java.util.ResourceBundle;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+import com.labpro.model.entity.*;
+import com.labpro.model.enums.*;
+import javafx.stage.StageStyle;
 
 public class ShipmentTrackingController implements Initializable {
 
@@ -53,21 +55,24 @@ public class ShipmentTrackingController implements Initializable {
     @FXML private Label parcelPageLabel;
     @FXML private Button parcelNextButton;
 
-    @FXML private TableView<StatusLogEntry> logStatusTable;
-    @FXML private TableColumn<StatusLogEntry, String> logDatetimeColumn;
-    @FXML private TableColumn<StatusLogEntry, String> logStatusColumn;
-    @FXML private TableColumn<StatusLogEntry, String> logPesanColumn; // Kolom pesan di FXML, tapi tidak ada di Map logStatus
+    @FXML private TableView<StatusLog> logStatusTable;
+    @FXML private TableColumn<StatusLog, String> logDatetimeColumn;
+    @FXML private TableColumn<StatusLog, String> logStatusColumn;
+    @FXML private TableColumn<StatusLog, String> logPesanColumn; // Kolom pesan di FXML, tapi tidak ada di Map logStatus
 
     private MainViewController mainViewController; // Untuk navigasi kembali
     private Shipment currentShipment;
     private ObservableList<Parcel> allParcels = FXCollections.observableArrayList();
-    private ObservableList<StatusLogEntry> allStatusLogs = FXCollections.observableArrayList();
 
     private int parcelCurrentPage = 1;
     private final int parcelItemsPerPage = 3;
 
-    private final List<String> progressStepOrder = Arrays.asList(
-            "Menunggu Konfirmasi", "Diproses", "Menunggu Kurir", "Dikirim", "Tiba di Tujuan"
+    private final List<ShipmentStatus> progressStepOrder = Arrays.asList(
+            ShipmentStatus.WAITING_CONFIRMATION,
+            ShipmentStatus.PROCESSING,
+            ShipmentStatus.WAITING_COURIER,
+            ShipmentStatus.SHIPPED,
+            ShipmentStatus.ARRIVED
     );
 
     // Metode untuk injeksi MainViewController (untuk tombol kembali)
@@ -79,115 +84,140 @@ public class ShipmentTrackingController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupParcelTableColumns();
         setupLogStatusTableColumns();
-        updateParcelPagination(); // Awalnya tabel akan kosong sampai initializeData dipanggil
     }
 
     public void initializeData(Shipment shipment) {
         this.currentShipment = shipment;
         if (shipment == null) {
-            System.err.println("Shipment data is null in ShipmentTrackingController");
-            if (pageTitle != null) pageTitle.setText("Error");
-            if (entryIdLabel != null) entryIdLabel.setText("Data tidak ditemukan");
-            // Kosongkan field lain atau tampilkan pesan error yang lebih jelas
+            pageTitle.setText("Error");
+            entryIdLabel.setText("Data pengiriman tidak ditemukan.");
             return;
         }
 
-        if (pageTitle != null) pageTitle.setText("Tracking Pengiriman"); // Set judul halaman
-        if (entryIdLabel != null) entryIdLabel.setText("Entry ID#" + shipment.getId());
+        // << PERBAIKAN 4: Mengisi UI dengan data asli dari objek Shipment >>
+        pageTitle.setText("Tracking Pengiriman");
+        entryIdLabel.setText("No. Resi: " + shipment.getNoResi()); // Tampilkan No. Resi
 
-        // Gunakan data dari objek Shipment
-        kurirNameLabel.setText(shipment.getKurir().getNama()); // Placeholder, atau ambil dari Shipment jika ada field kurir
-        pengirimNameLabel.setText(shipment.getNamaPengirim());
-        pengirimContactLabel.setText(shipment.getNomorPengirim() + " / " + shipment.getAlamat()); // Alamat pengirim mungkin perlu field sendiri
-        penerimaNameLabel.setText(shipment.getNamaPenerima());
-        penerimaContactLabel.setText(shipment.getNomorPenerima() + " / " + shipment.getAlamat()); // Alamat di sini adalah alamat tujuan/penerima
+        Courier courier = shipment.getAssignedCourier();
+        kurirNameLabel.setText(courier != null ? courier.getName() : "Belum Ditugaskan");
 
+        pengirimNameLabel.setText(shipment.getSenderName());
+        pengirimContactLabel.setText(shipment.getSenderPhone());
+        penerimaNameLabel.setText(shipment.getRecipientName());
+        penerimaContactLabel.setText(shipment.getRecipientPhone() + "\n" + shipment.getDestination());
+        penerimaContactLabel.setWrapText(true);
 
         updateProgressBar(shipment.getStatus());
         overallStatusLabel.setText(determineOverallStatusMessage(shipment.getStatus()));
 
         loadParcelsFromShipment();
         loadStatusLogsFromShipment();
-
-        updateParcelTable();
-        updateParcelPagination();
     }
 
-    private String determineOverallStatusMessage(String status) {
+    private String determineOverallStatusMessage(ShipmentStatus status) {
         if (status == null) return "Status tidak diketahui";
-        switch (status.toLowerCase()) {
-            case "menunggu konfirmasi": return "Menunggu Konfirmasi oleh Admin";
-            case "diproses": return "Paket sedang diproses di gudang";
-            case "menunggu kurir": return "Menunggu penjemputan oleh kurir";
-            case "dikirim": return "Out for delivery!";
-            case "tiba di tujuan": return "Paket telah tiba di tujuan";
-            case "gagal": return "Pengiriman Gagal";
-            default: return "Status Update";
+        switch (status) {
+            case WAITING_CONFIRMATION: return "Menunggu Konfirmasi oleh Admin";
+            case PROCESSING: return "Paket sedang diproses di gudang";
+            case WAITING_COURIER: return "Menunggu penjemputan oleh kurir";
+            case SHIPPED: return "Dalam perjalanan menuju tujuan";
+            case ARRIVED: return "Paket telah tiba di tujuan";
+            case FAILED: return "Pengiriman Gagal";
+            default: return "Status dalam pembaruan";
         }
     }
 
-    private void updateProgressBar(String currentStatus) {
+    private void updateProgressBar(ShipmentStatus currentStatus) {
         progressBar.getChildren().clear();
-        String normalizedCurrentStatus = currentStatus != null ? currentStatus.toLowerCase() : "";
-        boolean currentFound = false;
+        progressBar.getStyleClass().setAll("progress-bar-container");
+
+        boolean isFailed = (currentStatus == ShipmentStatus.FAILED);
+
+        StackPane stack = new StackPane();
+        HBox.setHgrow(stack, Priority.ALWAYS);
+
+        Region backgroundBar = new Region();
+        backgroundBar.getStyleClass().add("progress-background-bar");
+
+        Region foregroundBar = new Region();
+        foregroundBar.getStyleClass().add("progress-foreground-bar");
+
+        // Hapus HBox untuk dot
+        // HBox dotsContainer = new HBox();
+        // dotsContainer.getStyleClass().add("dots-container");
+        // dotsContainer.setAlignment(Pos.CENTER_LEFT);
+        StackPane.setAlignment(foregroundBar, Pos.CENTER_LEFT);
+        HBox labelsContainer = new HBox();
+        labelsContainer.getStyleClass().add("labels-container");
+
+        // Modifikasi tumpukan, sekarang hanya ada 3 elemen
+        stack.getChildren().addAll(backgroundBar, foregroundBar, labelsContainer);
+
+        double progress = 0.0;
+        int currentStatusIndex = progressStepOrder.indexOf(currentStatus);
+
+        if (isFailed) {
+            progress = 1.0;
+            foregroundBar.getStyleClass().add("failed");
+        } else if (currentStatusIndex != -1) {
+            // Progres dihitung ke tengah step yang aktif
+            progress = (double) (currentStatusIndex + 0.5) / progressStepOrder.size();
+        }
+
+        foregroundBar.maxWidthProperty().bind(backgroundBar.widthProperty().multiply(progress));
 
         for (int i = 0; i < progressStepOrder.size(); i++) {
-            String stepName = progressStepOrder.get(i);
-            String normalizedStepName = stepName.toLowerCase();
+            ShipmentStatus stepStatus = progressStepOrder.get(i);
 
-            VBox stepVBox = new VBox(5);
-            stepVBox.getStyleClass().add("progress-step");
-            stepVBox.setAlignment(javafx.geometry.Pos.CENTER);
+            String labelText = stepStatus.getDisplayName().replace(" ", "\n");
 
-            Region dot = new Region();
-            dot.getStyleClass().add("progress-step-dot");
-
-            Label label = new Label(stepName);
-            label.getStyleClass().add("progress-step-label");
-            label.setWrapText(true);
-            label.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
-
-            stepVBox.getChildren().addAll(dot, label);
-
-            if (normalizedStepName.equals(normalizedCurrentStatus)) {
-                stepVBox.getStyleClass().add("active");
-                currentFound = true;
-            } else if (!currentFound) {
-                stepVBox.getStyleClass().add("completed");
+            if (isFailed && i == progressStepOrder.size() - 1) {
+                labelText = "Gagal";
             }
 
-            progressBar.getChildren().add(stepVBox);
+            Label label = new Label(labelText);
+            label.getStyleClass().add("progress-label");
 
-            if (i < progressStepOrder.size() - 1) {
-                Region connector = new Region();
-                connector.getStyleClass().add("progress-connector");
-                if (stepVBox.getStyleClass().contains("completed") || stepVBox.getStyleClass().contains("active")) {
-                    connector.setStyle("-fx-background-color: #6c5ce7;");
+            if (!isFailed && i <= currentStatusIndex) {
+                label.getStyleClass().add("completed");
+                if (i == currentStatusIndex) {
+                    label.getStyleClass().add("active");
                 }
-                progressBar.getChildren().add(connector);
+            } else if (isFailed) {
+                label.getStyleClass().add("failed");
             }
+
+            labelsContainer.getChildren().add(label);
         }
+
+        progressBar.getChildren().add(stack);
     }
 
     private void setupParcelTableColumns() {
         parcelIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
-        // Untuk dimensi, kita perlu menggabungkan panjang, lebar, tinggi
         parcelDimensiColumn.setCellValueFactory(cellData -> {
             Parcel parcel = cellData.getValue();
-            String dimensi = String.format("%.1fx%.1fx%.1f",
-                    parcel.getPanjangDimensi(),
-                    parcel.getLebarDimensi(),
-                    parcel.getTinggiDimensi());
-            return new javafx.beans.property.SimpleStringProperty(dimensi);
+            if (parcel.getDimensions() != null) {
+                return new SimpleStringProperty(String.format("%.1fx%.1fx%.1f",
+                        parcel.getDimensions().getLength(),
+                        parcel.getDimensions().getWidth(),
+                        parcel.getDimensions().getHeight()));
+            }
+            return new SimpleStringProperty("N/A");
         });
-        parcelBeratColumn.setCellValueFactory(new PropertyValueFactory<>("berat"));
-        parcelJenisColumn.setCellValueFactory(new PropertyValueFactory<>("jenisBarang"));
+        parcelBeratColumn.setCellValueFactory(new PropertyValueFactory<>("weight"));
+        parcelJenisColumn.setCellValueFactory(new PropertyValueFactory<>("itemType"));
     }
 
     private void setupLogStatusTableColumns() {
-        logDatetimeColumn.setCellValueFactory(new PropertyValueFactory<>("datetime"));
-        logStatusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
-        logPesanColumn.setCellValueFactory(new PropertyValueFactory<>("pesan")); // "Pesan" perlu ada di StatusLogEntry
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        logDatetimeColumn.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getTimestamp().format(formatter))
+        );
+        logStatusColumn.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getStatus().getDisplayName())
+        );
+        logPesanColumn.setCellValueFactory(new PropertyValueFactory<>("message"));
     }
 
     private void loadParcelsFromShipment() {
@@ -195,64 +225,34 @@ public class ShipmentTrackingController implements Initializable {
         if (currentShipment != null && currentShipment.getParcels() != null) {
             allParcels.addAll(currentShipment.getParcels());
         }
-        // Jika ingin data dummy seperti di gambar untuk ID tertentu:
-        if (currentShipment != null && ("#001".equals(currentShipment.getId()) || "SH001".equals(currentShipment.getId()))) {
-            // Anda mungkin ingin meng-override dengan data dummy spesifik gambar di sini jika berbeda dari currentShipment.getParcels()
-            // Contoh:
-            // allParcels.clear();
-            // allParcels.add(new Parcel("001", 20.0, 22.0, 10.0, 100.0, "Elektronik")); // Sesuaikan konstruktor Parcel
-            // allParcels.add(new Parcel("001", 20.0, 22.0, 10.0, 100.0, "Elektronik"));
-            // ...
-            // Untuk sekarang, kita gunakan data dari currentShipment.getParcels()
-        }
-        updateParcelTable(); // Panggil ini setelah memuat data
-        updateParcelPagination();
+        updateParcelTable();
     }
 
 
     private void loadStatusLogsFromShipment() {
-        allStatusLogs.clear();
-        if (currentShipment != null && currentShipment.getLogStatus() != null) {
-            for (Map.Entry<String, String> entry : currentShipment.getLogStatus().entrySet()) {
-                // Kolom "Pesan" di tabel, tapi logStatus di Shipment hanya punya status -> datetime
-                // Kita perlu memutuskan apa yang akan ditampilkan sebagai "Pesan".
-                // Untuk saat ini, kita bisa gunakan status sebagai pesan atau pesan default.
-                allStatusLogs.add(new StatusLogEntry(entry.getValue(), entry.getKey(), "Log event: " + entry.getKey()));
-            }
+        if (currentShipment != null && currentShipment.getStatusLogs() != null) {
+            logStatusTable.setItems(FXCollections.observableArrayList(currentShipment.getStatusLogs()));
+        } else {
+            logStatusTable.setItems(FXCollections.emptyObservableList());
         }
-        // Jika ingin data dummy spesifik gambar untuk #001 atau SH001
-        if (currentShipment != null && ("#001".equals(currentShipment.getId()) || "SH001".equals(currentShipment.getId()))) {
-            // Override dengan data dummy dari gambar jika perlu
-            // allStatusLogs.clear();
-            // DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"); // Pindahkan ke atas jika sering dipakai
-            // LocalDateTime now = LocalDateTime.now();
-            // allStatusLogs.add(new StatusLogEntry(now.minusHours(5).format(formatter), "Menunggu Konfirmasi", "Elektronik"));
-            // ... (data dari gambar)
-        }
-        logStatusTable.setItems(allStatusLogs);
     }
 
-
     private void updateParcelTable() {
-        int startIndex = (parcelCurrentPage - 1) * parcelItemsPerPage;
-        int endIndex = Math.min(startIndex + parcelItemsPerPage, allParcels.size());
+        int fromIndex = (parcelCurrentPage - 1) * parcelItemsPerPage;
+        int toIndex = Math.min(fromIndex + parcelItemsPerPage, allParcels.size());
 
-        if (startIndex < allParcels.size()) {
-            parcelTable.setItems(FXCollections.observableArrayList(allParcels.subList(startIndex, endIndex)));
+        if (fromIndex < allParcels.size()) {
+            parcelTable.setItems(FXCollections.observableArrayList(allParcels.subList(fromIndex, toIndex)));
         } else {
-            parcelTable.setItems(FXCollections.observableArrayList());
+            parcelTable.setItems(FXCollections.emptyObservableList());
         }
-        parcelTable.refresh();
     }
 
     private void updateParcelPagination() {
         int totalItems = allParcels.size();
         int totalPages = (totalItems == 0) ? 1 : (int) Math.ceil((double) totalItems / parcelItemsPerPage);
 
-        if (parcelCurrentPage > totalPages) parcelCurrentPage = totalPages;
-        if (parcelCurrentPage < 1) parcelCurrentPage = 1;
-
-        parcelPageLabel.setText(String.valueOf(parcelCurrentPage));
+        parcelPageLabel.setText(String.format("%d / %d", parcelCurrentPage, totalPages));
         parcelPrevButton.setDisable(parcelCurrentPage <= 1);
         parcelNextButton.setDisable(parcelCurrentPage >= totalPages);
     }
@@ -279,84 +279,72 @@ public class ShipmentTrackingController implements Initializable {
     @FXML
     private void handleBackButton() {
         if (mainViewController != null) {
-            // Beritahu MainViewController untuk menampilkan ShipmentManagementView
-            mainViewController.setView("/fxml/shipment/ShipmentManagementView.fxml"); // Sesuaikan path jika perlu
-        } else {
-            // Fallback jika mainViewController tidak di-set (seharusnya tidak terjadi jika setup benar)
-            try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/labpro/ShipmentManagementView.fxml")); // Path fallback
-                Parent shipmentManagementRoot = loader.load();
-                if (backButton != null && backButton.getScene() != null) {
-                    backButton.getScene().setRoot(shipmentManagementRoot);
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            mainViewController.setView("/fxml/shipment/ShipmentManagementView.fxml");
         }
     }
 
     @FXML
     private void handleEditShipment() {
         if (this.currentShipment == null) {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Tidak Ada Data");
-            alert.setHeaderText(null);
-            alert.setContentText("Tidak ada shipment yang dipilih untuk diedit.");
-            alert.showAndWait();
+            // Logika alert Anda sudah benar
+            new Alert(Alert.AlertType.WARNING, "Tidak ada shipment yang dipilih untuk diedit.").showAndWait();
             return;
         }
 
-        System.out.println("Attempting to open Edit Shipment dialog for: " + currentShipment.getId());
+        // Dapatkan node utama untuk diberi efek blur
+        Node backgroundNode = editButton.getScene().getRoot();
+
         try {
+            // Terapkan efek blur sebelum dialog muncul
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(new GaussianBlur(10));
+            }
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/EditShipmentDialog.fxml"));
             Parent dialogRoot = loader.load();
 
-            // Dapatkan controller yang benar
             EditShipmentDialogController dialogController = loader.getController();
-            dialogController.setShipmentToEdit(this.currentShipment); // Kirim data shipment yang akan diedit
+
+            // PENTING: Kirim data asli, bukan list kosong!
+            // TODO: Ganti List.of() ini dengan sumber data kurir dan parsel Anda yang sebenarnya.
+            // Contoh: List<Courier> allCouriers = courierService.getAllCouriers();
+            //         List<Parcel> allParcels = parcelService.getAllParcels();
+            List<Courier> allCouriers = new ArrayList<Courier>();
+            List<Parcel> allParcels = new ArrayList<Parcel>();
+            dialogController.setShipmentToEdit(this.currentShipment, allCouriers, allParcels);
 
             Stage dialogStage = new Stage();
             dialogStage.setTitle("Edit Shipment");
-            // dialogStage.initStyle(StageStyle.TRANSPARENT); // Jika Anda menggunakan style transparan
-            Scene scene = new Scene(dialogRoot);
-            // if (dialogStage.getStyle() == StageStyle.TRANSPARENT) scene.setFill(null);
 
-            dialogStage.setScene(scene);
+            // Terapkan style transparan
+            dialogStage.initStyle(StageStyle.TRANSPARENT);
             dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.initOwner(editButton.getScene().getWindow());
 
-            if (editButton != null && editButton.getScene() != null && editButton.getScene().getWindow() != null) {
-                dialogStage.initOwner(editButton.getScene().getWindow());
-            }
+            Scene scene = new Scene(dialogRoot);
+            scene.setFill(null); // Agar background transparan berfungsi
+            dialogStage.setScene(scene);
 
-            dialogStage.showAndWait(); // Tunggu dialog ditutup
+            // Tampilkan dialog dan tunggu
+            dialogStage.showAndWait();
 
+            // Setelah dialog ditutup, periksa apakah ada perubahan
             if (dialogController.isSaveClicked()) {
-                System.out.println("Shipment " + this.currentShipment.getId() + " updated.");
-                // Muat ulang data di halaman tracking untuk merefleksikan perubahan
+                System.out.println("Shipment " + this.currentShipment.getId() + " berhasil diperbarui.");
+                // Muat ulang data di halaman ini untuk menampilkan perubahan
                 initializeData(this.currentShipment);
-                // Jika Anda perlu memberitahu ShipmentManagementController bahwa data telah berubah,
-                // Anda mungkin perlu mekanisme callback atau event.
-                // Untuk sekarang, kita hanya update tampilan di controller ini.
             } else {
-                System.out.println("Edit Shipment dialog was cancelled.");
+                System.out.println("Edit Shipment dibatalkan.");
             }
 
         } catch (IOException e) {
-            System.err.println("Error loading or showing the Edit Shipment dialog:");
             e.printStackTrace();
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Dialog Error");
-            alert.setHeaderText("Could not open the Edit Shipment dialog.");
-            alert.setContentText("An error occurred: " + e.getMessage());
-            alert.showAndWait();
-        } catch (Exception e) {
-            System.err.println("An unexpected error occurred in handleEditShipment:");
-            e.printStackTrace();
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Unexpected Error");
-            alert.setHeaderText("An unexpected error occurred.");
-            alert.setContentText("Details: " + e.getMessage());
-            alert.showAndWait();
+            new Alert(Alert.AlertType.ERROR, "Gagal memuat dialog edit: " + e.getMessage()).showAndWait();
+        } finally {
+            // Blok ini SELALU dieksekusi untuk memastikan blur dihilangkan
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(null);
+            }
         }
     }
 

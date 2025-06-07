@@ -5,17 +5,30 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.labpro.exception.ParcelException;
 import com.labpro.exception.ShipmentException;
 import com.labpro.model.base.Model;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
 
+@JsonTypeInfo(
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.PROPERTY,
+    property = "type" // Properti di JSON untuk menyimpan info tipe
+)
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = DomesticShipment.class, name = "DOMESTIC"),
+    @JsonSubTypes.Type(value = InternationalShipment.class, name = "INTERNATIONAL")
+})
 public abstract class Shipment implements Model {
 
     protected String id;
     protected String destination;
     protected int noResi; // Atribut noResi
+    @JsonIgnore
     protected ShipmentType type;
     protected ShipmentStatus status;
     protected LocalDateTime createdDate;

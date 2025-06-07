@@ -9,8 +9,14 @@ import com.labpro.model.enums.ParcelStatus;
 
 public class ParcelRepository extends BaseRepository<Parcel>{
 
-    public ParcelRepository(List<Parcel> entities) {
-        super(entities);
+    // Tambahkan konstruktor ini
+    public ParcelRepository() {
+        super(); // Ini akan memanggil konstruktor BaseRepository() yang membuat ArrayList kosong
+    }
+
+    // Konstruktor yang sudah ada sebelumnya biarkan saja jika ada
+    public ParcelRepository(List<Parcel> parcels) {
+        super(parcels);
     }
 
     public List<Parcel> findUnassigned() {

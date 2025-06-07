@@ -1,115 +1,103 @@
-/* AddShipmentDialog.css */
-
-.add-shipment-dialog-pane {
+/* --- Styling utama untuk root pane dialog --- */
+.add-shipment-dialog-root {
     -fx-background-color: white;
-    -fx-background-radius: 10px; /* Mengurangi radius */
-    -fx-border-radius: 10px;    /* Mengurangi radius */
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 15, 0, 0, 4); /* Mengurangi efek bayangan */
-    -fx-padding: 0;
+    -fx-background-radius: 12px; /* Radius sudah cukup baik */
+    -fx-border-radius: 12px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 20, 0, 0, 5);
 }
 
+/* --- Styling untuk Title dan Tombol Close --- */
 .dialog-title {
-    -fx-font-size: 22px; /* Mengurangi ukuran font judul */
+    -fx-font-size: 22px; /* DIKECILKAN dari 24px */
     -fx-font-weight: bold;
     -fx-text-fill: #6c5ce7;
+    -fx-font-family: "Inter", sans-serif;
 }
 
-.close-button {
+.dialog-close-button {
     -fx-background-color: transparent;
-    -fx-padding: 4px; /* Mengurangi padding tombol close */
+    -fx-padding: 5px; /* PADDING DIKURANGI */
+    -fx-border-radius: 50%;
+    -fx-background-radius: 50%;
     -fx-cursor: hand;
 }
-.close-button:hover {
-    -fx-background-color: #f0f0f0;
-    -fx-background-radius: 50%;
+
+.dialog-close-button:hover {
+    -fx-background-color: #f1f1f1;
 }
 
+/* --- Styling umum untuk Form --- */
 .form-label {
-    -fx-font-size: 12px; /* Mengurangi ukuran font label */
+    -fx-font-size: 12px; /* DIKECILKAN dari 13px */
     -fx-text-fill: #333333;
-    -fx-font-weight: bold;
-    -fx-padding: 6px 0 2px 0; /* Mengurangi padding atas label */
+    -fx-font-weight: 500;
 }
 
-.form-combo-box {
-    -fx-pref-height: 32px; /* Mengurangi tinggi ComboBox */
-    -fx-font-size: 12px;  /* Mengurangi ukuran font ComboBox */
-    -fx-background-color: #f8f9fa;
+.form-text-field, .form-combo-box {
+    -fx-font-size: 13px; /* DIKECILKAN dari 14px */
+    -fx-background-color: #f9f9f9;
     -fx-border-color: #e0e0e0;
     -fx-border-width: 1px;
-    -fx-border-radius: 5px; /* Mengurangi radius border */
-    -fx-background-radius: 5px; /* Mengurangi radius background */
-}
-.form-combo-box .arrow-button .arrow {
-    -fx-background-color: #555;
-}
-
-.form-text-field {
-    -fx-pref-height: 32px; /* Mengurangi tinggi TextField */
-    -fx-font-size: 12px;  /* Mengurangi ukuran font TextField */
-    -fx-background-color: #f8f9fa;
-    -fx-border-color: #e0e0e0;
-    -fx-border-width: 1px;
-    -fx-border-radius: 5px; /* Mengurangi radius border */
-    -fx-background-radius: 5px; /* Mengurangi radius background */
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 7px 10px; /* PADDING VERTIKAL DIKURANGI */
     -fx-prompt-text-fill: #aaaaaa;
 }
-.form-text-field:focused {
+
+.form-text-field:focused, .form-combo-box:focused {
     -fx-border-color: #6c5ce7;
     -fx-background-color: white;
 }
 
+/* --- Styling untuk bagian Parcel --- */
 .selected-parcels-scrollpane {
     -fx-background-color: #f8f9fa;
     -fx-border-color: #e0e0e0;
     -fx-border-width: 1px;
-    -fx-border-radius: 5px; /* Mengurangi radius */
-    -fx-background-radius: 5px; /* Mengurangi radius */
-    -fx-padding: 6px; /* Mengurangi padding */
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 6px; /* PADDING DIKURANGI */
 }
 
 .selected-parcels-flowpane {
-    /* Tidak perlu style khusus di sini, biarkan default atau sesuaikan padding/spacing jika perlu */
+    -fx-padding: 2px;
 }
 
 .parcel-tag {
-    -fx-background-color: #CDCA7C;
-    -fx-padding: 4px 8px; /* Mengurangi padding tag */
-    -fx-background-radius: 12px; /* Mengurangi radius tag */
-    -fx-border-radius: 12px;    /* Mengurangi radius tag */
-    -fx-font-size: 11px;     /* Mengurangi ukuran font tag */
-    -fx-text-fill: #333;
-    -fx-font-weight: bold;
-}
-
-.dialog-add-button {
-    -fx-background-color: #2d3436;
-    -fx-text-fill: white;
-    -fx-font-size: 14px; /* Mengurangi ukuran font tombol Add */
-    -fx-font-weight: bold;
-    -fx-pref-height: 36px; /* Mengurangi tinggi tombol Add */
-    -fx-background-radius: 5px; /* Mengurangi radius */
-    -fx-cursor: hand;
-}
-.dialog-add-button:hover {
-    -fx-background-color: #4a4a4a;
+    -fx-background-color: #e9e7ff;
+    -fx-padding: 4px 9px; /* PADDING DIKURANGI */
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-font-size: 11px; /* DIKECILKAN dari 12px */
+    -fx-text-fill: #5a5a5a;
+    -fx-font-weight: 500;
 }
 
 .remove-parcel-tag-button {
     -fx-background-color: transparent;
-    -fx-padding: 1px 4px;
-    -fx-font-size: 10px;
-    -fx-text-fill: #555555;
+    -fx-padding: 1px 4px; /* PADDING DIKURANGI */
+    -fx-font-size: 10px;  /* DIKECILKAN dari 11px */
+    -fx-text-fill: #888888;
     -fx-cursor: hand;
-    -fx-border-color: #cccccc;
-    -fx-border-radius: 50%;
-    -fx-background-radius: 50%;
 }
+
 .remove-parcel-tag-button:hover {
-    -fx-background-color: #e0e0e0;
     -fx-text-fill: black;
 }
 
-.text-field-placeholder-text-active {
-    -fx-text-fill: grey;
+/* --- Styling untuk tombol "Add Shipment" --- */
+.dialog-submit-button {
+    -fx-background-color: #2d3436;
+    -fx-text-fill: white;
+    -fx-font-size: 14px; /* DIKECILKAN dari 15px */
+    -fx-font-weight: bold;
+    -fx-padding: 8px 22px; /* PADDING DIKURANGI */
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+    -fx-pref-height: 38px; /* TINGGI DIKURANGI */
+    -fx-margin-top: 10px;
+}
+
+.dialog-submit-button:hover {
+    -fx-background-color: #454c4f;
 }

@@ -9,6 +9,10 @@ import com.labpro.model.user.User;
 
 public class UserRepository extends BaseRepository<User> {
 
+    public UserRepository() {
+        super(); // Ini akan memanggil konstruktor BaseRepository() yang membuat ArrayList kosong
+    }
+
     public UserRepository(List<User> entities) {
         super(entities);
     }

@@ -2,20 +2,42 @@ package com.labpro.model.user;
 
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.labpro.exception.LogisticsException;
 import com.labpro.exception.ValidationException;
 import com.labpro.model.base.Model;
 import com.labpro.model.enums.UserRole;
 
+@JsonTypeInfo(
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.PROPERTY,
+    property = "role", // Gunakan field 'role' yang sudah ada sebagai pembeda
+    defaultImpl = CourierUser.class // Tipe default jika 'role' tidak ada
+)
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = AdminUser.class, name = "ADMIN"),
+    @JsonSubTypes.Type(value = CourierUser.class, name = "COURIER")
+})
+
 public abstract class User implements Model {
 
     protected String id;
     protected String username;
+    @JsonIgnore
     protected UserRole role;
     protected boolean isActive;
 
     // Sequence untuk ID User umum (prefix "US")
     private static long generalUserIdSequence = 0;
+
+    protected User() {
+        // Konstruktor ini bisa kosong.
+        // Disediakan agar subclass seperti CourierUser bisa memanggil super()
+        // dan agar library JSON (Jackson) bisa membuat instance objek.
+        this.isActive = true; // Set nilai default jika perlu
+    }
      /**
      * Konstruktor untuk User umum yang akan mendapatkan ID dengan prefix "US".
      * Dipanggil oleh subclass yang tidak memiliki strategi ID spesifik sendiri.

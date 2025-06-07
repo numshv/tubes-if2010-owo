@@ -1,5 +1,6 @@
 package com.labpro.controller;
 
+import com.labpro.model.entity.Shipment;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.BorderPane;
@@ -10,31 +11,21 @@ import java.io.IOException;
 public class MainViewController {
     @FXML
     private BorderPane mainRoot;
+    private Object currentController;
 
     public void setView(String fxmlPath) {
         try {
+//            shutdownCurrentController(); // Panggil shutdown jika ada
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
             Parent view = loader.load();
 
-            // ---- START OF ADDED/MODIFIED CODE ----
-            Object controller = loader.getController(); // Get the controller of the loaded FXML
-
-            // Check if the loaded controller is ShipmentManagementController
-            // and if the FXML path matches (as an extra safeguard, though checking controller type is often enough)
-            if (controller instanceof ShipmentManagementController) {
-                // Cast the controller and pass the current MainViewController instance ('this')
-                ShipmentManagementController shipmentController = (ShipmentManagementController) controller;
-                shipmentController.setMainViewController(this);
-                System.out.println("MainViewController: Successfully set MainViewController reference in ShipmentManagementController."); // For debugging
+            this.currentController = loader.getController();
+            if (this.currentController instanceof ShipmentManagementController) {
+                ((ShipmentManagementController) this.currentController).setMainViewController(this);
+            } else if (this.currentController instanceof ShipmentTrackingController) {
+                ((ShipmentTrackingController) this.currentController).setMainViewController(this);
             }
-            // You can add similar 'else if' blocks here if other controllers also need a reference
-            // to MainViewController, for example, ShipmentTrackingController for its back button.
-            // else if (controller instanceof ShipmentTrackingController) {
-            //     ShipmentTrackingController trackingController = (ShipmentTrackingController) controller;
-            //     trackingController.setMainViewController(this); // Assuming ShipmentTrackingController has this method
-            //     System.out.println("MainViewController: Successfully set MainViewController reference in ShipmentTrackingController.");
-            // }
-            // ---- END OF ADDED/MODIFIED CODE ----
 
             mainRoot.setCenter(view);
         } catch (Exception e) {
@@ -42,20 +33,20 @@ public class MainViewController {
         }
     }
 
-    public void showShipmentTrackingView(ShipmentManagementController.Shipment shipmentData) {
+    public void showShipmentTrackingView(Shipment shipmentData) { // Tipe diubah menjadi 'Shipment' saja
         try {
-            // Ensure this FXML path is correct for your project structure
+//            shutdownCurrentController(); // Panggil shutdown jika ada
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/ShipmentTrackingView.fxml"));
             Parent trackingViewRoot = loader.load();
 
-            ShipmentTrackingController trackingController = loader.getController();
-            trackingController.initializeData(shipmentData);
+            this.currentController = loader.getController();
 
-            // If ShipmentTrackingController needs a way back to ShipmentManagementView via MainViewController
-            // you would also pass 'this' MainViewController to it here:
-            // trackingController.setMainViewController(this);
-            // (This would require ShipmentTrackingController to have a setMainViewController method)
-
+            if (this.currentController instanceof ShipmentTrackingController) {
+                ShipmentTrackingController trackingController = (ShipmentTrackingController) this.currentController;
+                trackingController.initializeData(shipmentData); // Sekarang tipe datanya cocok
+                trackingController.setMainViewController(this);
+            }
 
             if (this.mainRoot != null) {
                 this.mainRoot.setCenter(trackingViewRoot);
@@ -65,7 +56,16 @@ public class MainViewController {
 
         } catch (IOException e) {
             e.printStackTrace();
-            // Handle error: show dialog, log, etc.
         }
     }
+
+//    // Metode helper untuk memanggil shutdown pada controller lama
+//    private void shutdownCurrentController() {
+//        if (currentController != null) {
+//            if (currentController instanceof ShipmentManagementController) {
+//                System.out.println("MainViewController: Shutting down previous ShipmentManagementController...");
+//                ((ShipmentManagementController) currentController).shutdown();
+//            }
+//        }
+//    }
 }

@@ -1,51 +1,92 @@
+// File: app/src/main/java/com/labpro/controller/LoginViewController.java
+
 package com.labpro.controller;
 
+import java.io.IOException;
+import java.net.URL;
+import java.util.Optional;
+import java.util.ResourceBundle;
+
+import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Courier;
+import com.labpro.repository.CourierRepository;
+
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.stage.Stage;
-
-import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
 
 public class LoginViewController implements Initializable {
 
-    @FXML
-    private Button loginBtn;
+    @FXML private TextInputFieldController usernameFieldController;
+    @FXML private Button loginBtn;
+    @FXML private Label errorLabel;
+
+    private CourierRepository courierRepository;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Add hover effect to login button
-        loginBtn.setOnMouseEntered(e -> {
-            loginBtn.setStyle("-fx-background-color: #555555; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;");
-        });
-
-        loginBtn.setOnMouseExited(e -> {
-            loginBtn.setStyle("-fx-background-color: #333333; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;");
-        });
+        this.courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
+        
+        if (this.courierRepository == null) {
+            System.err.println("FATAL: CourierRepository tidak dapat diinisialisasi.");
+            loginBtn.setDisable(true);
+            errorLabel.setText("Gagal memuat data aplikasi.");
+            return;
+        }
+        
+        usernameFieldController.setPromptText("Masukkan username Anda");
+        errorLabel.setText("");
     }
 
     @FXML
-    private void handleLogin() {
+    private void handleLogin(ActionEvent event) {
+        String username = usernameFieldController.getInputText().trim();
+        errorLabel.setText("");
+
+        if (username.isEmpty()) {
+            errorLabel.setText("Username tidak boleh kosong.");
+            return;
+        }
+
+        if (username.equalsIgnoreCase("admin")) {
+            System.out.println("Login sebagai Admin berhasil!");
+            navigateTo("/fxml/shipment/ShipmentManagementView.fxml", "OWO - Shipment Management");
+        } else {
+            // Gunakan findByUsername
+            Optional<Courier> courierOpt = courierRepository.findByUsername(username);
+
+            if (courierOpt.isPresent()) {
+                System.out.println("Login sebagai Courier " + username + " berhasil!");
+                navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
+            } else {
+                System.out.println("Login gagal. Username tidak ditemukan.");
+                errorLabel.setText("Username tidak terdaftar.");
+            }
+        }
+    }
+
+    private void navigateTo(String fxmlPath, String title) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main.fxml"));
             Parent mainViewRoot = loader.load();
             MainViewController mainController = loader.getController();
 
-            // Load the shipment view into the center of the main layout
-            mainController.setView("/fxml/shipment/ShipmentManagementView.fxml");
+            mainController.setView(fxmlPath);
 
-            // Switch the scene ONCE, but stay in the same stage for future view changes
             Stage stage = (Stage) loginBtn.getScene().getWindow();
             stage.setScene(new Scene(mainViewRoot));
+            stage.setTitle(title);
             stage.setMaximized(true);
 
         } catch (IOException e) {
             e.printStackTrace();
+            errorLabel.setText("Gagal memuat halaman utama.");
         }
     }
 }

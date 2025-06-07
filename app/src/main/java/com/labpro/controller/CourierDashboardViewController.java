@@ -1,18 +1,31 @@
 package com.labpro.controller;
 
+import java.io.IOException;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
 
+import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Dimension3D;
+import com.labpro.model.entity.Parcel;
+import com.labpro.model.entity.Shipment;
 import com.labpro.model.entity.ShipmentRow;
+import com.labpro.repository.ShipmentRepository;
 import com.labpro.service.threading.Clock;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -20,10 +33,15 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
+import  javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
 
 public class CourierDashboardViewController implements Initializable {
 
@@ -57,7 +75,7 @@ public class CourierDashboardViewController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         setupClock();
         
-        loadMockData();
+        loadData();
 
         // 1. Bungkus masterData dengan FilteredList. Awalnya, tampilkan semua (p -> true).
         filteredData = new FilteredList<>(masterData, p -> true);
@@ -73,18 +91,12 @@ public class CourierDashboardViewController implements Initializable {
         setupPagination();
     }
 
-    private void loadMockData() {
-        masterData.add(new ShipmentRow("INV001", "John Doe", "Caringin no. 31, Kota Bandung, Provinsi Jawa Barat", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV002", "Jane Smith", "Jl. Sudirman Kav. 5, Bandung, Provinsi Jawa Barat", "Shipped"));
-        masterData.add(new ShipmentRow("INV003", "Ahmad Budi", "Jl. Merdeka No. 10, Jakarta, Provinsi DKI Jakarta", "Arrived"));
-        masterData.add(new ShipmentRow("INV004", "Siti Aminah", "Jl. Pahlawan No. 45, Surabaya, Provinsi Jawa Timur", "Failed"));
-        masterData.add(new ShipmentRow("INV005", "David Chen", "Jl. Asia Afrika No. 8, Bandung, Provinsi Jawa Barat", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV006", "Maria Garcia", "Jl. Gatot Subroto No. 12, Medan, Provinsi Sumatera Utara", "Shipped"));
-        masterData.add(new ShipmentRow("INV007", "Kevin Sanjaya", "Jl. Olahraga Raya No. 1, Jakarta, Provinsi DKI Jakarta", "Arrived"));
-        masterData.add(new ShipmentRow("INV008", "Rina Nose", "Jl. Komedi No. 1, Jakarta, Provinsi DKI Jakarta", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV009", "Toko Buku ABC", "Jl. Pendidikan No. 101, Semarang, Provinsi Jawa Tengah", "Failed"));
-        masterData.add(new ShipmentRow("INV010", "Elektronik Jaya", "Jl. Teknologi No. 202, Bandung, Provinsi Jawa Barat", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV011", "Fashionista", "Jl. Mode No. 303, Jakarta, Provinsi DKI Jakarta", "Shipped"));
+    private void loadData() {
+        DataStore datastore = DataStore.getInstance();
+        ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
+        for (Shipment ship : repository.getEntities()) {
+            masterData.add(new ShipmentRow("INV" + String.valueOf(ship.getNoResi()), ship.getRecipientName(), ship.getDestination(), String.valueOf(ship.getStatus())));
+        }
     }
     
     /**
@@ -232,13 +244,13 @@ public class CourierDashboardViewController implements Initializable {
             }
         });
 
-        // --- Perubahan untuk parcelsColumn ---
         parcelsColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue()));
         parcelsColumn.setCellFactory(column -> new TableCell<ShipmentRow, ShipmentRow>() {
             private final Button button = new Button();
-            { 
+            {
                 try {
-                    Image icon = new Image(getClass().getResourceAsStream("../../../../resources/assets/parcelsIcon.png"));
+                    // Gunakan path yang benar dari resources
+                    Image icon = new Image(getClass().getResourceAsStream("/assets/parcelsIcon.png"));
                     ImageView iconView = new ImageView(icon);
                     iconView.setFitHeight(20);
                     iconView.setFitWidth(20);
@@ -246,11 +258,19 @@ public class CourierDashboardViewController implements Initializable {
                     button.getStyleClass().add("icon-button");
                 } catch (Exception e) {
                     button.setText("📦");
+                    System.err.println("Gagal memuat ikon parsel: " + e.getMessage());
                 }
+
+                button.setOnAction(event -> {
+                    ShipmentRow shipmentRow = getItem();
+                    if (shipmentRow != null) {
+                        handleViewParcelsAction(shipmentRow, event);
+                    }
+                });
             }
 
             @Override
-            protected void updateItem(ShipmentRow shipmentRowItem, boolean empty) { // Parameter item sekarang adalah ShipmentRow
+            protected void updateItem(ShipmentRow shipmentRowItem, boolean empty) {
                 super.updateItem(shipmentRowItem, empty);
                 if (empty || shipmentRowItem == null) {
                     setGraphic(null);
@@ -260,6 +280,82 @@ public class CourierDashboardViewController implements Initializable {
                 }
             }
         });
+
+        noResiColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.10)); 
+        penerimaColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.15)); 
+        alamatColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.35));
+        statusColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.15));
+        editStatusColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.15)); 
+        parcelsColumn.prefWidthProperty().bind(shipmentTable.widthProperty().multiply(0.075));
+    }
+
+    private void handleViewParcelsAction(ShipmentRow shipmentRow, ActionEvent event) {
+        System.out.println("Melihat parsel untuk pengiriman: " + shipmentRow.noResiProperty().get());
+
+        List<Parcel> parcelsForShipment = getDummyParcelsForShipment(shipmentRow.noResiProperty().get());
+
+        if (parcelsForShipment.isEmpty()) {
+            System.out.println("Tidak ada parsel untuk pengiriman ini.");
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/parcel/ParcelListViewModal.fxml"));
+            Parent modalRoot = loader.load();
+
+            ParcelListViewModalController controller = loader.getController();
+            controller.loadParcels(parcelsForShipment);
+
+            Stage modalStage = new Stage();
+            modalStage.initModality(Modality.APPLICATION_MODAL);
+            modalStage.initOwner(((Node) event.getSource()).getScene().getWindow());
+            modalStage.initStyle(StageStyle.TRANSPARENT);
+
+            Scene modalScene = new Scene(modalRoot);
+            modalScene.setFill(null);
+            modalStage.setScene(modalScene);
+            
+            // --- TAMBAHKAN KODE INI ---
+            // Terapkan efek blur pada background
+            if (dashboardRoot != null) {
+                dashboardRoot.setEffect(new GaussianBlur(10));
+            }
+            // -------------------------
+
+            modalStage.showAndWait(); // Tampilkan modal dan tunggu
+
+            if (dashboardRoot != null) {
+                dashboardRoot.setEffect(null);
+            }
+            // -------------------------
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.err.println("Gagal memuat ParcelListViewModal.fxml: " + e.getMessage());
+        }
+    }
+
+    private List<Parcel> getDummyParcelsForShipment(String shipmentId) {
+        List<Parcel> parcels = new ArrayList<>();
+
+        // Buat 15 data parsel dummy untuk menguji paginasi
+        for (int i = 1; i <= 15; i++) {
+            // PERBAIKAN 1: Buat objek Dimension3D terlebih dahulu
+            Dimension3D dimensions = new Dimension3D(20.0, 20.0, 10.0); // Gunakan nilai double
+
+            // PERBAIKAN 2: Siapkan parameter lain dengan tipe data yang benar
+            double weight = i * 150.0; // Gunakan double
+            String itemType = "Elektronik " + i;
+
+            // PERBAIKAN 3: Panggil konstruktor Parcel yang sebenarnya
+            // ID dan Status akan diatur secara otomatis di dalam konstruktor Parcel
+            try{
+                Parcel newParcel = new Parcel(dimensions, weight, itemType);
+                parcels.add(newParcel);
+            }catch (Exception e){}
+
+        }
+        return parcels;
     }
 
     private void setupTableStyling() {
