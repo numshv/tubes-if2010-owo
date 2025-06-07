@@ -3,9 +3,11 @@ package com.labpro.controller;
 import java.io.IOException; // Pastikan import Parcel sudah benar
 import java.util.function.UnaryOperator;
 
+import com.labpro.dto.ParcelDTO;
+import com.labpro.exception.LogisticsException;
 import com.labpro.exception.ParcelException;
-import com.labpro.model.entity.*;
-import com.labpro.model.enums.*;
+import com.labpro.model.entity.Dimension3D;
+import com.labpro.model.entity.Parcel;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -13,6 +15,7 @@ import javafx.fxml.FXMLLoader; // Jika Anda menambahkan Label untuk judul
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
@@ -37,8 +40,11 @@ public class EditParcelModalController {
     private Parcel parcelToEdit;
     private boolean changesMade = false; // Untuk menandakan apakah ada perubahan yang disimpan
 
+    private ParcelController parcelController;
+
     @FXML
     public void initialize() {
+        this.parcelController = new ParcelController();
         // Terapkan TextFormatter untuk field angka seperti di AddParcelModalController
         UnaryOperator<TextFormatter.Change> numberFilter = change -> {
             String newText = change.getControlNewText();
@@ -104,36 +110,39 @@ public class EditParcelModalController {
         String beratStr = beratField.getText().trim();
 
         if (tipe.isEmpty() || panjangStr.isEmpty() || lebarStr.isEmpty() || tinggiStr.isEmpty() || beratStr.isEmpty()) {
-            System.out.println("Semua field harus diisi!"); // Ganti dengan Alert
+            showAlert(Alert.AlertType.WARNING, "Input Tidak Lengkap", "Semua field harus diisi!");
             return;
         }
 
         try {
+            boolean confirmed = showEditConfirmationModal();
+            if (!confirmed) {
+                System.out.println("Update dibatalkan oleh pengguna.");
+                return;
+            }
             double panjang = Double.parseDouble(panjangStr);
             double lebar = Double.parseDouble(lebarStr);
             double tinggi = Double.parseDouble(tinggiStr);
             double berat = Double.parseDouble(beratStr);
 
-            Dimension3D newDimensions = new Dimension3D(panjang, lebar, tinggi);
+            ParcelDTO updatedDTO = new ParcelDTO(panjang, lebar, tinggi, berat, tipe);
 
-            // Panggil setter pada objek parcel yang sedang diedit
-            parcelToEdit.setItemType(tipe);
-            parcelToEdit.setDimensions(newDimensions);
-            parcelToEdit.setWeight(berat);
-
-            // Panggil metode validasi dari entitas Parcel itu sendiri
-            parcelToEdit.validate();
-
-            changesMade = true; // Tandai bahwa perubahan berhasil
-            System.out.println("Perubahan untuk Parcel " + parcelToEdit.getId() + " berhasil disimpan.");
+            // Panggil business logic controller untuk melakukan update
+            parcelController.updateParcel(parcelToEdit.getId(), updatedDTO);
+            
+            // Tandai bahwa perubahan berhasil dilakukan
+            changesMade = true;
+            
+            showAlert(Alert.AlertType.INFORMATION, "Sukses", "Perubahan pada parsel #" + parcelToEdit.getId() + " berhasil disimpan di memori.");
+            
             closeModal(event);
 
-
         } catch (NumberFormatException e) {
-            System.out.println("Input dimensi dan berat harus berupa angka yang valid!"); // Ganti dengan Alert
-        } catch (IllegalArgumentException | ParcelException e) {
-            e.printStackTrace();
-            System.err.println("Gagal memuat modal konfirmasi edit: " + e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Format Salah", "Input dimensi dan berat harus berupa angka yang valid!");
+        } catch (LogisticsException e) {
+            showAlert(Alert.AlertType.ERROR, "Gagal Memperbarui", "Terjadi kesalahan: " + e.getUserMessage());
+        } catch (IOException e) {
+            showAlert(Alert.AlertType.ERROR, "Error UI", "Gagal memuat dialog konfirmasi.");
         }
     }
 
@@ -142,10 +151,10 @@ public class EditParcelModalController {
         Parent confirmationRoot = loader.load();
 
         EditConfirmationModalController controller = loader.getController();
-        // Data untuk modal konfirmasi edit bisa di-set di sini jika FXML-nya tidak statis
-        // controller.setDialogData("Edit", "Are you sure about this action?", "/assets/icons/edit_icon_yellow.png");
-        // Namun, karena kita sudah set di FXML, pemanggilan setDialogData mungkin tidak perlu
-        // kecuali jika ingin lebih dinamis.
+        controller.setDialogData(
+            "Edit", 
+            "Are you sure about this action?", 
+            "/assets/icons/edit_icon_yellow.png");
 
         Stage confirmationStage = new Stage();
         confirmationStage.initModality(Modality.APPLICATION_MODAL);
@@ -181,5 +190,13 @@ public class EditParcelModalController {
     // Getter untuk parcelToEdit jika ParcelManagementController perlu mengambilnya setelah diubah
     public Parcel getEditedParcel() {
         return parcelToEdit;
+    }
+
+    private void showAlert(Alert.AlertType alertType, String title, String content) {
+        Alert alert = new Alert(alertType);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 }

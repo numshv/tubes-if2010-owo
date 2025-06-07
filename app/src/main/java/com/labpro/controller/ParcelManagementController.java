@@ -505,13 +505,8 @@ public class ParcelManagementController implements Initializable {
 
             // 7. Periksa apakah ada perubahan yang disimpan dan perbarui tabel
             if (editController.areChangesMade()) {
-                // Data parsel sudah diubah di dalam parcelToEdit (karena objeknya sama)
-                // Cukup refresh tabel untuk menampilkan perubahan
-                parcelTable.refresh();
-                System.out.println("Tabel parsel di-refresh setelah edit.");
-                // Jika Anda menggunakan paginasi dan data berubah signifikan, mungkin perlu
-                // panggil setupPagination() lagi atau updateTablePage()
-                // Untuk edit sederhana, refresh() biasanya cukup.
+                System.out.println("Refreshing parcel table after successful update...");
+                loadAndDisplayData();
             }
 
         } catch (IOException e) {
