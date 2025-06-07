@@ -6,7 +6,7 @@
     "itemType": "Buku",
     "status": "UNREGISTERED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-001"
     }
   },
@@ -17,7 +17,7 @@
     "itemType": "Elektronik",
     "status": "REGISTERED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-002"
     }
   },
@@ -28,7 +28,7 @@
     "itemType": "Pakaian",
     "status": "WAITING_COURIER",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-003"
     }
   },
@@ -39,7 +39,7 @@
     "itemType": "Furnitur",
     "status": "SHIPPED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-004"
     }
   },
@@ -50,7 +50,7 @@
     "itemType": "Kosmetik",
     "status": "ARRIVED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-005"
     }
   },
@@ -61,7 +61,7 @@
     "itemType": "Mainan",
     "status": "FAILED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-006"
     }
   },
@@ -72,7 +72,7 @@
     "itemType": "Dokumen",
     "status": "UNREGISTERED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-007"
     }
   },
@@ -83,7 +83,7 @@
     "itemType": "Alat Olahraga",
     "status": "REGISTERED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-008"
     }
   },
@@ -94,7 +94,7 @@
     "itemType": "Perhiasan",
     "status": "WAITING_COURIER",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-009"
     }
   },
@@ -105,7 +105,7 @@
     "itemType": "Perabotan",
     "status": "SHIPPED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-010"
     }
   },
@@ -116,7 +116,7 @@
     "itemType": "Alat Tulis",
     "status": "ARRIVED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-011"
     }
   },
@@ -127,7 +127,7 @@
     "itemType": "Makanan",
     "status": "FAILED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-012"
     }
   },
@@ -138,7 +138,7 @@
     "itemType": "Obat-obatan",
     "status": "UNREGISTERED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-013"
     }
   },
@@ -149,7 +149,7 @@
     "itemType": "Elektronik",
     "status": "REGISTERED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-014"
     }
   },
@@ -160,7 +160,7 @@
     "itemType": "Aksesoris",
     "status": "WAITING_COURIER",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-015"
     }
   },
@@ -171,7 +171,7 @@
     "itemType": "Alat Musik",
     "status": "SHIPPED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-016"
     }
   },
@@ -182,7 +182,7 @@
     "itemType": "Buku",
     "status": "ARRIVED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-017"
     }
   },
@@ -193,7 +193,7 @@
     "itemType": "Pakaian",
     "status": "FAILED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-018"
     }
   },
@@ -204,7 +204,7 @@
     "itemType": "Kosmetik",
     "status": "UNREGISTERED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-019"
     }
   },
@@ -215,7 +215,7 @@
     "itemType": "Furnitur",
     "status": "REGISTERED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-020"
     }
   },
@@ -226,7 +226,7 @@
     "itemType": "Mainan",
     "status": "WAITING_COURIER",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-021"
     }
   },
@@ -237,7 +237,7 @@
     "itemType": "Dokumen",
     "status": "SHIPPED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-022"
     }
   },
@@ -248,7 +248,7 @@
     "itemType": "Alat Olahraga",
     "status": "ARRIVED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-023"
     }
   },
@@ -259,7 +259,7 @@
     "itemType": "Perhiasan",
     "status": "FAILED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-024"
     }
   },
@@ -270,7 +270,7 @@
     "itemType": "Perabotan",
     "status": "UNREGISTERED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-025"
     }
   },
@@ -281,7 +281,7 @@
     "itemType": "Alat Tulis",
     "status": "REGISTERED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-026"
     }
   },
@@ -292,7 +292,7 @@
     "itemType": "Makanan",
     "status": "WAITING_COURIER",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-027"
     }
   },
@@ -303,7 +303,7 @@
     "itemType": "Obat-obatan",
     "status": "SHIPPED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-028"
     }
   },
@@ -314,7 +314,7 @@
     "itemType": "Elektronik",
     "status": "ARRIVED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-029"
     }
   },
@@ -325,7 +325,7 @@
     "itemType": "Aksesoris",
     "status": "FAILED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-030"
     }
   },
@@ -336,7 +336,7 @@
     "itemType": "Alat Musik",
     "status": "UNREGISTERED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-031"
     }
   },
@@ -347,7 +347,7 @@
     "itemType": "Buku",
     "status": "REGISTERED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-032"
     }
   },
@@ -358,7 +358,7 @@
     "itemType": "Pakaian",
     "status": "WAITING_COURIER",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-033"
     }
   },
@@ -369,7 +369,7 @@
     "itemType": "Kosmetik",
     "status": "SHIPPED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-034"
     }
   },
@@ -380,7 +380,7 @@
     "itemType": "Furnitur",
     "status": "ARRIVED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-035"
     }
   },
@@ -391,7 +391,7 @@
     "itemType": "Mainan",
     "status": "FAILED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-036"
     }
   },
@@ -402,7 +402,7 @@
     "itemType": "Dokumen",
     "status": "UNREGISTERED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-037"
     }
   },
@@ -413,7 +413,7 @@
     "itemType": "Alat Olahraga",
     "status": "REGISTERED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-038"
     }
   },
@@ -424,7 +424,7 @@
     "itemType": "Perhiasan",
     "status": "WAITING_COURIER",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-039"
     }
   },
@@ -435,7 +435,7 @@
     "itemType": "Perabotan",
     "status": "SHIPPED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-040"
     }
   },
@@ -446,7 +446,7 @@
     "itemType": "Alat Tulis",
     "status": "ARRIVED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-041"
     }
   },
@@ -457,7 +457,7 @@
     "itemType": "Makanan",
     "status": "FAILED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-042"
     }
   },
@@ -468,7 +468,7 @@
     "itemType": "Obat-obatan",
     "status": "UNREGISTERED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-043"
     }
   },
@@ -479,7 +479,7 @@
     "itemType": "Elektronik",
     "status": "REGISTERED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-044"
     }
   },
@@ -490,7 +490,7 @@
     "itemType": "Aksesoris",
     "status": "WAITING_COURIER",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-045"
     }
   },
@@ -501,7 +501,7 @@
     "itemType": "Alat Musik",
     "status": "SHIPPED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-046"
     }
   },
@@ -512,7 +512,7 @@
     "itemType": "Buku",
     "status": "ARRIVED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-047"
     }
   },
@@ -523,7 +523,7 @@
     "itemType": "Pakaian",
     "status": "FAILED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-048"
     }
   },
@@ -534,7 +534,7 @@
     "itemType": "Kosmetik",
     "status": "UNREGISTERED",
     "associatedShipment": {
-      "@type": "international",
+      "type": "INTERNATIONAL",
       "id": "ship-049"
     }
   },
@@ -545,7 +545,7 @@
     "itemType": "Furnitur",
     "status": "REGISTERED",
     "associatedShipment": {
-      "@type": "domestic",
+      "type": "DOMESTIC",
       "id": "ship-050"
     }
   }
