@@ -3,7 +3,10 @@ package com.labpro.controller;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Shipment;
 import com.labpro.model.entity.ShipmentRow;
+import com.labpro.repository.ShipmentRepository;
 import com.labpro.service.threading.Clock;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -24,6 +27,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+
 
 public class CourierDashboardViewController implements Initializable {
 
@@ -57,7 +61,7 @@ public class CourierDashboardViewController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         setupClock();
         
-        loadMockData();
+        loadData();
 
         // 1. Bungkus masterData dengan FilteredList. Awalnya, tampilkan semua (p -> true).
         filteredData = new FilteredList<>(masterData, p -> true);
@@ -73,18 +77,12 @@ public class CourierDashboardViewController implements Initializable {
         setupPagination();
     }
 
-    private void loadMockData() {
-        masterData.add(new ShipmentRow("INV001", "John Doe", "Caringin no. 31, Kota Bandung", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV002", "Jane Smith", "Jl. Sudirman Kav. 5, Bandung", "Shipped"));
-        masterData.add(new ShipmentRow("INV003", "Ahmad Budi", "Jl. Merdeka No. 10, Jakarta", "Arrived"));
-        masterData.add(new ShipmentRow("INV004", "Siti Aminah", "Jl. Pahlawan No. 45, Surabaya", "Failed"));
-        masterData.add(new ShipmentRow("INV005", "David Chen", "Jl. Asia Afrika No. 8, Bandung", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV006", "Maria Garcia", "Jl. Gatot Subroto No. 12, Medan", "Shipped"));
-        masterData.add(new ShipmentRow("INV007", "Kevin Sanjaya", "Jl. Olahraga Raya No. 1, Jakarta", "Arrived"));
-        masterData.add(new ShipmentRow("INV008", "Rina Nose", "Jl. Komedi No. 1, Ibu Kota", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV009", "Toko Buku ABC", "Jl. Pendidikan No. 101", "Failed"));
-        masterData.add(new ShipmentRow("INV010", "Elektronik Jaya", "Jl. Teknologi No. 202", "Waiting Courier"));
-        masterData.add(new ShipmentRow("INV011", "Fashionista", "Jl. Mode No. 303", "Shipped"));
+    private void loadData() {
+        DataStore datastore = DataStore.getInstance();
+        ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
+        for (Shipment ship : repository.getEntities()) {
+            masterData.add(new ShipmentRow("INV" + String.valueOf(ship.getNoResi()), ship.getRecipientName(), ship.getDestination(), String.valueOf(ship.getStatus())));
+        }
     }
     
     /**
