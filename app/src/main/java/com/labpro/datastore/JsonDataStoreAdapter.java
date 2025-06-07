@@ -1,39 +1,91 @@
-// package com.labpro.datastore;
+package com.labpro.datastore;
 
-// import com.fasterxml.jackson.databind.ObjectMapper;
-// import java.util.List;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Collections;
+import java.util.List;
 
-// public class JsonDataStoreAdapter<T> implements DataStoreAdapter<T> {
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.labpro.exception.DataStoreException;
+import com.labpro.model.base.Model;
 
-//    private ObjectMapper objectMapper;
-//    private Class<T> entityClass;
+public class JsonDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> { // Perbaikan: Menggunakan generic T dari interface
 
-//    public JsonDataStoreAdapter() {
-//        // TODO: Implementasi konstruktor default
-//    }
-
-//    // Konstruktor yang mungkin diperlukan
-//    public JsonDataStoreAdapter(Class<T> entityClass) {
-//        // TODO: Implementasi metode ini
-//    }
+    private final ObjectMapper objectMapper;
+    private final Class<T> entityClass;
 
 
-//    public List<T> read(String filePath) {
-//        // TODO: Implementasi metode ini
-//        return null;
-//    }
+    public JsonDataStoreAdapter(Class<T> entityClass) {
 
-//    public void write(String filePath, List<T> data) {
-//        // TODO: Implementasi metode ini
-//    }
+        this.entityClass = entityClass;
+        this.objectMapper = new ObjectMapper();
+        this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+        this.objectMapper.registerModule(new JavaTimeModule());
+        this.objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    }
 
-//    public String getFormat() {
-//        // TODO: Implementasi metode ini
-//        return "json";
-//    }
+    @Override
+    public List<T> read(String filePath) throws DataStoreException { // Ditambahkan throws DataStoreException
+        File file = new File(filePath);
 
-//    public boolean validateData(List<T> data) {
-//        // TODO: Implementasi metode ini
-//        return false;
-//    }
-// }
+        if (!file.exists()) {
+            try {
+
+                File parentDir = file.getParentFile();
+                if (parentDir != null && !parentDir.exists()) {
+                    Files.createDirectories(parentDir.toPath());
+                }
+                Files.write(Paths.get(filePath), "<ArrayList/>".getBytes());
+
+            } catch (IOException e) {
+                throw new DataStoreException("Failed to create new data file: " + filePath, e);
+            }
+            return Collections.emptyList();
+        }
+        if (file.length() == 0) {
+            return Collections.emptyList();
+        }
+
+        try {
+            List<T> result = objectMapper.readValue(file, objectMapper.getTypeFactory().constructCollectionType(List.class, entityClass));
+            return result == null ? Collections.emptyList() : result;
+        } catch (JsonProcessingException e) {
+            throw new DataStoreException("Error parsing JSON data from file: " + filePath + ". File content may be invalid or not match expected structure.", e);
+        } catch (IOException e) {
+            throw new DataStoreException("Error reading JSON data file: " + filePath, e);
+        }
+    }
+
+    @Override
+    public void write(String filePath, List<T> data) throws DataStoreException { // Ditambahkan throws DataStoreException
+        try {
+            // Pastikan direktori ada sebelum menulis file
+            File file = new File(filePath);
+            File parentDir = file.getParentFile();
+            if (parentDir != null && !parentDir.exists()) {
+                parentDir.mkdirs();
+            }
+            objectMapper.writeValue(file, data);
+        } catch (IOException e) {
+            throw new DataStoreException("Failed to write to file: " + filePath, e);
+        }
+    }
+
+    @Override
+    public String getFormat() {
+        return "json";
+    }
+
+    @Override
+    public boolean validateData(List<T> data) {
+        return data != null;
+    }
+
+    // implement a more thorough validation
+}
+

@@ -119,6 +119,7 @@ public class ShipmentAdminNavbarController implements Initializable {
      */
     @FXML
     private void handleManajemenKurir(ActionEvent event) {
+        System.out.println("kurir clicked");
         setActiveTab(manajemenKurirBtn);
         if (navigationListener != null) {
             navigationListener.onNavigate(NavigationPage.MANAJEMEN_KURIR);

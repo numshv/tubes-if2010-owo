@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
-import com.labpro.model.entity.Parcel;
-import com.labpro.model.entity.ShipmentRow;
+import com.labpro.model.entity.*;
+import com.labpro.model.enums.*;
 import com.labpro.service.threading.Clock;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -337,19 +337,25 @@ public class CourierDashboardViewController implements Initializable {
         }
     }
 
-    // --- Metode Dummy untuk Data Parsel ---
-    // Nanti, ini harus digantikan dengan panggilan ke ParcelRepository
     private List<Parcel> getDummyParcelsForShipment(String shipmentId) {
         List<Parcel> parcels = new ArrayList<>();
+
         // Buat 15 data parsel dummy untuk menguji paginasi
         for (int i = 1; i <= 15; i++) {
-            parcels.add(new Parcel(
-                String.format("PCL-%s-%02d", shipmentId.substring(3), i),
-                "20 x 20 x 10",
-                (i * 150),
-                "Elektronik",
-                "Registered"
-            ));
+            // PERBAIKAN 1: Buat objek Dimension3D terlebih dahulu
+            Dimension3D dimensions = new Dimension3D(20.0, 20.0, 10.0); // Gunakan nilai double
+
+            // PERBAIKAN 2: Siapkan parameter lain dengan tipe data yang benar
+            double weight = i * 150.0; // Gunakan double
+            String itemType = "Elektronik " + i;
+
+            // PERBAIKAN 3: Panggil konstruktor Parcel yang sebenarnya
+            // ID dan Status akan diatur secara otomatis di dalam konstruktor Parcel
+            try{
+                Parcel newParcel = new Parcel(dimensions, weight, itemType);
+                parcels.add(newParcel);
+            }catch (Exception e){}
+
         }
         return parcels;
     }

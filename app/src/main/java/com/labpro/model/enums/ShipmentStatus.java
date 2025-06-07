@@ -2,12 +2,22 @@ package com.labpro.model.enums;
 
 public enum ShipmentStatus {
 
-	WAITING_CONFIRMATION,
-	PROCESSING,
-	WAITING_COURIER,
-	SHIPPED,
-	ARRIVED,
-	FAILED;
+	WAITING_CONFIRMATION("Menunggu Konfirmasi"),
+	PROCESSING("Diproses"),
+	WAITING_COURIER("Menunggu Kurir"),
+	SHIPPED("Dikirim"),
+	ARRIVED("Tiba di Tujuan"),
+	FAILED("Gagal");
+
+	private final String displayName;
+
+	ShipmentStatus(String displayName) {
+		this.displayName = displayName;
+	}
+
+	public String getDisplayName() {
+		return displayName;
+	}
 
 	public boolean canTransitionTo(ShipmentStatus newStatus) {
 		ShipmentStatus currentStatus = this;

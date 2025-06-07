@@ -1,36 +1,144 @@
 package com.labpro.model.entity;
 
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleStringProperty;
+import java.util.Objects;
+import java.util.UUID; 
 
-public class Parcel {
-    private final SimpleStringProperty id;
-    private final SimpleStringProperty dimensi;
-    private final SimpleIntegerProperty berat;
-    private final SimpleStringProperty jenisBarang;
-    private final SimpleStringProperty status;
+import com.labpro.exception.ParcelException;
+import com.labpro.model.base.Model;
+import com.labpro.model.enums.ParcelStatus; 
 
-    public Parcel(String id, String dimensi, int berat, String jenisBarang, String status) {
-        this.id = new SimpleStringProperty(id);
-        this.dimensi = new SimpleStringProperty(dimensi);
-        this.berat = new SimpleIntegerProperty(berat);
-        this.jenisBarang = new SimpleStringProperty(jenisBarang);
-        this.status = new SimpleStringProperty(status);
+public class Parcel implements Model {
+
+    private String id;
+    private Dimension3D dimensions;
+    private double weight;
+    private String itemType;
+    private ParcelStatus status;
+    private Shipment associatedShipment;
+
+    public Parcel() {
+        this.id = UUID.randomUUID().toString();
+        this.status = ParcelStatus.REGISTERED;
     }
 
-    // Properti JavaFX untuk setiap kolom
-    public String getId() { return id.get(); }
-    public SimpleStringProperty idProperty() { return id; }
+	public Parcel(Dimension3D dimensions, double weight, String itemType) throws ParcelException {
+		this.id = UUID.randomUUID().toString();
+		this.dimensions = dimensions;
+		this.weight = weight;
+		this.itemType = itemType;
+		this.status = ParcelStatus.REGISTERED;
+		this.validate();
+	}
 
-    public String getDimensi() { return dimensi.get(); }
-    public SimpleStringProperty dimensiProperty() { return dimensi; }
+	@Override
+    public String getId() {
+        return this.id;
+    }
 
-    public int getBerat() { return berat.get(); }
-    public SimpleIntegerProperty beratProperty() { return berat; }
+    public Dimension3D getDimensions() {
+        return this.dimensions;
+    }
 
-    public String getJenisBarang() { return jenisBarang.get(); }
-    public SimpleStringProperty jenisBarangProperty() { return jenisBarang; }
+    public double getWeight() {
+        return this.weight;
+    }
 
-    public String getStatus() { return status.get(); }
-    public SimpleStringProperty statusProperty() { return status; }
+    public String getItemType() {
+        return this.itemType;
+    }
+
+    public ParcelStatus getStatus() {
+        return this.status;
+    }
+
+    public Shipment getAssociatedShipment() {
+        return this.associatedShipment;
+    }
+
+    public void setId(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Parcel ID cannot be null or empty.");
+        }
+        this.id = id.trim();
+    }
+
+
+    public void setAssociatedShipment(Shipment shipment) {
+        this.associatedShipment = shipment;
+    }
+
+    public void updateStatus(ParcelStatus status) {
+		if (status == null) {
+			throw new IllegalArgumentException("Status cannot be null");
+		}
+		this.status = status;
+	}
+
+    public boolean isAssigned() {
+        return this.associatedShipment != null;
+    }
+
+    public void setDimensions(Dimension3D dimensions) {
+        if (dimensions == null) {
+            throw new IllegalArgumentException("Parcel dimensions cannot be null.");
+        }
+        this.dimensions = dimensions;
+    }
+
+    public void setWeight(double weight) {
+        if (weight <= 0) {
+            throw new IllegalArgumentException("Parcel weight must be greater than zero.");
+        }
+        this.weight = weight;
+    }
+
+    public void setItemType(String itemType) {
+        if (itemType == null || itemType.trim().isEmpty()) {
+            throw new IllegalArgumentException("Item type cannot be null or empty.");
+        }
+        this.itemType = itemType.trim();
+    }
+
+    public void setStatus(ParcelStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Parcel status cannot be null.");
+        }
+        this.status = status;
+    }
+
+	@Override
+    public void validate() throws ParcelException {
+        if (this.id == null || this.id.trim().isEmpty()) {
+            throw new ParcelException("parcel ID cannot be null or empty");
+        }
+
+        if (this.dimensions == null) {
+            throw new ParcelException("parcel dimensions cannot be null");
+        }
+
+        if (this.weight <= 0) {
+            throw new ParcelException("Parcel weight must be greater than zero");
+        }
+
+        if (this.itemType == null || this.itemType.trim().isEmpty()) {
+            throw new ParcelException("Item type cannot be null or empty");
+        }
+
+        if (this.status == null) {
+            throw new ParcelException("Parcel status cannot be null");
+        }
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Parcel parcel = (Parcel) o;
+        return Objects.equals(id, parcel.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
 }

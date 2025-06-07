@@ -1,5 +1,9 @@
 package com.labpro.controller;
 
+import com.labpro.exception.CourierException;
+import com.labpro.model.entity.*;
+import com.labpro.model.enums.*;
+
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -8,6 +12,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 import java.io.File;
 import java.net.URL;
@@ -23,14 +28,14 @@ public class EditCourierDialogController implements Initializable {
     @FXML private Button uploadButton;
     @FXML private TextField nameField;
     @FXML private TextField usernameField;
-    @FXML private ComboBox<String> genderComboBox;
+    @FXML private ComboBox<Gender> genderComboBox;
     @FXML private DatePicker dobPicker;
     @FXML private TextField nomorTeleponField;
     @FXML private Button saveButton;
     @FXML private Button closeDialogButton;
 
     private File selectedImageFile;
-    private CourierManagementController.Courier courierBeingEdited;
+    private Courier courierBeingEdited;
     private boolean saveClicked = false;
 
     private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -39,38 +44,62 @@ public class EditCourierDialogController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        genderComboBox.setItems(FXCollections.observableArrayList("Laki-laki", "Perempuan", "Lainnya"));
+        genderComboBox.setItems(FXCollections.observableArrayList(Gender.values()));
+
+        // Mengatur bagaimana enum Gender ditampilkan di ComboBox
+        genderComboBox.setConverter(new StringConverter<Gender>() {
+            @Override
+            public String toString(Gender gender) {
+                if (gender == null) return null;
+                // Mengubah MALE -> Male, FEMALE -> Female
+                return gender.name().charAt(0) + gender.name().substring(1).toLowerCase();
+            }
+            @Override
+            public Gender fromString(String string) { return null; }
+        });
+
+        // Set gambar default awal
+        try {
+            profileImageView.setImage(new Image(getClass().getResourceAsStream("/images/default-avatar.png")));
+        } catch (Exception e) {
+            System.err.println("Gagal memuat gambar default: " + e.getMessage());
+        }
     }
 
-    public void setCourierToEdit(CourierManagementController.Courier courier) {
+    public void setCourierToEdit(Courier courier) {
         this.courierBeingEdited = courier;
-        selectedImageFile = (courier.getPhotoPath() != null && !courier.getPhotoPath().startsWith("/assets/")) ? new File(courier.getPhotoPath()) : null;
 
+        // Tampilkan gambar yang ada
+        String photoPath = courier.getPhotoPath();
         try {
-            if (selectedImageFile != null && selectedImageFile.exists()) {
-                profileImageView.setImage(new Image(selectedImageFile.toURI().toString()));
-            } else if (courier.getPhotoPath() != null) {
-                // Coba load sebagai resource jika pathnya resource
-                Image defaultImg = new Image(getClass().getResourceAsStream(courier.getPhotoPath() != null ? courier.getPhotoPath() : "/assets/default-avatar.png"));
-                profileImageView.setImage(defaultImg);
+            if (photoPath != null && !photoPath.isEmpty()) {
+                File imgFile = new File(photoPath);
+                if (imgFile.exists()) {
+                    profileImageView.setImage(new Image(imgFile.toURI().toString()));
+                    this.selectedImageFile = imgFile;
+                } else {
+                    // Coba muat sebagai resource jika bukan path absolut
+                    profileImageView.setImage(new Image(getClass().getResourceAsStream(photoPath)));
+                }
+            } else {
+                throw new Exception("Photo path is null or empty, using default.");
             }
         } catch (Exception e) {
-            profileImageView.setImage(new Image(getClass().getResourceAsStream("/assets/default-avatar.png")));
-            System.err.println("Gagal memuat gambar profil untuk edit: " + e.getMessage());
+            // Jika semua gagal, gunakan gambar default
+            profileImageView.setImage(new Image(getClass().getResourceAsStream("/images/default-avatar.png")));
         }
 
-        setupEditableField(nameField, courier.getName());
-        setupEditableField(usernameField, courier.getUsername());
+        // Isi semua field dengan data dari objek Courier
+        nameField.setText(courier.getName());
         genderComboBox.setValue(courier.getGender());
-        if (courier.getDateOfBirth() != null && !courier.getDateOfBirth().isEmpty()) {
-            try {
-                dobPicker.setValue(LocalDate.parse(courier.getDateOfBirth(), dateFormatter));
-            } catch (Exception e) {
-                System.err.println("Gagal parse tanggal lahir: " + courier.getDateOfBirth());
-                dobPicker.setValue(null);
-            }
-        }
-        setupEditableField(nomorTeleponField, courier.getNomorTelepon());
+        dobPicker.setValue(courier.getBirthDate());
+
+        // TODO: Ganti ini setelah Anda menambahkan field ke entitas Courier
+        // Asumsi sementara untuk username dan nomor telepon
+        // usernameField.setText(courier.getUsername());
+        // nomorTeleponField.setText(courier.getNomorTelepon());
+        usernameField.setText("user_" + courier.getName().toLowerCase()); // Contoh
+        nomorTeleponField.setText("08123456789"); // Contoh
     }
 
     private void setupEditableField(TextField textField, String currentValue) {
@@ -131,6 +160,7 @@ public class EditCourierDialogController implements Initializable {
                 profileImageView.setImage(image);
             } catch (Exception e) {
                 showAlert(Alert.AlertType.ERROR, "Error Gambar", "Gagal memuat gambar: " + e.getMessage());
+                selectedImageFile = null;
             }
         }
     }
@@ -138,31 +168,38 @@ public class EditCourierDialogController implements Initializable {
     @FXML
     private void handleSaveAction() {
         String name = nameField.getText();
-        String username = usernameField.getText();
-        String gender = genderComboBox.getValue();
+        Gender gender = genderComboBox.getValue();
         LocalDate dob = dobPicker.getValue();
-        String nomorTelepon = nomorTeleponField.getText();
 
-        // Validasi: pastikan tidak kosong dan tidak sama dengan placeholder
-        if (isFieldEmpty(nameField) || isFieldEmpty(usernameField) ||
-                gender == null || dob == null || isFieldEmpty(nomorTeleponField)) {
-            showAlert(Alert.AlertType.WARNING, "Input Tidak Lengkap", "Semua field harus diisi dengan data yang valid.");
+        if (name.trim().isEmpty() || gender == null || dob == null) {
+            showAlert(Alert.AlertType.WARNING, "Input Tidak Lengkap", "Nama, Jenis Kelamin, dan Tanggal Lahir harus diisi.");
             return;
         }
 
-        courierBeingEdited.setName(name);
-        courierBeingEdited.setUsername(username);
-        courierBeingEdited.setGender(gender);
-        courierBeingEdited.setDateOfBirth(dob.format(dateFormatter));
-        courierBeingEdited.setNomorTelepon(nomorTelepon);
-        if (selectedImageFile != null) {
-            courierBeingEdited.setPhotoPath(selectedImageFile.getAbsolutePath());
-        }
-        // Jika selectedImageFile null, photoPath tidak diubah (mempertahankan yang lama)
+        try {
+            // Update objek Courier yang ada dengan memanggil setter-nya
+            courierBeingEdited.setName(name);
+            courierBeingEdited.setGender(gender);
+            courierBeingEdited.setBirthDate(dob);
+            if (selectedImageFile != null) {
+                courierBeingEdited.setPhotoPath(selectedImageFile.getAbsolutePath());
+            }
 
-        saveClicked = true;
-        System.out.println("Kurir diperbarui: " + courierBeingEdited.getName());
-        handleCloseAction();
+            // TODO: Panggil setter untuk username dan nomor telepon setelah ditambahkan ke entitas
+            // courierBeingEdited.setUsername(usernameField.getText());
+            // courierBeingEdited.setNomorTelepon(nomorTeleponField.getText());
+
+            // Panggil validasi internal dari entitas
+            courierBeingEdited.validate();
+
+            saveClicked = true;
+            System.out.println("Kurir diperbarui: " + courierBeingEdited.getName());
+            handleCloseAction();
+
+        } catch (IllegalArgumentException | CourierException e) {
+            // Tangkap error dari setter atau validate() dan tampilkan ke pengguna
+            showAlert(Alert.AlertType.ERROR, "Data Tidak Valid", e.getMessage());
+        }
     }
 
     private boolean isFieldEmpty(TextField field) {
