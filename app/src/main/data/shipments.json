@@ -2,7 +2,8 @@
   {
     "id": "shipment-101",
     "destination": "Jl. Merdeka No. 10, Jakarta",
-    "type": "DOMESTIC",
+    "noResi": 1,
+    "@type": "domestic",
     "status": "WAITING_COURIER",
     "createdDate": "2025-05-20T10:00:00",
     "updatedDate": "2025-05-20T11:00:00",
@@ -10,13 +11,13 @@
     "senderPhone": "081234567890",
     "recipientName": "Andi Pratama",
     "recipientPhone": "081122334455",
-    "courierId": "courier-001",
     "parcels": []
   },
   {
     "id": "shipment-102",
     "destination": "Jl. Sudirman Kav. 5, Bandung",
-    "type": "DOMESTIC",
+    "noResi": 5,
+    "@type": "domestic",
     "status": "SHIPPED",
     "createdDate": "2025-05-21T09:30:00",
     "updatedDate": "2025-05-21T14:00:00",
@@ -24,13 +25,13 @@
     "senderPhone": "089876543210",
     "recipientName": "Maria Garcia",
     "recipientPhone": "087654321098",
-    "courierId": "courier-001",
     "parcels": []
   },
   {
     "id": "shipment-103",
     "destination": "Jl. Pahlawan No. 45, Surabaya",
-    "type": "DOMESTIC",
+    "noResi": 2,
+    "@type": "domestic",
     "status": "ARRIVED",
     "createdDate": "2025-05-19T15:00:00",
     "updatedDate": "2025-05-22T11:00:00",
@@ -38,13 +39,13 @@
     "senderPhone": "085566778899",
     "recipientName": "David Chen",
     "recipientPhone": "083344556677",
-    "courierId": "courier-002",
     "parcels": []
   },
   {
     "id": "shipment-104",
     "destination": "Jl. Gatot Subroto No. 12, Medan",
-    "type": "DOMESTIC",
+    "noResi": 3,
+    "@type": "domestic",
     "status": "FAILED",
     "createdDate": "2025-05-22T11:00:00",
     "updatedDate": "2025-05-22T16:30:00",
@@ -52,13 +53,13 @@
     "senderPhone": "082299887766",
     "recipientName": "Kevin Sanjaya",
     "recipientPhone": "081234567890",
-    "courierId": "courier-004",
     "parcels": []
   },
   {
     "id": "shipment-105",
     "destination": "Jl. Asia Afrika No. 8, Bandung",
-    "type": "DOMESTIC",
+    "noResi": 4,
+    "@type": "domestic",
     "status": "WAITING_COURIER",
     "createdDate": "2025-05-23T08:00:00",
     "updatedDate": "2025-05-23T08:30:00",
@@ -66,7 +67,6 @@
     "senderPhone": "081212121212",
     "recipientName": "Rina Nose",
     "recipientPhone": "087878787878",
-    "courierId": "courier-002",
     "parcels": []
   }
 ]

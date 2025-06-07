@@ -21,12 +21,12 @@ public class DataStore {
     private static final DataStore instance = new DataStore();
     private Map<Class<? extends Model>, BaseRepository<? extends Model>> repositories;
     private String basePath;
-    private String defaultFormat; // SOLUSI 1: Mengganti nama variabel dari 'format'
+    private String defaultFormat;
 
     private DataStore() {
         this.repositories = new HashMap<>();
-        this.basePath = "app/src/main/data/"; // SOLUSI 3: Menambahkan separator di akhir
-        this.defaultFormat = "json"; // SOLUSI 1: Menyesuaikan dengan nama variabel baru
+        this.basePath = "app/src/main/data/";
+        this.defaultFormat = "json";
     }
 
     public static DataStore getInstance() {
