@@ -16,8 +16,12 @@ public class CourierUser extends User {
     // private static long courierIdSequence = 0; // Removed
     // private static synchronized String generateNextCourierId() { ... } // Removed
 
+    public CourierUser() {
+        super(); // Memanggil konstruktor superclass
+        this.role = UserRole.COURIER; // Pastikan role di-set dengan benar
+    }
+
     public CourierUser(String username, Courier courierProfile) {
-        // Calls the User constructor that generates a "US" prefixed ID
         super(username, UserRole.COURIER);
         if (courierProfile == null) {
             throw new IllegalArgumentException("Courier profile cannot be null during CourierUser construction.");

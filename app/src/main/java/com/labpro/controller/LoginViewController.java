@@ -1,17 +1,15 @@
-package com.labpro.controller;
+// File: app/src/main/java/com/labpro/controller/LoginViewController.java
 
-// import com.labpro.datastore.DataStoreAdapter;
-// import com.labpro.datastore.JsonDataStoreAdapter;
-// import com.labpro.model.entity.Courier;
-// import com.labpro.repository.CourierRepository;
-// import java.util.Optional;
+package com.labpro.controller;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.Arrays;
-import java.util.HashSet;
+import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.Set;
+
+import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Courier;
+import com.labpro.repository.CourierRepository;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -29,17 +27,18 @@ public class LoginViewController implements Initializable {
     @FXML private Button loginBtn;
     @FXML private Label errorLabel;
 
-    // Ganti CourierRepository dengan daftar nama kurir dummy
-    private Set<String> dummyCourierUsernames;
+    private CourierRepository courierRepository;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        this.dummyCourierUsernames = new HashSet<>(Arrays.asList(
-            "John Doe",
-            "Jane Smith",
-            "Ahmad Budi", 
-            "Siti Aminah"
-        ));
+        this.courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
+        
+        if (this.courierRepository == null) {
+            System.err.println("FATAL: CourierRepository tidak dapat diinisialisasi.");
+            loginBtn.setDisable(true);
+            errorLabel.setText("Gagal memuat data aplikasi.");
+            return;
+        }
         
         usernameFieldController.setPromptText("Masukkan username Anda");
         errorLabel.setText("");
@@ -59,10 +58,10 @@ public class LoginViewController implements Initializable {
             System.out.println("Login sebagai Admin berhasil!");
             navigateTo("/fxml/shipment/ShipmentManagementView.fxml", "OWO - Shipment Management");
         } else {
-            boolean isCourierFound = dummyCourierUsernames.stream()
-                                         .anyMatch(name -> name.equalsIgnoreCase(username));
+            // Gunakan findByUsername
+            Optional<Courier> courierOpt = courierRepository.findByUsername(username);
 
-            if (isCourierFound) {
+            if (courierOpt.isPresent()) {
                 System.out.println("Login sebagai Courier " + username + " berhasil!");
                 navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
             } else {

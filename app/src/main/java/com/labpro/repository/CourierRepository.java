@@ -49,4 +49,18 @@ public class CourierRepository extends BaseRepository<Courier> {
         }
         return false; // Not found
     }
+
+    /**
+     * Mencari kurir berdasarkan username dari user yang terhubung.
+     * @param username Username yang dicari.
+     * @return Optional Courier jika ditemukan.
+     */
+    public Optional<Courier> findByUsername(String username) {
+        if (username == null || username.trim().isEmpty()) {
+            return Optional.empty();
+        }
+        return this.entities.stream()
+                .filter(courier -> courier.getUser() != null && username.equalsIgnoreCase(courier.getUser().getUsername()))
+                .findFirst();
+    }
 }

@@ -4,10 +4,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.labpro.exception.CourierException;
 import com.labpro.model.base.Model;
 import com.labpro.model.base.SoftDeletable;
 import com.labpro.model.enums.Gender;
+import com.labpro.model.user.User;
 
 public class Courier implements Model, SoftDeletable {
 
@@ -16,18 +18,14 @@ public class Courier implements Model, SoftDeletable {
     private Gender gender;
     private String photoPath;
     private LocalDate birthDate;
-    private boolean isActive;
     private LocalDateTime deletedAt;
-    // private static int count = 0; // This was unused
-
-    // Sequence for Courier entity ID (prefix "CR")
     private static long courierEntityIdSequence = 0;
 
-    /**
-     * Generates the next ID for a Courier entity.
-     * Format: CRXXXX (where XXXX is a 4-digit base-36 number).
-     * @return The generated courier entity ID.
-     */
+    @JsonProperty("isActive")
+    private boolean isActive;
+
+    private User user;
+
     private static synchronized String generateNextCourierEntityId() {
         courierEntityIdSequence++;
         String sequencePart = Long.toString(courierEntityIdSequence, 36).toUpperCase();
@@ -38,14 +36,16 @@ public class Courier implements Model, SoftDeletable {
         return "CR" + paddedSequence;
     }
 
+    // Konstruktor default yang benar
     public Courier() {
-        this.id = generateNextCourierEntityId(); // Use the new "CR" ID generator
+        this.id = generateNextCourierEntityId();
         this.isActive = true;
         this.deletedAt = null;
     }
 
+    // Konstruktor dengan parameter
     public Courier(String name, Gender gender, LocalDate birthDate, String photoPath) throws CourierException {
-        this(); // Calls the default constructor which now sets the "CR" ID
+        this(); // Memanggil konstruktor default
         this.name = name;
         this.gender = gender;
         this.birthDate = birthDate;
@@ -53,53 +53,22 @@ public class Courier implements Model, SoftDeletable {
         this.validate();
     }
 
-    // This method was present but empty and not standard for ID generation.
-    // It's replaced by generateNextCourierEntityId() and direct assignment in constructor.
-    // private static String generateId() {
-    // return "";
-    // }
-
-	@Override
-	public String getId() {
-		return this.id;
-	}
+    @Override
+    public String getId() {
+        return this.id;
+    }
 
     public String getName() {
         return this.name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+    
     public Gender getGender() {
         return this.gender;
     }
-
-    public LocalDate getBirthDate() {
-        return this.birthDate;
-    }
-
-    public String getPhotoPath() {
-        return this.photoPath;
-    }
-
-	@Override
-    public boolean isActive() {
-        return this.isActive;
-    }
-
-	@Override
-    public void setActive(boolean active) {
-        this.isActive = active;
-    }
-
-	@Override
-    public void softDelete() {
-		this.isActive = false;
-		this.deletedAt = LocalDateTime.now();
-    }
-
-	@Override
-	public LocalDateTime getDeletedAt() {
-		return this.deletedAt;
-	}
 
     public void setGender(Gender gender) {
         if (gender == null) {
@@ -107,9 +76,17 @@ public class Courier implements Model, SoftDeletable {
         }
         this.gender = gender;
     }
+    
+    public String getPhotoPath() {
+        return this.photoPath;
+    }
 
     public void setPhotoPath(String photoPath) {
         this.photoPath = (photoPath == null || photoPath.trim().isEmpty()) ? null : photoPath.trim();
+    }
+
+    public LocalDate getBirthDate() {
+        return this.birthDate;
     }
 
     public void setBirthDate(LocalDate birthDate) {
@@ -122,8 +99,33 @@ public class Courier implements Model, SoftDeletable {
         this.birthDate = birthDate;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    @Override
+    public boolean isActive() {
+        return this.isActive;
+    }
+
+    @Override
+    public void setActive(boolean active) {
+        this.isActive = active;
+    }
+    
+    @Override
+    public void softDelete() {
+        this.isActive = false;
+        this.deletedAt = LocalDateTime.now();
+    }
+
+    @Override
+    public LocalDateTime getDeletedAt() {
+        return this.deletedAt;
+    }
+
+    public User getUser() {
+        return this.user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     @Override
@@ -131,23 +133,18 @@ public class Courier implements Model, SoftDeletable {
         if (this.id == null || this.id.trim().isEmpty()) {
             throw new CourierException("Courier ID cannot be null or empty");
         }
-        // Validate the "CR" prefix and format for Courier entity ID
         if (!this.id.matches("^CR[0-9A-Z]{4}$")) {
             throw new CourierException("Courier ID is invalid: " + this.id + ". Expected format: CRXXXX.");
         }
-
         if (this.name == null || this.name.trim().isEmpty()) {
             throw new CourierException("Courier name cannot be null or empty");
         }
-
         if (this.name.trim().length() < 3) {
             throw new CourierException("Courier name must be at least 3 characters long");
         }
-
         if (this.gender == null) {
             throw new CourierException("Courier gender cannot be null");
         }
-
         if (this.birthDate == null) {
             throw new CourierException("Courier birth date cannot be null");
         }
@@ -166,14 +163,9 @@ public class Courier implements Model, SoftDeletable {
 
     @Override
     public int hashCode() {
-		return Objects.hash(id);
-	}
+        return Objects.hash(id);
+    }
 
-    /**
-     * Initializes the courier entity ID sequence.
-     * Useful for setting the sequence based on existing data, for example, from a database.
-     * @param highestCurrentSequence The highest sequence number currently in use.
-     */
     public static synchronized void initializeCourierEntityIdSequence(long highestCurrentSequence) {
         courierEntityIdSequence = highestCurrentSequence;
     }
