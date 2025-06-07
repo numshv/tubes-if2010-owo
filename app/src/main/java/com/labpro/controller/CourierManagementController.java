@@ -131,7 +131,7 @@ public class CourierManagementController implements Initializable {
                         imageView.setImage(image);
                     } catch (Exception e) {
                         // Jika path gambar spesifik gagal, gunakan default
-                        imageView.setImage(new Image(getClass().getResourceAsStream("/images/default-avatar.png")));
+                        imageView.setImage(new Image(getClass().getResourceAsStream("/assets/default-avatar.png")));
                     }
                     imageView.setFitWidth(40);
                     imageView.setFitHeight(40);
