@@ -7,10 +7,12 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.effect.GaussianBlur;
 import javafx.scene.layout.*;
 import javafx.scene.shape.Circle;
 import javafx.stage.Modality;
@@ -23,6 +25,7 @@ import java.util.*;
 
 import com.labpro.model.entity.*;
 import com.labpro.model.enums.*;
+import javafx.stage.StageStyle;
 
 public class ShipmentTrackingController implements Initializable {
 
@@ -81,7 +84,6 @@ public class ShipmentTrackingController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupParcelTableColumns();
         setupLogStatusTableColumns();
-        updateParcelPagination();
     }
 
     public void initializeData(Shipment shipment) {
@@ -224,7 +226,6 @@ public class ShipmentTrackingController implements Initializable {
             allParcels.addAll(currentShipment.getParcels());
         }
         updateParcelTable();
-        updateParcelPagination();
     }
 
 
@@ -285,67 +286,65 @@ public class ShipmentTrackingController implements Initializable {
     @FXML
     private void handleEditShipment() {
         if (this.currentShipment == null) {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Tidak Ada Data");
-            alert.setHeaderText(null);
-            alert.setContentText("Tidak ada shipment yang dipilih untuk diedit.");
-            alert.showAndWait();
+            // Logika alert Anda sudah benar
+            new Alert(Alert.AlertType.WARNING, "Tidak ada shipment yang dipilih untuk diedit.").showAndWait();
             return;
         }
 
-        System.out.println("Attempting to open Edit Shipment dialog for: " + currentShipment.getId());
+        // Dapatkan node utama untuk diberi efek blur
+        Node backgroundNode = editButton.getScene().getRoot();
+
         try {
+            // Terapkan efek blur sebelum dialog muncul
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(new GaussianBlur(10));
+            }
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/EditShipmentDialog.fxml"));
             Parent dialogRoot = loader.load();
 
-            // Dapatkan controller yang benar
             EditShipmentDialogController dialogController = loader.getController();
-            List<Courier> allAvailCouriers = new ArrayList<Courier>();
-            List<Parcel> allAvailParcels = new ArrayList<Parcel>();
-            dialogController.setShipmentToEdit(this.currentShipment, allAvailCouriers, allAvailParcels); // Kirim data shipment yang akan diedit
+
+            // PENTING: Kirim data asli, bukan list kosong!
+            // TODO: Ganti List.of() ini dengan sumber data kurir dan parsel Anda yang sebenarnya.
+            // Contoh: List<Courier> allCouriers = courierService.getAllCouriers();
+            //         List<Parcel> allParcels = parcelService.getAllParcels();
+            List<Courier> allCouriers = new ArrayList<Courier>();
+            List<Parcel> allParcels = new ArrayList<Parcel>();
+            dialogController.setShipmentToEdit(this.currentShipment, allCouriers, allParcels);
 
             Stage dialogStage = new Stage();
             dialogStage.setTitle("Edit Shipment");
-            // dialogStage.initStyle(StageStyle.TRANSPARENT); // Jika Anda menggunakan style transparan
-            Scene scene = new Scene(dialogRoot);
-            // if (dialogStage.getStyle() == StageStyle.TRANSPARENT) scene.setFill(null);
 
-            dialogStage.setScene(scene);
+            // Terapkan style transparan
+            dialogStage.initStyle(StageStyle.TRANSPARENT);
             dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.initOwner(editButton.getScene().getWindow());
 
-            if (editButton != null && editButton.getScene() != null && editButton.getScene().getWindow() != null) {
-                dialogStage.initOwner(editButton.getScene().getWindow());
-            }
+            Scene scene = new Scene(dialogRoot);
+            scene.setFill(null); // Agar background transparan berfungsi
+            dialogStage.setScene(scene);
 
-            dialogStage.showAndWait(); // Tunggu dialog ditutup
+            // Tampilkan dialog dan tunggu
+            dialogStage.showAndWait();
 
+            // Setelah dialog ditutup, periksa apakah ada perubahan
             if (dialogController.isSaveClicked()) {
-                System.out.println("Shipment " + this.currentShipment.getId() + " updated.");
-                // Muat ulang data di halaman tracking untuk merefleksikan perubahan
+                System.out.println("Shipment " + this.currentShipment.getId() + " berhasil diperbarui.");
+                // Muat ulang data di halaman ini untuk menampilkan perubahan
                 initializeData(this.currentShipment);
-                // Jika Anda perlu memberitahu ShipmentManagementController bahwa data telah berubah,
-                // Anda mungkin perlu mekanisme callback atau event.
-                // Untuk sekarang, kita hanya update tampilan di controller ini.
             } else {
-                System.out.println("Edit Shipment dialog was cancelled.");
+                System.out.println("Edit Shipment dibatalkan.");
             }
 
         } catch (IOException e) {
-            System.err.println("Error loading or showing the Edit Shipment dialog:");
             e.printStackTrace();
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Dialog Error");
-            alert.setHeaderText("Could not open the Edit Shipment dialog.");
-            alert.setContentText("An error occurred: " + e.getMessage());
-            alert.showAndWait();
-        } catch (Exception e) {
-            System.err.println("An unexpected error occurred in handleEditShipment:");
-            e.printStackTrace();
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Unexpected Error");
-            alert.setHeaderText("An unexpected error occurred.");
-            alert.setContentText("Details: " + e.getMessage());
-            alert.showAndWait();
+            new Alert(Alert.AlertType.ERROR, "Gagal memuat dialog edit: " + e.getMessage()).showAndWait();
+        } finally {
+            // Blok ini SELALU dieksekusi untuk memastikan blur dihilangkan
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(null);
+            }
         }
     }
 

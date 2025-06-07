@@ -25,6 +25,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyEvent;
@@ -34,6 +35,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 import javafx.util.Duration;
 
 import java.io.IOException;
@@ -379,60 +381,53 @@ public class ShipmentManagementController implements Initializable {
 
     @FXML
     private void handleAddShipment() {
-        System.out.println("ShipmentManagementController: Attempting to open Add Shipment dialog.");
+        Node backgroundNode = overlayContainer; // Use the main content area as the blur target
+
         try {
+            // Apply blur effect before doing anything else
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(new GaussianBlur(10));
+            }
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/AddShipmentDialog.fxml"));
             Parent dialogRoot = loader.load();
-
             AddShipmentDialogController dialogController = loader.getController();
 
             Stage dialogStage = new Stage();
-            dialogStage.setTitle("Add New Shipment");
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.initOwner(addButton.getScene().getWindow());
+
+            // Make the stage transparent for custom styling (e.g., rounded corners)
+            dialogStage.initStyle(StageStyle.TRANSPARENT);
 
             Scene scene = new Scene(dialogRoot);
-
+            // Make the scene background transparent
+            scene.setFill(null);
             dialogStage.setScene(scene);
-            dialogStage.initModality(Modality.APPLICATION_MODAL);
 
-            if (addButton != null && addButton.getScene() != null && addButton.getScene().getWindow() != null) {
-                dialogStage.initOwner(addButton.getScene().getWindow());
-            } else {
-                System.err.println("Warning: Could not set dialog owner. Add button or its scene/window is null.");
-            }
+            // Show the modal and wait for it to be closed
+            dialogStage.showAndWait();
 
-            System.out.println("Showing Add Shipment dialog and waiting for input...");
-            dialogStage.showAndWait(); // This line blocks execution until the dialog is closed.
-
-            Shipment newShipment = dialogController.getNewShipment(); // IMPORTANT: Implement this method in AddShipmentDialogController
-
+            // After the modal is closed, process the result
+            Shipment newShipment = dialogController.getNewShipment();
             if (newShipment != null) {
-                System.out.println("New shipment received from dialog: ID " + newShipment.getId());
-                this.addShipment(newShipment); // Use your existing method to add to the list and update UI
-                System.out.println("New shipment added to the table.");
-            } else {
-                System.out.println("Add Shipment dialog was cancelled or no shipment was created.");
+                this.addShipment(newShipment);
+                System.out.println("New shipment added: " + newShipment.getNoResi());
             }
 
         } catch (IOException e) {
-            System.err.println("Error loading or showing the Add Shipment dialog:");
             e.printStackTrace();
             // Optionally, show an error alert to the user
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Dialog Error");
-            alert.setHeaderText("Could not open the Add Shipment dialog.");
-            alert.setContentText("An error occurred: " + e.getMessage());
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Error: Could not load the Add Shipment dialog.");
             alert.showAndWait();
-        } catch (Exception e) {
-            System.err.println("An unexpected error occurred in handleAddShipment:");
-            e.printStackTrace();
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Unexpected Error");
-            alert.setHeaderText("An unexpected error occurred.");
-            alert.setContentText("Details: " + e.getMessage());
-            alert.showAndWait();
+        } finally {
+            // This block ALWAYS executes, ensuring the blur is removed
+            // whether the dialog was closed, cancelled, or an error occurred.
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(null);
+            }
         }
     }
-
     /**
      * Adds a shipment to the main list and updates filters and pagination.
      * This method is already in your code.

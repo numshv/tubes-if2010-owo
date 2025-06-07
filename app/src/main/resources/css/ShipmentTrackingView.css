@@ -111,68 +111,6 @@
     -fx-font-weight: bold;
 }
 
-/*.progress-step {*/
-/*    -fx-display: flex;*/
-/*    -fx-flex-direction: column;*/
-/*    -fx-align-items: center;*/
-/*    -fx-padding: 5px 0;*/
-/*    !* Coba kurangi min-width ini secara signifikan *!*/
-/*    -fx-min-width: 70px; !* Misalnya, atau bahkan lebih kecil jika memungkinkan *!*/
-/*    !* Anda mungkin juga perlu mengatur -fx-pref-width dan -fx-max-width di sini*/
-/*       atau pada HBox progressBar di FXML *!*/
-/*}*/
-
-/*.progress-step-label {*/
-/*    -fx-font-size: 10px; !* Font lebih kecil agar muat *!*/
-/*    -fx-text-fill: #636e72;*/
-/*    -fx-text-alignment: center;*/
-/*    -fx-wrap-text: true; !* Tambahkan ini jika label bisa panjang *!*/
-/*}*/
-
-/*.progress-step-dot {*/
-/*    -fx-min-width: 15px;*/
-/*    -fx-max-width: 15px;*/
-/*    -fx-min-height: 15px;*/
-/*    -fx-max-height: 15px;*/
-/*    -fx-background-radius: 15px; !* Circular dot *!*/
-/*    -fx-background-color: #dfe6e9; !* Default inactive color *!*/
-/*    -fx-border-color: #b2bec3;*/
-/*    -fx-border-width: 1px;*/
-/*    -fx-border-radius: 15px;*/
-/*    -fx-margin-bottom: 5px; !* Space between dot and label *!*/
-/*}*/
-
-
-
-/*.progress-connector {*/
-/*    -fx-min-height: 3px;*/
-/*    -fx-max-height: 3px;*/
-/*    -fx-background-color: #dfe6e9; !* Default inactive color *!*/
-/*    -fx-flex-grow: 1; !* Make connector fill space *!*/
-/*    -fx-alignment: center;*/
-/*    -fx-margin-top: -28px; !* Align with the middle of the dot roughly *!*/
-/*    -fx-margin-left: -2px;*/
-/*    -fx-margin-right: -2px;*/
-/*}*/
-
-/* Active/Completed States for Progress Bar */
-.progress-step.completed .progress-step-dot,
-.progress-step.active .progress-step-dot {
-    -fx-background-color: #6c5ce7; /* Purple for completed and active dot */
-    -fx-border-color: #6c5ce7;
-}
-.progress-step.completed .progress-connector {
-    -fx-background-color: #6c5ce7; /* Purple for completed connector */
-}
-
-.progress-step.active .progress-step-label {
-    -fx-font-weight: bold;
-    -fx-text-fill: #6c5ce7;
-}
-.progress-step.completed .progress-step-label {
-    -fx-text-fill: #2d3436;
-}
-
 .bottom-main-container{
     -fx-background-color: transparent;
     -fx-min-width: 0;
@@ -186,13 +124,10 @@
     -fx-margin: 20 30 20 30;
 }
 
-/* Contoh untuk VBox konten utama jika Anda ingin mirip .content-container */
 .content-container-tracking {
     -fx-background-color: white;
     -fx-background-radius: 10px;
     -fx-border-radius: 10px;
-    /* Padding bisa dari FXML atau di sini */
-    /* -fx-padding: 15px; */
 }
 
 /* Details Pane */
@@ -236,7 +171,6 @@
     -fx-background-color: #636e72;
 }
 
-
 /* Table Sections */
 .table-section-container {
     -fx-background-color: white;
@@ -259,19 +193,6 @@
     -fx-table-cell-border-color: transparent;
     -fx-background-radius: 0 0 8px 8px; /* Radius at bottom as title is separate */
     -fx-border-width: 0px; /* Border is on container */
-}
-
-/* NEW STYLES TO HIDE TABLEVIEW SCROLLBARS */
-.tracking-table-view .scroll-bar:vertical,
-.tracking-table-view .scroll-bar:horizontal {
-    -fx-pref-width: 0;
-    -fx-pref-height: 0;
-    -fx-min-width: 0;
-    -fx-min-height: 0;
-    -fx-max-width: 0;
-    -fx-max-height: 0;
-    -fx-opacity: 0;
-    -fx-padding: 0;
 }
 
 .tracking-table-view .column-header-background {
@@ -313,29 +234,6 @@
     -fx-alignment: CENTER_LEFT;
 }
 
-/* Pagination for tracking tables */
-.pagination-container-tracking {
-    -fx-padding: 8px 0 0 0;
-}
-
-.pagination-button-tracking {
-    -fx-background-color: transparent;
-    -fx-text-fill: #636e72;
-    -fx-font-size: 14px; /* Smaller for this view */
-    -fx-padding: 6px 10px;
-    -fx-background-radius: 4px;
-    -fx-cursor: hand;
-}
-
-.pagination-button-tracking:hover {
-    -fx-background-color: #f1f2f6;
-}
-
-.page-number-tracking {
-    -fx-text-fill: #2d3436;
-    -fx-font-size: 13px;
-    -fx-padding: 6px 10px;
-    -fx-background-radius: 4px;
-    -fx-background-color: #e9ecef; /* Active page indicator */
-    -fx-font-weight: bold;
-}
+/* The following CSS rules have been removed as they were hiding the scrollbars.
+   You no longer need pagination styles either.
+*/
