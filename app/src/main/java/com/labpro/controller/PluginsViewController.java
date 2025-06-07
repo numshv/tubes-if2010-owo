@@ -5,12 +5,9 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Properties;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -27,18 +24,29 @@ import javafx.scene.layout.HBox;
 
 public class PluginsViewController implements Initializable {
 
-    @FXML
-    private FlowPane activePluginsContainer;
-    @FXML
-    private ComboBox<String> pluginComboBox;
-    @FXML
-    private ComboBox<String> dataStoreComboBox;
-    @FXML
-    private Button saveButton;
+    @FXML private FlowPane activePluginsContainer;
+    @FXML private ComboBox<String> pluginComboBox;
+    @FXML private ComboBox<String> dataStoreComboBox;
+    @FXML private Button saveButton;
 
     private ObservableList<String> availablePlugins = FXCollections.observableArrayList();
     private ObservableList<String> activePlugins = FXCollections.observableArrayList();
     private final String settingsFilePath = "app/src/main/data/settings.properties";
+    
+    private SettingsViewController settingsViewController;
+
+    // JEJAK 2: Memastikan referensi diterima
+    public void setSettingsViewController(SettingsViewController controller) {
+        System.out.println("PluginsViewController: setSettingsViewController() dipanggil.");
+        this.settingsViewController = controller;
+        if (this.settingsViewController == null) {
+            System.err.println("PluginsViewController: Referensi induk yang diterima adalah NULL!");
+        } else {
+            System.out.println("PluginsViewController: Referensi induk berhasil diterima. Melakukan update menu awal.");
+            // Panggil update saat pertama kali controller di-set
+            settingsViewController.updateAnalyticsMenu(activePlugins);
+        }
+    }
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -49,12 +57,62 @@ public class PluginsViewController implements Initializable {
         updateActivePluginsView();
     }
     
-    // ... (semua metode lain seperti scanForAvailablePlugins, setupPluginComboBox, dll.)
+    private void setupPluginComboBox() {
+        pluginComboBox.setPromptText("Add plugin");
+
+        pluginComboBox.setOnAction(event -> {
+            // Ambil item yang baru saja dipilih
+            String selectedPlugin = pluginComboBox.getSelectionModel().getSelectedItem();
+
+            // Jika ada yang dipilih dan belum ada di daftar aktif, tambahkan
+            if (selectedPlugin != null && !activePlugins.contains(selectedPlugin)) {
+                activePlugins.add(selectedPlugin);
+                updateActivePluginsView();
+            }
+            // SELESAI. Tidak ada lagi kode di sini.
+        });
+    }
+
+    @FXML
+    void handleSaveAction(ActionEvent event) {
+        // ... logika penyimpanan Anda ...
+        Properties props = new Properties();
+        try (FileInputStream in = new FileInputStream(settingsFilePath)) {
+            props.load(in);
+        } catch (IOException e) {
+            // Abaikan, buat baru
+        }
+        props.setProperty("active.plugins", String.join(",", activePlugins));
+        if (dataStoreComboBox.getValue() != null) {
+            props.setProperty("data.store.format", dataStoreComboBox.getValue().toLowerCase());
+        }
+
+        try (FileOutputStream out = new FileOutputStream(settingsFilePath)) {
+            props.store(out, "Application Settings");
+            showAlert(Alert.AlertType.INFORMATION, "Sukses", "Pengaturan berhasil disimpan.");
+
+            // JEJAK 3: Memastikan pemanggilan ke induk dilakukan
+            System.out.println("PluginsViewController: handleSaveAction() selesai menyimpan. Akan memanggil induk.");
+            if (settingsViewController != null) {
+                System.out.println("PluginsViewController: Memanggil settingsViewController.updateAnalyticsMenu()...");
+                settingsViewController.updateAnalyticsMenu(activePlugins);
+            } else {
+                System.err.println("PluginsViewController Error: settingsViewController adalah null saat Save! Komunikasi GAGAL.");
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Error", "Gagal menyimpan pengaturan: " + e.getMessage());
+        }
+    }
+    
+    // --- Metode lainnya biarkan sama seperti yang sudah Anda miliki ---
+    // (scanForAvailablePlugins, setupDataStoreComboBox, updateActivePluginsView, createPluginTag, loadSettings, showAlert)
     
     private void scanForAvailablePlugins() {
-        File pluginDir = new File("plugins");
+        File pluginDir = new File("app/plugins");
+        System.out.println("Mencari folder plugins di: " + pluginDir.getAbsolutePath());
         if (!pluginDir.exists() || !pluginDir.isDirectory()) {
-            System.out.println("Direktori 'plugins' tidak ditemukan. Membuat direktori baru.");
             pluginDir.mkdir();
             return;
         }
@@ -67,17 +125,6 @@ public class PluginsViewController implements Initializable {
         pluginComboBox.setItems(availablePlugins);
     }
 
-    private void setupPluginComboBox() {
-        pluginComboBox.setOnAction(event -> {
-            String selectedPlugin = pluginComboBox.getSelectionModel().getSelectedItem();
-            if (selectedPlugin != null && !activePlugins.contains(selectedPlugin)) {
-                activePlugins.add(selectedPlugin);
-                updateActivePluginsView();
-            }
-            pluginComboBox.getSelectionModel().clearSelection();
-        });
-    }
-    
     private void setupDataStoreComboBox() {
         dataStoreComboBox.setItems(FXCollections.observableArrayList("JSON", "XML"));
     }
@@ -119,36 +166,7 @@ public class PluginsViewController implements Initializable {
             dataStoreComboBox.setValue("JSON");
         }
     }
-
-    /**
-     * Pastikan metode ini ada persis seperti ini dengan anotasi @FXML.
-     */
-    @FXML
-    void handleSaveAction(ActionEvent event) {
-        Properties props = new Properties();
-        try (FileInputStream in = new FileInputStream(settingsFilePath)) {
-            props.load(in);
-        } catch (IOException e) {
-            System.err.println("Tidak dapat membaca settings.properties yang ada, akan membuat yang baru.");
-        }
-
-        String activePluginsString = String.join(",", activePlugins);
-        props.setProperty("active.plugins", activePluginsString);
-
-        String selectedFormat = dataStoreComboBox.getValue();
-        if (selectedFormat != null) {
-            props.setProperty("data.store.format", selectedFormat.toLowerCase());
-        }
-
-        try (FileOutputStream out = new FileOutputStream(settingsFilePath)) {
-            props.store(out, "Application Settings");
-            showAlert(Alert.AlertType.INFORMATION, "Sukses", "Pengaturan berhasil disimpan.");
-        } catch (IOException e) {
-            e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Error", "Gagal menyimpan pengaturan: " + e.getMessage());
-        }
-    }
-
+    
     private void showAlert(Alert.AlertType alertType, String title, String message) {
         Alert alert = new Alert(alertType);
         alert.setTitle(title);

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="com.labpro.controller.AnalyticsViewController"
+      spacing="15" styleClass="form-container">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+    <children>
+        <Label text="Plugin Analytics Aktif" styleClass="form-title" />
+        <Label text="Berikut adalah daftar plugin yang telah Anda aktifkan:" styleClass="form-label"/>
+        <ListView fx:id="activePluginsListView" prefHeight="200.0" />
+    </children>
+</VBox>

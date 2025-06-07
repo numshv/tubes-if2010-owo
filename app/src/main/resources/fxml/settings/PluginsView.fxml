@@ -22,7 +22,7 @@
                         <FlowPane fx:id="activePluginsContainer" hgap="8.0" styleClass="plugin-active-container" vgap="8.0" />
                      </content>
                   </ScrollPane>
-                  <ComboBox fx:id="pluginComboBox" prefWidth="150.0" promptText="Choose Plugins to Add" styleClass="form-combo-box" />
+                  <ComboBox fx:id="pluginComboBox" prefWidth="150.0" promptText="Choose Plugins" styleClass="form-combo-box" />
                </children>
             </VBox>
 

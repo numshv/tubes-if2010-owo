@@ -21,7 +21,6 @@ public class Main {
         System.out.println("Initializing DataStore and registering repositories...");
         DataStore dataStore = DataStore.getInstance();
 
-        // 1. Buat dan daftarkan semua repository
         dataStore.register(Parcel.class, new ParcelRepository());
         dataStore.register(Shipment.class, new ShipmentRepository());
         dataStore.register(Courier.class, new CourierRepository());
@@ -29,7 +28,6 @@ public class Main {
         
         System.out.println("All repositories have been registered successfully.");
 
-        // 2. TAMBAHKAN BLOK INI: Muat data dari JSON setelah repository siap
         try {
             System.out.println("Loading data from JSON files...");
             dataStore.load("json");
@@ -37,7 +35,6 @@ public class Main {
         } catch (DataStoreException e) {
             System.err.println("Failed to load data from JSON files. Check file paths and content.");
             e.printStackTrace();
-            // Aplikasi akan lanjut dengan repository kosong, yang mungkin akan memicu mock data.
         }
     }
 }
