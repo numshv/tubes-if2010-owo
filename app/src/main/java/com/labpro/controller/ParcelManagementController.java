@@ -417,7 +417,7 @@ public class ParcelManagementController implements Initializable {
             Parent modalRoot = loader.load();
 
             // (Opsional) Dapatkan controller modal jika perlu interaksi sebelum ditampilkan
-            // AddParcelModalController addParcelModalController = loader.getController();
+            AddParcelModalController addParcelModalController = loader.getController();
 
             // 2. Buat Stage baru untuk modal
             Stage modalStage = new Stage();
@@ -445,9 +445,11 @@ public class ParcelManagementController implements Initializable {
             if (dashboardRoot != null) {
                 dashboardRoot.setEffect(null);
             }
-
-            // TODO: Tambahkan logika untuk merefresh tabel parsel jika parsel baru berhasil ditambahkan
-            // refreshTableData(); 
+            
+            if (addParcelModalController.wasParcelAddedSuccessfully()) {
+                System.out.println("Refreshing parcel table after successful addition...");
+                loadAndDisplayData(); // Reload all data and update UI
+            }
 
         } catch (IOException e) {
             e.printStackTrace();
