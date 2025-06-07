@@ -1,7 +1,6 @@
 # 🚚 OWO
 
-Paragraf singkat namun informatif tentang aplikasi logistik Anda. Jelaskan tujuan utamanya, untuk siapa aplikasi ini (misalnya, bisnis kecil, penggunaan pribadi), dan masalah utama apa yang dipecahkannya.
-
+Aplikasi manajemen logistik sederhana yang ditulis dalam bahasa pemrograman Java dengan memanfaatkan konsep-konsep Pemrograman Berorientasi Objek. 
 ---
 
 ## 📚 Daftar Isi
@@ -15,9 +14,9 @@ Paragraf singkat namun informatif tentang aplikasi logistik Anda. Jelaskan tujua
 ---
 
 ## ✨ Fitur
-* **[Fitur 1]:** [Deskripsi singkat fitur, contoh: "Pelacakan paket secara *real-time* dari asal hingga tujuan."]
-* **[Fitur 2]:** [Deskripsi singkat fitur, contoh: "Penugasan kurir otomatis berdasarkan ketersediaan dan lokasi."]
-* **[Fitur 3]:** [Deskripsi singkat fitur, contoh: "Dasbor yang mudah digunakan untuk mengelola pengiriman dan melihat analitik."]
+* **Manajemen Shipment oleh Kurir:** Kurir dapat mengelola shipment lolololool
+* **Plugin aplikasi:** Aplikasi dapat menggunakan plugin custom.
+* **Multithreading pada Clock:** Aplikasi memiliki jam yang menunjukkan waktu dengan memanfaatkan multithreading
 * **[Tambahkan fitur lain sesuai kebutuhan]**
 
 ---
@@ -37,7 +36,7 @@ Paragraf singkat namun informatif tentang aplikasi logistik Anda. Jelaskan tujua
 1.  **Unduh JavaFX SDK**
     Jalankan perintah berikut di dalam direktori `app/` untuk mengunduh JavaFX SDK yang diperlukan.
     ```bash
-    curl -L "[https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_linux-x64_bin-sdk.zip](https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_linux-x64_bin-sdk.zip)" -o javafx-sdk.zip
+    curl -L "https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_linux-x64_bin-sdk.zip" -o javafx-sdk.zip
     ```
 
 2.  **Unzip JavaFX SDK**
@@ -71,8 +70,9 @@ java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -jar ta
 
 1. Rendering Issue untuk MacOS Apple Silicon (Development)
 
-   Seharusnya ini tidak terjadi karena seharusnya menggunakan lingkungan Linux, tetapi jika kalian ada yang memakai MacOS untuk development (tidak disarankan), ini beberapa fix yang bisa dilakukan, download JavaFX SDK dengan `arch64`.
-
+> [!TIP]
+> Bagi pengguna MacOS Apple Silicon, download JavaFX SKD dengan `arch64`
+>
    **Cek arsitektur sistem:**
    ```bash
    <!-- Cek apakah sistem menggunakan ARM architecture (Apple Silicon) -->
