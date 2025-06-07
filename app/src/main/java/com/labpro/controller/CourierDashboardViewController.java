@@ -6,8 +6,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
-import com.labpro.model.entity.*;
-import com.labpro.model.enums.*;
+import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Dimension3D;
+import com.labpro.model.entity.Parcel;
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.entity.ShipmentRow;
+import com.labpro.repository.ShipmentRepository;
 import com.labpro.service.threading.Clock;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -31,9 +35,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
+import  javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
-import  javafx.scene.layout.HBox;
+import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
@@ -86,6 +90,15 @@ public class CourierDashboardViewController implements Initializable {
         // 4. Setup paginasi yang sekarang akan bekerja dengan filteredData.
         setupPagination();
     }
+
+    private void loadData() {
+        DataStore datastore = DataStore.getInstance();
+        ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
+        for (Shipment ship : repository.getEntities()) {
+            masterData.add(new ShipmentRow("INV" + String.valueOf(ship.getNoResi()), ship.getRecipientName(), ship.getDestination(), String.valueOf(ship.getStatus())));
+        }
+    }
+
 
     private void loadMockData() {
         masterData.add(new ShipmentRow("INV001", "John Doe", "Caringin no. 31, Kota Bandung, Provinsi Jawa Barat", "Waiting Courier"));
