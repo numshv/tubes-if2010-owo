@@ -41,6 +41,8 @@ public class DataStore {
         loadEntity(Courier.class, fileType);
         loadEntity(Shipment.class, fileType);
         loadEntity(User.class, fileType);
+
+
     }
 
     private <T extends Model> void loadEntity(Class<T> entityClass, String fileType) throws DataStoreException {
@@ -65,6 +67,9 @@ public class DataStore {
         List<T> loadedData = adapter.read(filePath);
 
         if (loadedData != null) {
+            for (T entity : loadedData) {
+                entity.initializeObject();
+            }
             repository.setEntities(loadedData);
         } else {
             repository.setEntities(new ArrayList<>());

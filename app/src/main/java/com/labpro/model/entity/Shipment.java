@@ -5,9 +5,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+<<<<<<< Updated upstream
+=======
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.labpro.datastore.DataStore;
+>>>>>>> Stashed changes
 import com.labpro.exception.ParcelException;
 import com.labpro.exception.ShipmentException;
 import com.labpro.model.base.Model;
+import com.labpro.model.enums.ParcelStatus;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
 
@@ -16,6 +25,10 @@ public abstract class Shipment implements Model {
     protected String id;
     protected String destination;
     protected int noResi; // Atribut noResi
+<<<<<<< Updated upstream
+=======
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+>>>>>>> Stashed changes
     protected ShipmentType type;
     protected ShipmentStatus status;
     protected LocalDateTime createdDate;
@@ -24,7 +37,11 @@ public abstract class Shipment implements Model {
     protected String senderPhone;
     protected String recipientName;
     protected String recipientPhone;
+    protected List<String> parcelsIds;
+    protected String courierId;
+    @JsonIgnore
     protected List<Parcel> parcels;
+    @JsonIgnore
     protected Courier assignedCourier;
     protected List<StatusLog> statusLogs;
 
@@ -79,6 +96,18 @@ public abstract class Shipment implements Model {
 		this.recipientName = recipientName;
 		this.recipientPhone = recipientPhone;
 	}
+
+    @Override
+    public void initializeObject(){
+        this.assignedCourier = DataStore.getInstance().getRepository(Courier.class).findById(this.courierId).orElse(null);
+        for (String parcelId : this.parcelsIds) {
+            Parcel parcel = DataStore.getInstance().getRepository(Parcel.class).findById(parcelId).orElse(null);
+            if (parcel != null) {
+                this.parcels.add(parcel);
+                parcel.setAssociatedShipment(this);
+            }
+        }
+    }
 
 	@Override
     public String getId() {
@@ -164,6 +193,7 @@ public abstract class Shipment implements Model {
 			throw new IllegalArgumentException("Parcel cannot be null");
 		}
 		parcels.add(parcel);
+        parcel.updateStatus(ParcelStatus.REGISTERED);
 		parcel.setAssociatedShipment(this);
 	}
 
@@ -172,6 +202,7 @@ public abstract class Shipment implements Model {
 			throw new IllegalArgumentException("Parcel not found in this shipment or parcel is null");
 		}
 		parcels.remove(parcel);
+        parcel.updateStatus(ParcelStatus.UNREGISTERED);
 		parcel.setAssociatedShipment(null); 
 	}
 

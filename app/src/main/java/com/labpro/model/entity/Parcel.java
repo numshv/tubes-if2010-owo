@@ -1,10 +1,12 @@
 package com.labpro.model.entity;
 
 import java.util.Objects;
-import java.util.UUID; 
+import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.labpro.exception.ParcelException;
 import com.labpro.model.base.Model;
+import com.labpro.datastore.DataStore;
 import com.labpro.model.enums.ParcelStatus; 
 
 public class Parcel implements Model {
@@ -14,6 +16,8 @@ public class Parcel implements Model {
     private double weight;
     private String itemType;
     private ParcelStatus status;
+    private String shipmentId;
+    @JsonIgnore
     private Shipment associatedShipment;
 
     public Parcel() {
@@ -27,6 +31,7 @@ public class Parcel implements Model {
 		this.weight = weight;
 		this.itemType = itemType;
 		this.status = ParcelStatus.REGISTERED;
+        this.shipmentId = "NULL";
 		this.validate();
 	}
 
@@ -62,6 +67,27 @@ public class Parcel implements Model {
         return this.associatedShipment;
     }
 
+<<<<<<< Updated upstream
+=======
+    public void setId(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Parcel ID cannot be null or empty.");
+        }
+        this.id = id.trim();
+    }
+
+
+    public void setAssociatedShipment(Shipment shipment) {
+        this.associatedShipment = shipment;
+        this.shipmentId = shipment.id;
+    }
+
+    @Override
+    public void initializeObject() {
+        this.associatedShipment = DataStore.getInstance().getRepository(Shipment.class).findById(this.shipmentId).orElse(null);
+    }
+
+>>>>>>> Stashed changes
     public void updateStatus(ParcelStatus status) {
 		if (status == null) {
 			throw new IllegalArgumentException("Status cannot be null");
@@ -70,7 +96,7 @@ public class Parcel implements Model {
 	}
 
     public boolean isAssigned() {
-        return this.associatedShipment != null;
+        return this.status != ParcelStatus.UNREGISTERED;
     }
 
     public void setDimensions(Dimension3D dimensions) {
