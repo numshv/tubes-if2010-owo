@@ -1,10 +1,18 @@
 package com.labpro.controller;
 
-import com.labpro.exception.ShipmentException;
-import com.labpro.model.entity.*;
+import java.io.IOException;
+import java.net.URL;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.ResourceBundle;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
+import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
+import com.labpro.repository.ShipmentRepository;
 import com.labpro.service.threading.Clock;
 
 import javafx.animation.FadeTransition;
@@ -23,7 +31,14 @@ import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
@@ -37,13 +52,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
-
-import java.io.IOException;
-import java.net.URL;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
 
 public class ShipmentManagementController implements Initializable {
 
@@ -103,7 +111,7 @@ public class ShipmentManagementController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupClock();
         navbar.setClip(null);
-        setupDummyData();
+        setupData();
         setupTableColumns();
         setupTableProperties();
 
@@ -175,55 +183,17 @@ public class ShipmentManagementController implements Initializable {
         this.mainViewController = mainViewController;
     }
 
-    private void setupDummyData() {
+    private void setupData() {
         allShipments = FXCollections.observableArrayList();
         try {
-            allShipments.addAll(createDummyShipments());
+            DataStore datastore = DataStore.getInstance();
+            ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
+            allShipments.addAll(repository.getEntities());
         } catch (Exception e) {
             e.printStackTrace(); // Handle error pembuatan data dummy
         }
         filteredShipments = new FilteredList<>(allShipments, s -> true);
     }
-
-    private List<Shipment> createDummyShipments() throws ShipmentException {
-        List<Shipment> shipments = new ArrayList<>();
-
-        DomesticShipment domShip1 = new DomesticShipment(
-                "Jl. Merdeka No. 10, Bandung", "Budi Santoso", "081234567890",
-                "Citra Lestari", "087654321098", "JBR"
-        );
-        // Status default adalah WAITING_CONFIRMATION
-        shipments.add(domShip1);
-
-        InternationalShipment intShip1 = new InternationalShipment(
-                "123 Maple Street, Toronto, ON, Canada", "Agus Wijaya", "081112223333",
-                "John Smith", "014165550123", "CA"
-        );
-        // Mari kita ubah statusnya menggunakan enum yang valid
-        intShip1.updateStatus(ShipmentStatus.PROCESSING, "Shipment data received and is being processed.");
-        shipments.add(intShip1);
-
-        DomesticShipment domShip2 = new DomesticShipment(
-                "Jl. Gajah Mada No. 1, Semarang", "Dewi Anggraini", "081333444555",
-                "Fajar Nugroho", "085678901234", "JTG"
-        );
-        domShip2.updateStatus(ShipmentStatus.PROCESSING, "Processed at warehouse.");
-        domShip2.updateStatus(ShipmentStatus.WAITING_COURIER, "Ready for courier pickup.");
-        shipments.add(domShip2);
-
-        InternationalShipment intShip2 = new InternationalShipment(
-                "456 Oak Avenue, New York, NY, USA", "Rina Hartono", "081987654321",
-                "Jane Doe", "012125550456", "US"
-        );
-
-        intShip2.updateStatus(ShipmentStatus.PROCESSING, "Processed.");
-        intShip2.updateStatus(ShipmentStatus.WAITING_COURIER, "Ready for pickup.");
-        intShip2.updateStatus(ShipmentStatus.SHIPPED, "Departed from origin country facility.");
-        shipments.add(intShip2);
-
-        return shipments;
-    }
-
 
     private String getStatusStyleClass(String status) {
         if (status == null) return "status-default";
