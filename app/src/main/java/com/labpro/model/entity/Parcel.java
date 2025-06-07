@@ -15,20 +15,32 @@ public class Parcel implements Model {
     private String itemType;
     private ParcelStatus status;
     private Shipment associatedShipment;
+    private static long parcelIdSequence = 0;
 
     public Parcel() {
-        this.id = UUID.randomUUID().toString();
+        this.id = generateNextParcelId();
         this.status = ParcelStatus.REGISTERED;
     }
 
 	public Parcel(Dimension3D dimensions, double weight, String itemType) throws ParcelException {
-		this.id = UUID.randomUUID().toString();
+		this.id = generateNextParcelId();
 		this.dimensions = dimensions;
 		this.weight = weight;
 		this.itemType = itemType;
 		this.status = ParcelStatus.REGISTERED;
 		this.validate();
 	}
+
+    private static synchronized String generateNextParcelId() {
+        parcelIdSequence++;
+        String sequencePart = Long.toString(parcelIdSequence, 36).toUpperCase();
+        
+        if (parcelIdSequence > 2176782335L) { 
+            throw new IllegalStateException("Shipment ID sequence has exceeded the 6-digit base-36 limit.");
+        }
+        String paddedSequence = String.format("%6s", sequencePart).replace(' ', '0');
+        return "PC" + paddedSequence;
+    }
 
 	@Override
     public String getId() {
