@@ -16,6 +16,7 @@ public class ShipmentDTO {
     public List<String> parcelIds;
     public String courierId;
     public CustomsInformation customInformation;
+    public String shipmentCode;
 
     public ShipmentDTO(String destination,
                        ShipmentType type,
@@ -24,6 +25,7 @@ public class ShipmentDTO {
                        String recipientName,
                        String recipientPhone,
                        List<String> parcelIds,
+                       String shipmentCode,
                        String courierId) {
         this.destination = destination;
         this.type = type;
@@ -32,6 +34,7 @@ public class ShipmentDTO {
         this.recipientName = recipientName;
         this.recipientPhone = recipientPhone;
         this.parcelIds = parcelIds;
+        this.shipmentCode = shipmentCode;
         this.courierId = courierId;
     }
 

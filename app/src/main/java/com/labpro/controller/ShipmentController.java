@@ -139,26 +139,25 @@ public class ShipmentController extends BaseController {
         params.put("senderName", shipmentDTO.senderName); 
         params.put("senderPhone", shipmentDTO.senderPhone); 
         params.put("recipientName", shipmentDTO.recipientName); 
-        params.put("recipientPhone", shipmentDTO.recipientPhone); 
-        
-        if (shipmentDTO.type == ShipmentType.INTERNATIONAL) { 
-            if (shipmentDTO.customInformation != null) { 
-                params.put("customsInformation", shipmentDTO.customInformation); 
-                // Asumsi countryCode dapat diekstrak atau tersedia di DTO
-                // Ini contoh sederhana, sesuaikan dengan bagaimana Anda menyimpan/mendapatkan countryCode
-                if (shipmentDTO.customInformation.getTaxCode() != null && shipmentDTO.customInformation.getTaxCode().length() >=2 ) {
-                     params.put("countryCode", "XX"); // Placeholder, ini harus dari DTO atau logika lain yang valid
-                     // Contoh: params.put("countryCode", shipmentDTO.countryCode); // jika ada fieldnya
-                } else {
-                     params.put("countryCode", "XX"); // Default jika tidak ada
-                }
+        params.put("recipientPhone", shipmentDTO.recipientPhone);
+
+        if (shipmentDTO.type == ShipmentType.INTERNATIONAL) {
+            if (shipmentDTO.shipmentCode == null || shipmentDTO.shipmentCode.trim().isEmpty()) {
+                throw new ValidationException("Country Code diperlukan untuk pengiriman internasional.");
+            }
+            params.put("countryCode", shipmentDTO.shipmentCode); // Gunakan kode dari DTO
+
+            if (shipmentDTO.customInformation != null) {
+                params.put("customsInformation", shipmentDTO.customInformation);
             } else {
                 throw new ValidationException("Informasi pabean (CustomsInformation) diperlukan untuk pengiriman internasional.");
             }
+
         } else if (shipmentDTO.type == ShipmentType.DOMESTIC) {
-            // Asumsi provinceCode ada di DTO atau bisa di-derive
-            // params.put("provinceCode", shipmentDTO.provinceCode); // Jika ada fieldnya
-            params.put("provinceCode", "JAB"); // Placeholder, ini harus dari DTO atau logika lain
+            if (shipmentDTO.shipmentCode == null || shipmentDTO.shipmentCode.trim().isEmpty()) {
+                throw new ValidationException("Province Code diperlukan untuk pengiriman domestik.");
+            }
+            params.put("provinceCode", shipmentDTO.shipmentCode); // Gunakan kode dari DTO
         }
         
         Shipment shipment = concreteFactory.createShipment(shipmentDTO.type, params); 

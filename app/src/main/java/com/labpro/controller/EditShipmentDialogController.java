@@ -1,6 +1,7 @@
 package com.labpro.controller; // Sesuaikan dengan paket Anda
 
 import com.labpro.datastore.DataStore;
+import com.labpro.dto.ShipmentDTO;
 import com.labpro.exception.ShipmentException;
 import com.labpro.model.entity.*;
 import com.labpro.repository.CourierRepository;
@@ -33,6 +34,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 public class EditShipmentDialogController implements Initializable {
 
@@ -49,7 +51,8 @@ public class EditShipmentDialogController implements Initializable {
     @FXML private Button saveButton;
     @FXML private Label dialogTitleLabel;
 
-    private Shipment shipmentBeingEdited;
+    private ShipmentDTO editedShipmentDTO;
+    private String shipmentId;
     private boolean saveClicked = false;
 
     private ObservableList<Parcel> availableParcels = FXCollections.observableArrayList();
@@ -89,31 +92,41 @@ public class EditShipmentDialogController implements Initializable {
     }
 
     public void setShipmentToEdit(Shipment shipment, List<Courier> allCouriers, List<Parcel> allUnassignedParcels) {
-        // ... (Logika untuk mengisi data ke form tetap sama)
-        this.shipmentBeingEdited = shipment;
+        this.shipmentId = shipment.getId();
         dialogTitleLabel.setText("Edit Shipment: " + shipment.getNoResi());
+
+        // Isi semua field form dari objek shipment asli
         alamatField.setText(shipment.getDestination());
         namaPengirimField.setText(shipment.getSenderName());
         namaPenerimaField.setText(shipment.getRecipientName());
         nomorPengirimField.setText(shipment.getSenderPhone());
         nomorPenerimaField.setText(shipment.getRecipientPhone());
+
+        // Isi dan set nilai ComboBox Kurir
         this.availableCouriers.setAll(allCouriers);
         courierComboBox.setItems(this.availableCouriers);
-        courierComboBox.setValue(shipment.getAssignedCourier());
-        selectedParcelsFlowPane.getChildren().clear();
+        if (shipment.getAssignedCourier() != null) {
+            courierComboBox.setValue(shipment.getAssignedCourier());
+        }
+
+        // Tampilkan parcel yang sudah terpilih
         selectedParcelsData.setAll(shipment.getParcels());
         for (Parcel p : selectedParcelsData) {
             addParcelToSelectedUI(p);
         }
-        // this.availableParcels.clear();
-        // this.availableParcels.addAll(allUnassignedParcels);
-        // this.availableParcels.addAll(shipment.getParcels());
+
+        // Siapkan daftar parcel yang bisa dipilih: parcel yang belum ditugaskan + parcel yang sudah ada di shipment ini
+        List<Parcel> choosableParcels = new ArrayList<>(allUnassignedParcels);
+        choosableParcels.addAll(shipment.getParcels());
+        this.availableParcels.setAll(choosableParcels);
         chooseParcelComboBox.setItems(this.availableParcels);
     }
 
     @FXML
     private void handleSaveAction(ActionEvent event) {
+        System.out.println("clcijed handsls");
         if (!validateInput()) {
+            System.out.println("!valin");
             return;
         }
 
@@ -121,45 +134,80 @@ public class EditShipmentDialogController implements Initializable {
             boolean confirmed = showConfirmationModal(
                     "Konfirmasi Perubahan",
                     "Anda yakin ingin menyimpan perubahan pada shipment ini?",
-                    "/assets/icons/save_icon.png" // Ganti dengan path ikon yang sesuai
+                    "/assets/icons/edit_icon.png" // Ganti dengan path ikon yang sesuai
             );
 
             if (confirmed) {
-                updateShipmentObject();
+                createShipmentDTO(); // Panggil metode baru untuk membuat DTO
                 saveClicked = true;
                 closeModal(event);
             }
         } catch (IOException e) {
-            showAlert(Alert.AlertType.ERROR, "Error", "Gagal memuat dialog konfirmasi.");
-            e.printStackTrace();
-        } catch (ShipmentException e) {
-            showAlert(Alert.AlertType.ERROR, "Data Tidak Valid", e.getMessage());
-            e.printStackTrace();
+            System.out.println("error");
         }
     }
 
-    private void updateShipmentObject() throws ShipmentException {
-        // ... (Logika untuk update objek shipment tetap sama)
-        if (shipmentBeingEdited == null) return;
-        shipmentBeingEdited.setDestination(alamatField.getText());
-        shipmentBeingEdited.setSenderName(namaPengirimField.getText());
-        shipmentBeingEdited.setRecipientName(namaPenerimaField.getText());
-        shipmentBeingEdited.setSenderPhone(nomorPengirimField.getText());
-        shipmentBeingEdited.setRecipientPhone(nomorPenerimaField.getText());
-        shipmentBeingEdited.assignCourier(courierComboBox.getValue());
-        List<Parcel> parcelsToRemove = new ArrayList<>(shipmentBeingEdited.getParcels());
-        parcelsToRemove.removeAll(selectedParcelsData);
-        for(Parcel p : parcelsToRemove) shipmentBeingEdited.removeParcel(p);
-        List<Parcel> parcelsToAdd = new ArrayList<>(selectedParcelsData);
-        parcelsToAdd.removeAll(shipmentBeingEdited.getParcels());
-        for(Parcel p : parcelsToAdd) shipmentBeingEdited.addParcel(p);
-        shipmentBeingEdited.validate();
+    private void createShipmentDTO() {
+        String destination = alamatField.getText();
+        String senderName = namaPengirimField.getText();
+        String recipientName = namaPenerimaField.getText();
+        String senderPhone = nomorPengirimField.getText();
+        String recipientPhone = nomorPenerimaField.getText();
+        Courier selectedCourier = courierComboBox.getValue();
+
+        List<String> selectedParcelIds = selectedParcelsData.stream()
+                .map(Parcel::getId)
+                .collect(Collectors.toList());
+
+        // Buat DTO baru. Tipe & kode shipment tidak diubah, jadi bisa null atau diambil dari objek asli jika perlu
+        this.editedShipmentDTO = new ShipmentDTO(
+                destination,
+                null, // Tipe tidak diubah di form edit ini
+                senderName,
+                senderPhone,
+                recipientName,
+                recipientPhone,
+                selectedParcelIds,
+                null, // shipmentCode tidak diubah
+                selectedCourier.getId()
+        );
     }
 
+    public ShipmentDTO getEditedShipmentDTO() {
+        return editedShipmentDTO;
+    }
+
+    public String getShipmentId() {
+        return this.shipmentId;
+    }
+
+//    private void updateShipmentObject() throws ShipmentException {
+//        // ... (Logika untuk update objek shipment tetap sama)
+//        if (shipmentBeingEdited == null) return;
+//        shipmentBeingEdited.setDestination(alamatField.getText());
+//        shipmentBeingEdited.setSenderName(namaPengirimField.getText());
+//        shipmentBeingEdited.setRecipientName(namaPenerimaField.getText());
+//        shipmentBeingEdited.setSenderPhone(nomorPengirimField.getText());
+//        shipmentBeingEdited.setRecipientPhone(nomorPenerimaField.getText());
+//        shipmentBeingEdited.assignCourier(courierComboBox.getValue());
+//        List<Parcel> parcelsToRemove = new ArrayList<>(shipmentBeingEdited.getParcels());
+//        parcelsToRemove.removeAll(selectedParcelsData);
+//        for(Parcel p : parcelsToRemove) shipmentBeingEdited.removeParcel(p);
+//        List<Parcel> parcelsToAdd = new ArrayList<>(selectedParcelsData);
+//        parcelsToAdd.removeAll(shipmentBeingEdited.getParcels());
+//        for(Parcel p : parcelsToAdd) shipmentBeingEdited.addParcel(p);
+//        shipmentBeingEdited.validate();
+//    }
+
     private boolean validateInput() {
-        // ... (Logika validasi Anda tetap sama)
-        if (alamatField.getText().trim().isEmpty() || courierComboBox.getValue() == null) {
-            showAlert(Alert.AlertType.WARNING, "Form Tidak Lengkap", "Alamat dan kurir harus diisi.");
+        if (alamatField.getText().trim().isEmpty() ||
+                namaPengirimField.getText().trim().isEmpty() ||
+                namaPenerimaField.getText().trim().isEmpty() ||
+                nomorPengirimField.getText().trim().isEmpty() ||
+                nomorPenerimaField.getText().trim().isEmpty() ||
+                courierComboBox.getValue() == null) {
+
+            showAlert(Alert.AlertType.WARNING, "Form Tidak Lengkap", "Semua field data pengiriman dan kurir harus diisi.");
             return false;
         }
         return true;
@@ -169,6 +217,8 @@ public class EditShipmentDialogController implements Initializable {
     // BAGIAN YANG BERUBAH ADA DI SINI
     // ====================================================================
     private boolean showConfirmationModal(String title, String message, String iconPath) throws IOException {
+
+        System.out.println("showconfirmeditmod");
         // Path FXML diubah sesuai instruksi Anda
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/confirmation/EditConfirmationModal.fxml"));
         Parent confirmationRoot = loader.load();

@@ -40,6 +40,8 @@ public class DomesticShipmentFactory extends ShipmentFactory {
 
 
        try {
+           System.out.println(params.get("recipientPhone"));
+           System.out.println(params.get("provinceCode"));
            DomesticShipment shipment = new DomesticShipment(
                    (String) params.get("destination"),
                    (String) params.get("senderName"),
