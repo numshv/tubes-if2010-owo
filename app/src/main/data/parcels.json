@@ -1,48 +1,43 @@
-[
-  {
-    "id": "parcel-01",
-    "dimensions": {
-      "length": 30.0,
-      "width": 20.0,
-      "height": 5.0
-    },
-    "weight": 1.5,
-    "itemType": "Buku",
-    "status": "REGISTERED",
-    "shipmentId": "SH000007"
+[ {
+  "id" : "parcel-01",
+  "dimensions" : {
+    "length" : 30.0,
+    "width" : 20.0,
+    "height" : 5.0
   },
-  {
-    "id": "parcel-02",
-    "dimensions": {
-      "length": 40.0,
-      "width": 30.0,
-      "height": 20.0
-    },
-    "weight": 3.0,
-    "itemType": "Elektronik",
-    "status": "REGISTERED",
-    "shipmentId": "SH000001"
+  "weight" : 1.5,
+  "itemType" : "Buku",
+  "status" : "REGISTERED",
+  "shipmentId" : "SH000007"
+}, {
+  "id" : "parcel-02",
+  "dimensions" : {
+    "length" : 40.0,
+    "width" : 30.0,
+    "height" : 20.0
   },
-  {
-    "id": "parcel-03",
-    "dimensions": {
-      "length": 25.0,
-      "width": 15.0,
-      "height": 10.0
-    },
-    "weight": 2.0,
-    "itemType": "Pakaian",
-    "status": "REGISTERED"
+  "weight" : 3.0,
+  "itemType" : "Elektronik",
+  "status" : "REGISTERED",
+  "shipmentId" : "SH000001"
+}, {
+  "id" : "parcel-03",
+  "dimensions" : {
+    "length" : 25.0,
+    "width" : 15.0,
+    "height" : 10.0
   },
-  {
-    "id": "parcel-04",
-    "dimensions": {
-      "length": 50.0,
-      "width": 40.0,
-      "height": 30.0
-    },
-    "weight": 5.5,
-    "itemType": "Furnitur",
-    "status": "REGISTERED"
-  }
-]
+  "weight" : 2.0,
+  "itemType" : "Pakaian",
+  "status" : "REGISTERED"
+}, {
+  "id" : "parcel-04",
+  "dimensions" : {
+    "length" : 50.0,
+    "width" : 40.0,
+    "height" : 30.0
+  },
+  "weight" : 5.5,
+  "itemType" : "Furnitur",
+  "status" : "REGISTERED"
+} ]

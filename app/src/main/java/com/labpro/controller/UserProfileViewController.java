@@ -7,7 +7,12 @@ import java.time.LocalDate;
 import java.util.ResourceBundle;
 
 import com.labpro.AppSession;
+import com.labpro.dto.CourierDTO;
+import com.labpro.exception.CourierException;
+import com.labpro.exception.NotFoundException;
+import com.labpro.exception.ValidationException;
 import com.labpro.model.entity.Courier; 
+import com.labpro.model.enums.Gender;
 import com.labpro.model.user.User;
 
 import javafx.collections.FXCollections;
@@ -36,9 +41,11 @@ public class UserProfileViewController implements Initializable {
     @FXML private ImageView profileImageView;
 
     private String selectedProfileImagePath;
+    private CourierController courierController;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        this.courierController = new CourierController();
         Courier currentCourier = AppSession.getCurrentCourier();
 
         if (currentCourier == null) {
@@ -149,24 +156,49 @@ public class UserProfileViewController implements Initializable {
 
     @FXML
     void handleSaveAction(ActionEvent event) {
-        System.out.println("Save button clicked!");
-        String username = usernameFieldController.getInputText();
+        Courier courierToUpdate = AppSession.getCurrentCourier();
+        if (courierToUpdate == null) {
+            showAlert(Alert.AlertType.ERROR, "Error", "Tidak dapat menyimpan, sesi kurir tidak ditemukan.");
+            return;
+        }
+
         String fullName = fullNameFieldController.getInputText();
         String phone = phoneFieldController.getInputText();
         LocalDate birthDate = birthDateFieldController.getSelectedDate();
-        String gender = genderComboBox.getValue();
+        Gender gender = Gender.valueOf(genderComboBox.getValue());
+        
+        String photoPathToSave = (selectedProfileImagePath != null && !selectedProfileImagePath.isEmpty())
+                ? selectedProfileImagePath
+                : courierToUpdate.getPhotoPath(); // Gunakan path lama jika tidak ada gambar baru
 
-        System.out.println("Username: " + username);
-        System.out.println("Full Name: " + fullName);
-        System.out.println("Phone: " + phone);
-        System.out.println("Birth Date: " + birthDate);
-        System.out.println("Gender: " + gender);
+        try {
+            CourierDTO updatedDto = new CourierDTO(
+                fullName,
+                courierToUpdate.getUser().getUsername(), // Username tidak diubah
+                gender,
+                photoPathToSave,
+                birthDate,
+                phone
+            );
 
-        if (selectedProfileImagePath != null && !selectedProfileImagePath.isEmpty()) {
-            System.out.println("Path Gambar Profil untuk Disimpan: " + selectedProfileImagePath);
-        } else {
-            System.out.println("Tidak ada gambar profil baru yang dipilih untuk disimpan.");
+            courierController.updateCourier(courierToUpdate.getId(), updatedDto);
+            
+            showAlert(Alert.AlertType.INFORMATION, "Sukses", "Profil Anda telah berhasil diperbarui.");
+            System.out.println("Profil untuk " + fullName + " berhasil disimpan ke repository.");
+
+        } catch (ValidationException | CourierException | NotFoundException e) {
+            showAlert(Alert.AlertType.ERROR, "Gagal Menyimpan", e.getMessage());
+        } catch (Exception e) {
+            showAlert(Alert.AlertType.ERROR, "Error", "Terjadi kesalahan tak terduga: " + e.getMessage());
+            e.printStackTrace();
         }
-        // TODO: Implementasikan logika penyimpanan data pengguna, termasuk path gambar profil.
+    }
+    
+    private void showAlert(Alert.AlertType alertType, String title, String message) {
+        Alert alert = new Alert(alertType);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }
