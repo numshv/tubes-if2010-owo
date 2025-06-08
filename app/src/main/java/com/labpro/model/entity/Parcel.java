@@ -5,9 +5,11 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.labpro.datastore.DataStore;
 import com.labpro.exception.ParcelException;
 import com.labpro.model.base.Model;
 import com.labpro.model.enums.ParcelStatus;
+import com.labpro.repository.ShipmentRepository;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Parcel implements Model {
@@ -17,6 +19,7 @@ public class Parcel implements Model {
     private double weight;
     private String itemType;
     private ParcelStatus status;
+    private String shipmentId;
     
     @JsonIgnore
     private Shipment associatedShipment;
@@ -25,7 +28,7 @@ public class Parcel implements Model {
 
     public Parcel() {
         this.id = generateNextParcelId();
-        this.status = ParcelStatus.REGISTERED;
+        this.status = ParcelStatus.UNREGISTERED;
     }
 
     public Parcel(Dimension3D dimensions, double weight, String itemType) throws ParcelException {
@@ -33,7 +36,7 @@ public class Parcel implements Model {
         this.dimensions = dimensions;
         this.weight = weight;
         this.itemType = itemType;
-        this.status = ParcelStatus.REGISTERED;
+        this.status = ParcelStatus.UNREGISTERED;
         this.validate();
     }
 
@@ -52,39 +55,71 @@ public class Parcel implements Model {
     public void initializeObject() {
         // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
         // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
-    }
-    // Properti untuk JSON serialization/deserialization
-    @JsonProperty("associatedShipment")
-    public AssociatedShipmentInfo getAssociatedShipmentInfo() {
-        if (associatedShipment == null) {
-            return null;
+
+        if (this.shipmentId != null && !this.shipmentId.isEmpty()) {
+            ShipmentRepository repo = (ShipmentRepository) DataStore.getInstance().getRepository(Shipment.class);
+            if (repo != null) {
+                repo.findById(this.shipmentId).ifPresent(this::setAssociatedShipment);
+            }
         }
-        return new AssociatedShipmentInfo(associatedShipment.getType().name(), associatedShipment.getId());
+    }
+//    // Properti untuk JSON serialization/deserialization
+//    @JsonProperty("associatedShipment")
+//    public AssociatedShipmentInfo getAssociatedShipmentInfo() {
+//        if (associatedShipment == null) {
+//            return null;
+//        }
+//        return new AssociatedShipmentInfo(associatedShipment.getType().name(), associatedShipment.getId());
+//    }
+//
+//    @JsonProperty("associatedShipment")
+//    public void setAssociatedShipmentInfo(AssociatedShipmentInfo info) {
+//        // Ini akan digunakan saat deserialization
+//        // Actual shipment object akan di-set melalui setAssociatedShipment()
+//    }
+
+    @JsonProperty("shipmentId") // Memberitahu Jackson untuk menulis field ini ke JSON
+    public String getShipmentId() {
+        return this.shipmentId;
     }
 
-    @JsonProperty("associatedShipment")
-    public void setAssociatedShipmentInfo(AssociatedShipmentInfo info) {
-        // Ini akan digunakan saat deserialization
-        // Actual shipment object akan di-set melalui setAssociatedShipment()
+    public void setShipmentId(String shipmentId) { // Dibutuhkan Jackson saat membaca JSON
+        this.shipmentId = shipmentId;
     }
 
-    // Inner class untuk menyimpan info shipment dalam JSON
-    public static class AssociatedShipmentInfo {
-        private String type;
-        private String id;
-
-        public AssociatedShipmentInfo() {}
-
-        public AssociatedShipmentInfo(String type, String id) {
-            this.type = type;
-            this.id = id;
+    public void setAssociatedShipment(Shipment shipment) {
+        this.associatedShipment = shipment;
+        // Jaga konsistensi antara objek dan ID-nya
+        if (shipment != null) {
+            this.shipmentId = shipment.getId();
+        } else {
+            this.shipmentId = null;
         }
-
-        public String getType() { return type; }
-        public void setType(String type) { this.type = type; }
-        public String getId() { return id; }
-        public void setId(String id) { this.id = id; }
     }
+
+    @JsonIgnore
+    public Shipment getAssociatedShipment() {
+        return this.associatedShipment;
+    }
+
+
+//    // Inner class untuk menyimpan info shipment dalam JSON
+//    public static class AssociatedShipmentInfo {
+//        private String type;
+//        private String id;
+//
+//        public AssociatedShipmentInfo() {}
+//
+//        public AssociatedShipmentInfo(String type, String id) {
+//            this.type = type;
+//            this.id = id;
+//        }
+//
+//        public String getType() { return type; }
+//        public void setType(String type) { this.type = type; }
+//        public String getId() { return id; }
+//        public void setId(String id) { this.id = id; }
+//    }
 
     @Override
     public String getId() {
@@ -107,10 +142,10 @@ public class Parcel implements Model {
         return this.status;
     }
 
-    @JsonIgnore
-    public Shipment getAssociatedShipment() {
-        return this.associatedShipment;
-    }
+//    @JsonIgnore
+//    public Shipment getAssociatedShipment() {
+//        return this.associatedShipment;
+//    }
 
     public void setId(String id) {
         if (id == null || id.trim().isEmpty()) {
@@ -119,10 +154,10 @@ public class Parcel implements Model {
         this.id = id.trim();
     }
 
-    public void setAssociatedShipment(Shipment shipment) {
-        this.associatedShipment = shipment;
-    }
-
+//    public void setAssociatedShipment(Shipment shipment) {
+//        this.associatedShipment = shipment;
+//    }
+//
     public void updateStatus(ParcelStatus status) {
         if (status == null) {
             throw new IllegalArgumentException("Status cannot be null");
@@ -132,7 +167,7 @@ public class Parcel implements Model {
 
     @JsonIgnore
     public boolean isAssigned() {
-        return this.associatedShipment != null;
+        return this.status == ParcelStatus.REGISTERED;
     }
 
     public void setDimensions(Dimension3D dimensions) {
