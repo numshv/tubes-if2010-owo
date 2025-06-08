@@ -29,7 +29,8 @@
   },
   "weight" : 2.0,
   "itemType" : "Pakaian",
-  "status" : "REGISTERED"
+  "status" : "REGISTERED",
+  "shipmentId" : ""
 }, {
   "id" : "parcel-04",
   "dimensions" : {
