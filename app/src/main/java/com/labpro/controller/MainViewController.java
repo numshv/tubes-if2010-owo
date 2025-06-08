@@ -1,12 +1,13 @@
 package com.labpro.controller;
 
+import java.io.IOException;
+
 import com.labpro.model.entity.Shipment;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.Parent;
-
-import java.io.IOException;
+import javafx.scene.layout.BorderPane;
 
 public class MainViewController {
     @FXML
@@ -25,6 +26,8 @@ public class MainViewController {
                 ((ShipmentManagementController) this.currentController).setMainViewController(this);
             } else if (this.currentController instanceof ShipmentTrackingController) {
                 ((ShipmentTrackingController) this.currentController).setMainViewController(this);
+            } else if (this.currentController instanceof SettingsViewController) { 
+                ((SettingsViewController) this.currentController).setMainViewController(this);
             }
 
             mainRoot.setCenter(view);
