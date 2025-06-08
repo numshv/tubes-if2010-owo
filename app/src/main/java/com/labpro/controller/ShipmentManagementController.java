@@ -13,6 +13,7 @@ import com.labpro.dto.ShipmentDTO;
 import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
+import com.labpro.model.entity.ShipmentRow;
 import com.labpro.repository.ShipmentSearcher;
 import com.labpro.repository.SearchCriteria;
 import com.labpro.model.enums.ShipmentStatus;
@@ -29,6 +30,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -325,7 +327,7 @@ public class ShipmentManagementController implements Initializable {
             {
                 parcelsBtn.setStyle("-fx-background-color: transparent; -fx-padding: 4px;");
                 parcelsBtn.setCursor(Cursor.HAND);
-                parcelsBtn.setOnAction(event -> handleViewParcels(getTableView().getItems().get(getIndex())));
+                parcelsBtn.setOnAction(event -> handleViewParcels(getTableView().getItems().get(getIndex()), event));
             }
             @Override
             protected void updateItem(Void item, boolean empty) {
@@ -435,7 +437,54 @@ public class ShipmentManagementController implements Initializable {
 
 
 
-    private void handleViewParcels(Shipment shipment) { System.out.println("View parcels for shipment: " + shipment.getId()); }
+    private void handleViewParcels(Shipment shipment, ActionEvent event) {
+        System.out.println("Melihat parsel untuk pengiriman: " + shipment.getNoResi());
+
+        List<Parcel> parcelsForShipment = shipment.getParcels();
+
+        if (parcelsForShipment == null || parcelsForShipment.isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Informasi Parsel");
+            alert.setHeaderText(null);
+            alert.setContentText("Tidak ada data parsel untuk pengiriman ini.");
+            alert.showAndWait();
+            return;
+        }
+
+        try {
+            Node sourceNode = (Node) event.getSource();
+
+            Node backgroundNode = overlayContainer;
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(new GaussianBlur(10));
+            }
+
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/parcel/ParcelListViewModal.fxml"));
+            Parent modalRoot = loader.load();
+
+            ParcelListViewModalController controller = loader.getController();
+            controller.loadParcels(parcelsForShipment);
+
+            Stage modalStage = new Stage();
+            modalStage.initModality(Modality.APPLICATION_MODAL);
+            modalStage.initOwner(sourceNode.getScene().getWindow());
+            modalStage.initStyle(StageStyle.TRANSPARENT);
+
+            Scene modalScene = new Scene(modalRoot);
+            modalScene.setFill(null);
+            modalStage.setScene(modalScene);
+
+            modalStage.showAndWait();
+
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(null);
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.err.println("Gagal memuat ParcelListViewModal.fxml: " + e.getMessage());
+        }
+    }
 
 
     private void setupSearchField() { searchField.setOnKeyReleased(this::handleKeyReleased);  }
