@@ -18,6 +18,7 @@ public class UserRepository extends BaseRepository<User> {
     }
 
     public List<User> findByUsername(String username) {
+        assert username != null : "Username must not be null";
         List<User> usersByUsername = new ArrayList<>();
         for (User user : entities) {
             if (user.getUsername().equalsIgnoreCase(username)) {
@@ -28,6 +29,7 @@ public class UserRepository extends BaseRepository<User> {
     }
 
     public List<User>  findByRole(UserRole role) {
+        assert role != null : "UserRole must not be null";
         List<User> usersByRole = new ArrayList<>();
         for (User user : entities) {
             if (user.getRole() == role) {
@@ -38,6 +40,8 @@ public class UserRepository extends BaseRepository<User> {
     }
 
     public Optional<User> authenticate(String username, String credentials) {
+        assert username != null : "Username must not be null";
+        assert credentials != null : "Credentials must not be null";
         for (User user : entities) {
             if (user.getUsername().equalsIgnoreCase(username) && user.authenticate(credentials)) {
                 return Optional.of(user);
