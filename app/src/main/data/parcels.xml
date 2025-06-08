@@ -80,8 +80,8 @@
     </dimensions>
     <weight>9.0</weight>
     <itemType>kk</itemType>
-    <status>UNREGISTERED</status>
-    <shipmentId></shipmentId>
+    <status>REGISTERED</status>
+    <shipmentId>SH000007</shipmentId>
   </item>
   <item>
     <id>PC000008</id>
