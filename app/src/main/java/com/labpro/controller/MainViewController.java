@@ -16,6 +16,7 @@ import java.io.IOException;
 public class MainViewController {
     @FXML
     private BorderPane mainRoot;
+    private Object currentController;
 
     // "Kantor Pusat" untuk semua logika bisnis, dibuat satu kali.
     private final ShipmentController shipmentController = new ShipmentController();
@@ -41,8 +42,14 @@ public class MainViewController {
             this.currentController = loader.getController();
             if (this.currentController instanceof ShipmentManagementController) {
                 ((ShipmentManagementController) this.currentController).setMainViewController(this);
+                ((ShipmentManagementController)this.currentController).setShipmentController(this.shipmentController);
             } else if (this.currentController instanceof ShipmentTrackingController) {
                 ((ShipmentTrackingController) this.currentController).setMainViewController(this);
+                try {
+                    ((ShipmentTrackingController)this.currentController).setShipmentController(this.shipmentController);
+                } catch (Exception e) {
+                    
+                }
             } else if (this.currentController instanceof SettingsViewController) { 
                 ((SettingsViewController) this.currentController).setMainViewController(this);
             }
