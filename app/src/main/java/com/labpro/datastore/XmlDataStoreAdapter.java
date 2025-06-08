@@ -1,0 +1,81 @@
+package com.labpro.datastore;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Collections;
+import java.util.List;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule; // Import XmlMapper
+import com.labpro.exception.DataStoreException;
+import com.labpro.model.base.Model;
+
+
+public class XmlDataStoreAdapter<T extends Model> implements DataStoreAdapter<T> {
+   private XmlMapper objectMapper;
+   private Class<T> entityClass;
+
+   public XmlDataStoreAdapter(Class<T> entityClass) {
+        this.entityClass = entityClass;
+        this.objectMapper = new XmlMapper();
+        this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+        this.objectMapper.registerModule(new JavaTimeModule());
+        this.objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+   }
+
+    @Override
+    public List<T> read(String filePath) throws DataStoreException {
+       File file = new File(filePath);
+
+        if (!file.exists()) {
+            try {
+                File parentDir = file.getParentFile();
+                if (parentDir != null && !parentDir.exists()) {
+                    Files.createDirectories(parentDir.toPath());
+                }
+                Files.write(Paths.get(filePath), "<ArrayList/>".getBytes());
+            } catch (IOException e) {
+                throw new DataStoreException("Failed to create new data file: " + filePath, e);
+            }
+            return Collections.emptyList();
+        }
+
+        if (file.length() == 0) {
+            return Collections.emptyList();
+        }
+
+        try {
+            List<T> result = objectMapper.readValue(file, objectMapper.getTypeFactory().constructCollectionType(List.class, entityClass));
+            return result == null ? Collections.emptyList() : result;
+        } catch (JsonProcessingException e) {
+            throw new DataStoreException("Error parsing XML data from file: " + filePath + ". File content may be invalid or not match expected structure.", e);
+        } catch (IOException e) {
+            throw new DataStoreException("Error reading XML data file: " + filePath, e);
+        }
+   }
+
+    @Override
+    public void write(String filePath, List<T> data) throws DataStoreException {
+        try {
+            objectMapper.writeValue(new File(filePath), data);
+        } catch (IOException e) {
+            throw new DataStoreException("Failed to write to file: " + filePath, e);
+        }
+    }
+
+    @Override
+
+   public String getFormat() {
+       return "xml";
+   }
+
+   @Override
+   public boolean validateData(List<T> data) {
+       return data != null;
+
+   }
+}

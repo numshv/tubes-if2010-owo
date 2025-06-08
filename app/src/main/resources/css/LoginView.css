@@ -1,0 +1,57 @@
+.root-pane {
+  -fx-background-image: url("../assets/gradient_bg.png");
+  -fx-background-size: cover;
+  -fx-background-repeat: no-repeat;
+}
+
+.login-form-panel {
+  -fx-background-color: white;
+  -fx-background-radius: 20px;
+  -fx-border-radius: 20px;
+
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 25, 0, 0, 8);
+
+  -fx-padding: 60px 80px;
+}
+
+.logo-text {
+  -fx-font-size: 20px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #333;
+  -fx-padding: 0 0 30px 0;
+}
+
+.welcome-title {
+  -fx-font-size: 42px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #8257bf; /* Warna ungu gelap */
+}
+
+.welcome-subtitle {
+  -fx-font-size: 16px;
+  -fx-text-fill: #555;
+}
+
+.form-label {
+  -fx-font-size: 14px;
+  -fx-font-weight: 500;
+  -fx-text-fill: #000000;
+}
+
+.login-button {
+  -fx-background-color: #212121; /* Warna hitam pekat */
+  -fx-text-fill: white;
+  -fx-font-size: 16px;
+  -fx-font-weight: bold;
+  -fx-background-radius: 8px;
+  -fx-cursor: hand;
+}
+
+.login-button:hover {
+  -fx-background-color: #424242; /* Sedikit lebih terang saat hover */
+}
+
+.error-label {
+  -fx-text-fill: #d32f2f; /* Warna merah untuk pesan error */
+  -fx-font-size: 12px;
+}

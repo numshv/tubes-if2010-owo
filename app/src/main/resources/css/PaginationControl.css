@@ -1,0 +1,41 @@
+.pagination-container {
+  -fx-alignment: center;
+  -fx-background-color: #f6f5f8;
+  -fx-background-radius: 10;
+  -fx-padding: 0 2;
+}
+
+.pagination-button,
+.navigation-button {
+  -fx-background-color: transparent;
+  -fx-text-fill: #000000; /* Gray */
+  -fx-font-size: 14px;
+  -fx-background-color: #f6f5f8;
+  -fx-border-color: #f6f5f8;
+  /* -fx-border-width: 1; */
+  -fx-border-radius: 6;
+  -fx-background-radius: 6;
+  /* -fx-padding: 5px 9px; */
+  -fx-cursor: hand;
+}
+
+.pagination-button:hover,
+.navigation-button:hover {
+  -fx-background-color: #ffffff; /* Lighter Gray on hover */
+  -fx-border-color: #d1d5db;
+}
+
+.navigation-button {
+  -fx-font-weight: bold;
+}
+
+.pagination-button.current-page {
+  -fx-background-color: #dab09d; /* Purple */
+  -fx-text-fill: #000000;
+  -fx-border-color: #dab09d;
+}
+
+.navigation-button:disabled {
+  -fx-opacity: 0.3;
+  -fx-cursor: default;
+}

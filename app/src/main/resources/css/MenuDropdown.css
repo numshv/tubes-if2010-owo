@@ -1,0 +1,74 @@
+/* Root container for the menu component */
+.root {
+    -fx-spacing: 0px;
+}
+
+/* Menu Button Styles */
+.menu-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 8px;
+    -fx-cursor: hand;
+    -fx-background-radius: 4px;
+}
+
+.menu-button:hover {
+    -fx-background-color: #f5f5f5;
+}
+
+.menu-button:pressed {
+    -fx-background-color: #e0e0e0;
+}
+
+/* Dropdown Menu Container */
+.dropdown-menu {
+    -fx-background-color: white;
+    -fx-border-color: #e0e0e0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 8px 0px;
+    -fx-spacing: 0px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0, 0, 2);
+    -fx-min-width: 180px;
+    /* Ensure dropdown appears above other components */
+    -fx-view-order: -1000;
+}
+
+/* Menu Item Container */
+.menu-item {
+    -fx-padding: 12px 16px;
+    -fx-spacing: 12px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-cursor: hand;
+    -fx-border-width: 0px 0px 0px 0px;
+    -fx-border-color: transparent;
+}
+
+/* Purple hover line effect */
+.menu-item:hover {
+    -fx-background-color: #f8f5ff;
+    -fx-border-width: 0px 0px 0px 3px;
+    -fx-border-color: transparent transparent transparent #8b5cf6;
+}
+
+/* Menu Label */
+.menu-label {
+    -fx-text-fill: #374151;
+    -fx-font-size: 14px;
+    -fx-font-family: "System";
+}
+
+.menu-item:hover .menu-label {
+    -fx-text-fill: #8b5cf6;
+}
+
+/* Menu Separator */
+.menu-separator {
+    -fx-padding: 4px 16px;
+}
+
+.menu-separator .line {
+    -fx-border-color: #e5e7eb;
+    -fx-border-width: 0.5px 0px 0px 0px;
+}
