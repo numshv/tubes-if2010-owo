@@ -7,11 +7,14 @@ import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import com.labpro.AppSession;
 import com.labpro.datastore.DataStore;
-import com.labpro.model.user.AdminUser; // -> IMPORT BARU
-import com.labpro.model.user.User;      // -> IMPORT BARU
-import com.labpro.repository.UserRepository; // -> IMPORT BARU
-import com.labpro.util.UserSession;          // -> IMPORT BARU
+import com.labpro.model.entity.Courier;
+import com.labpro.model.user.AdminUser;
+import com.labpro.model.user.User; 
+import com.labpro.repository.CourierRepository;
+import com.labpro.repository.UserRepository;
+import com.labpro.util.UserSession;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -29,13 +32,14 @@ public class LoginViewController implements Initializable {
     @FXML private Button loginBtn;
     @FXML private Label errorLabel;
 
-    // Ganti CourierRepository menjadi UserRepository yang lebih umum
     private UserRepository userRepository;
+    private CourierRepository courierRepository;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Kita sekarang mengambil UserRepository
         this.userRepository = (UserRepository) DataStore.getInstance().getRepository(User.class);
+        this.courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class); 
         
         if (this.userRepository == null) {
             System.err.println("FATAL: UserRepository tidak dapat diinisialisasi.");
@@ -78,8 +82,21 @@ public class LoginViewController implements Initializable {
                 // Jika Admin, navigasi ke halaman manajemen pengiriman
                 navigateTo("/fxml/shipment/ShipmentManagementView.fxml", "OWO - Shipment Management");
             } else {
-                // Jika Courier, navigasi ke dashboard courier
-                navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
+                Optional<Courier> courierOpt = courierRepository.findAll().stream()
+                        .filter(c -> loggedInUser.getId().equals(c.getUserId()))
+                        .findFirst();
+
+                if (courierOpt.isPresent()) {
+                    // Simpan objek Courier ke AppSession
+                    AppSession.setCurrentCourier(courierOpt.get());
+                    System.out.println("Profil Kurir ditemukan dan disimpan ke sesi: " + courierOpt.get().getName());
+                    navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
+                } else {
+                    // Ini adalah kasus anomali, di mana ada user kurir tapi tidak ada profil kurirnya.
+                    errorLabel.setText("Error: Profil kurir tidak ditemukan.");
+                    System.err.println("Login Gagal: User " + username + " adalah kurir tetapi tidak memiliki data profil di couriers.json.");
+                    AppSession.clearSession(); // Bersihkan sesi karena login tidak lengkap
+                }
             }
 
         } else {
