@@ -30,7 +30,6 @@ public class ParcelRepository extends BaseRepository<Parcel>{
     }
 
     public List<Parcel> findByStatus(ParcelStatus status) {
-        assert status != null : "ID cannot be null";
         List<Parcel> parcelsByStatus = new ArrayList<>();
         for (Parcel parcel : entities) {
             if (parcel.getStatus() == status) {
@@ -41,8 +40,6 @@ public class ParcelRepository extends BaseRepository<Parcel>{
     }
 
     public List<Parcel> findByShipment(Shipment shipment) {
-        assert shipment != null : "Shipment cannot be null";
-        assert shipment instanceof Shipment : "Shipment must be an instance of Shipment";
         List<Parcel> parcelsByShipment = new ArrayList<>();
         for (Parcel parcel : entities) {
             if (parcel.getAssociatedShipment() != null && parcel.getAssociatedShipment().equals(shipment)) {
@@ -53,7 +50,6 @@ public class ParcelRepository extends BaseRepository<Parcel>{
     }
 
     public List<Parcel> findByItemType(String itemType) {
-        assert itemType != null : "Item type cannot be null";
         List<Parcel> parcelsByItemType = new ArrayList<>();
         for (Parcel parcel : entities) {
             if (parcel.getItemType().equalsIgnoreCase(itemType)) {
