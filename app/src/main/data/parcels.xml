@@ -47,4 +47,16 @@
     <status>REGISTERED</status>
     <shipmentId/>
   </item>
+  <item>
+    <id>PC000005</id>
+    <dimensions>
+      <length>12.0</length>
+      <width>12.0</width>
+      <height>12.0</height>
+    </dimensions>
+    <weight>12.0</weight>
+    <itemType>COKLAT</itemType>
+    <status>REGISTERED</status>
+    <shipmentId>SH000008</shipmentId>
+  </item>
 </ArrayList>

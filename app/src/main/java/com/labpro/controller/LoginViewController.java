@@ -121,7 +121,8 @@ public class LoginViewController implements Initializable {
             Stage stage = (Stage) loginBtn.getScene().getWindow();
             stage.setScene(new Scene(mainViewRoot));
             stage.setTitle(title);
-            stage.setMaximized(true);
+            // stage.setMaximized(true);
+            stage.setFullScreen(true);
 
         } catch (IOException e) {
             e.printStackTrace();

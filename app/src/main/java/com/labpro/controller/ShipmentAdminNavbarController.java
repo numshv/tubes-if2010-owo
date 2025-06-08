@@ -105,7 +105,8 @@ public class ShipmentAdminNavbarController implements Initializable {
             // Switch the scene ONCE, but stay in the same stage for future view changes
             Stage stage = (Stage) manajemenPengirimanBtn.getScene().getWindow();
             stage.setScene(new Scene(mainViewRoot));
-            stage.setMaximized(true);
+            // stage.setMaximized(true);
+            stage.setFullScreen(true);
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -138,7 +139,8 @@ public class ShipmentAdminNavbarController implements Initializable {
             // Switch the scene ONCE, but stay in the same stage for future view changes
             Stage stage = (Stage) manajemenPengirimanBtn.getScene().getWindow();
             stage.setScene(new Scene(mainViewRoot));
-            stage.setMaximized(true);
+            // stage.setMaximized(true);
+            stage.setFullScreen(true);
             System.out.println("clicked kurir");
 
         } catch (IOException e) {
@@ -169,7 +171,8 @@ public class ShipmentAdminNavbarController implements Initializable {
             // Switch the scene ONCE, but stay in the same stage for future view changes
             Stage stage = (Stage) manajemenPengirimanBtn.getScene().getWindow();
             stage.setScene(new Scene(mainViewRoot));
-            stage.setMaximized(true);
+            // stage.setMaximized(true);
+            stage.setFullScreen(true);
 
         } catch (IOException e) {
             e.printStackTrace();

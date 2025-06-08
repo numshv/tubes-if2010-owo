@@ -30,7 +30,8 @@ public class SimpleLoginViewController {
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("OWO - Courier Dashboard");
-            stage.setMaximized(true);
+            // stage.setMaximized(true);
+            stage.setFullScreen(true);
         } catch (IOException e) {
             e.printStackTrace();
             System.err.println("Gagal memuat CourierDashboardView.fxml");
