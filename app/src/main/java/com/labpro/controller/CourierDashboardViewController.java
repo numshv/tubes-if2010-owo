@@ -108,6 +108,7 @@ public class CourierDashboardViewController implements Initializable {
     }
 
     private void loadData() {
+        masterData.clear();
         ShipmentRepository shipmentRepo = (ShipmentRepository) DataStore.getInstance().getRepository(Shipment.class);
         Courier loggedInCourier = AppSession.getCurrentCourier();
 
@@ -131,6 +132,7 @@ public class CourierDashboardViewController implements Initializable {
         // Predikat filter akan otomatis diterapkan kembali oleh FilteredList
         // Cukup perbarui paginasi untuk menyesuaikan dengan data yang mungkin berubah jumlahnya.
         setupPagination();
+        shipmentTable.refresh(); 
     }
 
     /**
