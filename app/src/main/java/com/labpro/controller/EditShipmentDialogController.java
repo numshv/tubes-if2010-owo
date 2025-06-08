@@ -163,7 +163,7 @@ public class EditShipmentDialogController implements Initializable {
             boolean confirmed = showConfirmationModal(
                     "Konfirmasi Perubahan",
                     "Anda yakin ingin menyimpan perubahan pada shipment ini?",
-                    "/assets/icons/edit_icon.png" // Replace with appropriate icon path
+                    "/assets/edit_confirm_icon.png" // Replace with appropriate icon path
             );
 
             if (confirmed) {

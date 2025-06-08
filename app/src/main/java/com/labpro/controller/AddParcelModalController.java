@@ -56,7 +56,7 @@ public class AddParcelModalController {
             String newText = change.getControlNewText();
             // Regex untuk angka (opsional negatif, opsional desimal)
             // Jika Anda hanya ingin angka positif, hilangkan "-?"
-            if (newText.matches("-?([0-9]*[.])?[0-9]*") || newText.isEmpty()) {
+            if (newText.matches("[0-9]*\\.?[0-9]*") || newText.isEmpty()) {
                 return change;
             }
             return null; // Tolak perubahan jika tidak sesuai format
@@ -86,59 +86,46 @@ public class AddParcelModalController {
         String tinggiStr = tinggiField.getText().trim();
         String beratStr = beratField.getText().trim();
 
-        // Validasi dasar agar field tidak kosong (bisa ditambahkan alert yang lebih baik)
+        // --- VALIDASI DIMULAI DI SINI ---
+
+        // 1. Validasi bahwa semua field tidak boleh kosong
         if (tipe.isEmpty() || panjangStr.isEmpty() || lebarStr.isEmpty() || tinggiStr.isEmpty() || beratStr.isEmpty()) {
-            System.out.println("Semua field harus diisi!"); // Ganti dengan Alert jika perlu
-            // Contoh Alert sederhana (opsional):
-            // Alert alert = new Alert(Alert.AlertType.WARNING, "Semua field harus diisi.", ButtonType.OK);
-            // alert.setHeaderText(null);
-            // alert.setTitle("Input Tidak Lengkap");
-            // alert.showAndWait();
-            return;
+            showAlert(Alert.AlertType.WARNING, "Input Tidak Lengkap", "Semua field wajib diisi.");
+            return; // Hentikan eksekusi jika ada field yang kosong
         }
 
         try {
-            // Parsing ke double (atau tipe data yang sesuai)
+            // Parsing string ke double
             double panjang = Double.parseDouble(panjangStr);
             double lebar = Double.parseDouble(lebarStr);
             double tinggi = Double.parseDouble(tinggiStr);
             double berat = Double.parseDouble(beratStr);
 
-            // Validasi tambahan (misal, angka harus positif)
+            // 2. Validasi bahwa angka harus bernilai positif (lebih besar dari nol)
             if (panjang <= 0 || lebar <= 0 || tinggi <= 0 || berat <= 0) {
-                 System.out.println("Dimensi dan berat harus bernilai positif!"); // Ganti dengan Alert
-                 // Alert alert = new Alert(Alert.AlertType.WARNING, "Dimensi dan berat harus bernilai positif.", ButtonType.OK);
-                 // alert.setHeaderText(null);
-                 // alert.setTitle("Input Tidak Valid");
-                 // alert.showAndWait();
-                 return;
+                showAlert(Alert.AlertType.WARNING, "Input Tidak Valid", "Dimensi dan berat harus bernilai lebih dari nol.");
+                return; // Hentikan eksekusi jika ada nilai yang tidak valid
             }
 
+            // --- VALIDASI SELESAI ---
 
             // Menampilkan modal konfirmasi
             boolean confirmed = showConfirmationModal(
-                "Konfirmasi Tambah Parsel",
-                "Are you sure about this action?\n\n\n\n",
-                "/assets/icons/add_plus_icon_green.png" // Pastikan path ikon ini benar
+                    "Konfirmasi Tambah Parsel",
+                    "Apakah Anda yakin dengan data yang dimasukkan?",
+                    "/assets/icons/add_plus_icon_green.png"
             );
 
             if (confirmed) {
                 ParcelDTO newParcelDTO = new ParcelDTO(panjang, lebar, tinggi, berat, tipe);
-                
+
                 try {
-                    // Call the business logic controller
                     parcelController.createParcel(newParcelDTO);
-                    
-                    // Set flag to true on success, so the calling view knows to refresh
-                    this.parcelAddedSuccessfully = true; 
-                    
+                    this.parcelAddedSuccessfully = true;
                     showAlert(Alert.AlertType.INFORMATION, "Sukses", "Parcel baru berhasil dibuat dan disimpan.");
-                    
-                    // Close the "Add New Parcel" modal
-                    closeModal(event); 
+                    closeModal(event);
 
                 } catch (LogisticsException e) {
-                    // Handle exceptions from the controller (e.g., validation failed)
                     showAlert(Alert.AlertType.ERROR, "Gagal Membuat Parcel", e.getUserMessage());
                     e.printStackTrace();
                 }
@@ -147,15 +134,10 @@ public class AddParcelModalController {
             }
 
         } catch (NumberFormatException e) {
-            System.out.println("Input dimensi dan berat harus berupa angka yang valid!"); // Ganti dengan Alert
-            // Alert alert = new Alert(Alert.AlertType.ERROR, "Input dimensi dan berat harus berupa angka yang valid.", ButtonType.OK);
-            // alert.setHeaderText(null);
-            // alert.setTitle("Format Angka Salah");
-            // alert.showAndWait();
+            showAlert(Alert.AlertType.ERROR, "Format Angka Salah", "Input untuk panjang, lebar, tinggi, dan berat harus berupa angka yang valid.");
         } catch (IOException e) {
             e.printStackTrace();
             System.err.println("Gagal memuat modal konfirmasi: " + e.getMessage());
-            // Tampilkan alert ke pengguna jika gagal load FXML konfirmasi
         }
     }
 

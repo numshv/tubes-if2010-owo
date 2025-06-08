@@ -363,7 +363,7 @@ public class ShipmentManagementController implements Initializable {
                 deleteBtn.setOnAction(event -> {
                     Shipment shipment = getTableRow().getItem();
                     if (shipment != null) {
-                        handleDeleteShipment(shipment);
+                        handleDeleteShipment(shipment, event);
                     }
                 });
             }
@@ -389,31 +389,55 @@ public class ShipmentManagementController implements Initializable {
         });
     }
 
-    private void handleDeleteShipment(Shipment shipment) {
+    private void handleDeleteShipment(Shipment shipment, ActionEvent event) {
         if (shipment.getStatus() != ShipmentStatus.WAITING_CONFIRMATION) {
             Alert infoAlert = new Alert(Alert.AlertType.INFORMATION);
             infoAlert.setTitle("Aksi Tidak Diizinkan");
             infoAlert.setHeaderText(null);
             infoAlert.setContentText("Pengiriman dengan status '" + shipment.getStatus().getDisplayName() + "' tidak dapat dihapus.");
             infoAlert.showAndWait();
-            return; // Hentikan proses
+            return;
         }
 
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Konfirmasi Penghapusan");
-        alert.setHeaderText("Hapus Pengiriman dengan No. Resi: " + shipment.getNoResi());
-        alert.setContentText("Apakah Anda yakin ingin menghapus pengiriman ini secara permanen? Aksi ini tidak dapat dibatalkan.");
+        Node backgroundNode = overlayContainer.getScene().getRoot();
 
-        alert.showAndWait().ifPresent(response -> {
-            if (response == ButtonType.OK) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/confirmation/DeleteConfirmationModal.fxml"));
+            Parent modalRoot = loader.load();
+
+            DeleteConfirmationModalController deleteConfirmController = loader.getController();
+
+            deleteConfirmController.setDialogData(String.valueOf(shipment.getNoResi()));
+
+            Stage modalStage = new Stage();
+            modalStage.initModality(Modality.APPLICATION_MODAL);
+            Node sourceNode = (Node) event.getSource();
+            modalStage.initOwner(sourceNode.getScene().getWindow());
+            modalStage.initStyle(StageStyle.TRANSPARENT);
+
+            Scene modalScene = new Scene(modalRoot);
+            modalScene.setFill(null);
+            modalStage.setScene(modalScene);
+
+            deleteConfirmController.setStage(modalStage);
+
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(new GaussianBlur(10));
+            }
+            modalStage.showAndWait();
+
+            if (deleteConfirmController.isConfirmed()) {
                 try {
                     shipmentController.deleteShipment(shipment.getId());
-                    loadAndDisplayData();
+
                     Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
                     successAlert.setTitle("Sukses");
                     successAlert.setHeaderText(null);
                     successAlert.setContentText("Pengiriman dengan No. Resi " + shipment.getNoResi() + " berhasil dihapus.");
                     successAlert.showAndWait();
+
+                    loadAndDisplayData();
+
                 } catch (Exception e) {
                     Alert errorAlert = new Alert(Alert.AlertType.ERROR);
                     errorAlert.setTitle("Gagal Menghapus");
@@ -423,7 +447,19 @@ public class ShipmentManagementController implements Initializable {
                     e.printStackTrace();
                 }
             }
-        });
+
+        } catch (IOException e) {
+            System.err.println("Error loading delete confirmation dialog: " + e.getMessage());
+            Alert errorAlert = new Alert(Alert.AlertType.ERROR);
+            errorAlert.setTitle("Error UI");
+            errorAlert.setContentText("Gagal memuat dialog konfirmasi hapus.");
+            errorAlert.showAndWait();
+            e.printStackTrace();
+        } finally {
+            if (backgroundNode != null) {
+                backgroundNode.setEffect(null);
+            }
+        }
     }
 
     private void setupTableProperties() {
