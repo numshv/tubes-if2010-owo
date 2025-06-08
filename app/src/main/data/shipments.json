@@ -5,11 +5,12 @@
   "type" : "DOMESTIC",
   "status" : "WAITING_COURIER",
   "createdDate" : "2025-05-20T10:00:00",
-  "updatedDate" : "2025-06-08T18:06:35.9548988",
+  "updatedDate" : "2025-06-08T21:35:35.155819",
   "senderName" : "Toko Buku ABC",
   "senderPhone" : "081234567890",
   "recipientName" : "Andi Pratama",
   "recipientPhone" : "081122334455",
+  "statusLogs" : [ ],
   "provinceCode" : "JKT",
   "courierId" : "CR0002"
 }, {
@@ -19,11 +20,12 @@
   "type" : "DOMESTIC",
   "status" : "ARRIVED",
   "createdDate" : "2025-05-21T09:30:00",
-  "updatedDate" : "2025-06-08T18:06:35.9548988",
+  "updatedDate" : "2025-06-08T21:35:35.155819",
   "senderName" : "Elektronik Jaya",
   "senderPhone" : "089876543210",
   "recipientName" : "Maria Garcia",
   "recipientPhone" : "087654321098",
+  "statusLogs" : [ ],
   "provinceCode" : "JKT",
   "courierId" : "CR0001"
 }, {
@@ -33,11 +35,12 @@
   "type" : "DOMESTIC",
   "status" : "ARRIVED",
   "createdDate" : "2025-05-19T15:00:00",
-  "updatedDate" : "2025-06-08T18:06:35.9548988",
+  "updatedDate" : "2025-06-08T21:35:35.155819",
   "senderName" : "Fashionista Store",
   "senderPhone" : "085566778899",
   "recipientName" : "David Chen",
   "recipientPhone" : "083344556677",
+  "statusLogs" : [ ],
   "provinceCode" : "JKT",
   "courierId" : "CR0001"
 }, {
@@ -47,11 +50,12 @@
   "type" : "DOMESTIC",
   "status" : "FAILED",
   "createdDate" : "2025-05-22T11:00:00",
-  "updatedDate" : "2025-06-08T18:06:26.186334",
+  "updatedDate" : "2025-06-08T21:35:35.1568178",
   "senderName" : "Perlengkapan Olahraga",
   "senderPhone" : "082299887766",
   "recipientName" : "Kevin Sanjaya",
   "recipientPhone" : "081234567890",
+  "statusLogs" : [ ],
   "provinceCode" : "JKT"
 }, {
   "id" : "SH000005",
@@ -60,11 +64,12 @@
   "type" : "DOMESTIC",
   "status" : "WAITING_CONFIRMATION",
   "createdDate" : "2025-06-08T09:56:20.5683319",
-  "updatedDate" : "2025-06-08T18:06:35.9548988",
+  "updatedDate" : "2025-06-08T21:35:35.1568178",
   "senderName" : "NNNN",
   "senderPhone" : "1234567890",
   "recipientName" : "NNNNNNN",
   "recipientPhone" : "12345678909",
+  "statusLogs" : [ ],
   "provinceCode" : "JKT",
   "courierId" : "CR0001"
 }, {
@@ -74,11 +79,12 @@
   "type" : "DOMESTIC",
   "status" : "WAITING_CONFIRMATION",
   "createdDate" : "2025-06-08T10:57:23.2702823",
-  "updatedDate" : "2025-06-08T18:06:26.1873348",
+  "updatedDate" : "2025-06-08T21:35:35.1568178",
   "senderName" : "JJJJJJJJJJJ",
   "senderPhone" : "1234567890",
   "recipientName" : "JJJJJJJJJ",
   "recipientPhone" : "1234567890",
+  "statusLogs" : [ ],
   "provinceCode" : "JKR"
 }, {
   "id" : "SH000007",
@@ -87,11 +93,12 @@
   "type" : "DOMESTIC",
   "status" : "WAITING_CONFIRMATION",
   "createdDate" : "2025-06-08T10:58:06.3957087",
-  "updatedDate" : "2025-06-08T18:06:35.9548988",
+  "updatedDate" : "2025-06-08T21:35:35.1578177",
   "senderName" : "FGH",
   "senderPhone" : "1234567890",
   "recipientName" : "GHJ",
   "recipientPhone" : "1234567890",
+  "statusLogs" : [ ],
   "provinceCode" : "AAA",
   "courierId" : "CR0002"
 } ]
