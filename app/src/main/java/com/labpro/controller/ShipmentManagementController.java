@@ -40,14 +40,7 @@ import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
@@ -75,6 +68,7 @@ public class ShipmentManagementController implements Initializable {
     @FXML private TableColumn<Shipment, String> tglKirimColumn;
     @FXML private TableColumn<Shipment, String> tglDiperbaruiColumn;
     @FXML private TableColumn<Shipment, Void> moreInfoColumn;
+    @FXML private TableColumn<Shipment, Void> deleteColumn;
     @FXML private TableColumn<Shipment, Void> parcelsColumn;
     @FXML private VBox navbar;
 
@@ -355,6 +349,79 @@ public class ShipmentManagementController implements Initializable {
                     setGraphic(moreInfoBtn);
                 }
                 setAlignment(Pos.CENTER);
+            }
+        });
+
+        deleteColumn.setCellFactory(param -> new TableCell<Shipment, Void>() {
+            private final ImageView deleteIconView = new ImageView(new Image(getClass().getResourceAsStream("/assets/deleteIcon.png"), 16, 16, true, true));
+            private final Button deleteBtn = new Button("", deleteIconView);
+            {
+                deleteBtn.setStyle("-fx-background-color: transparent; -fx-padding: 4px;");
+                deleteBtn.setCursor(Cursor.HAND);
+                deleteBtn.getStyleClass().add("delete-button");
+
+                deleteBtn.setOnAction(event -> {
+                    Shipment shipment = getTableRow().getItem();
+                    if (shipment != null) {
+                        handleDeleteShipment(shipment);
+                    }
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                    setGraphic(null);
+                } else {
+                    Shipment shipment = getTableRow().getItem();
+
+                    // Cek status pengiriman. Hanya izinkan hapus jika statusnya WAITING_CONFIRMATION.
+                    boolean isDeletable = (shipment.getStatus() == ShipmentStatus.WAITING_CONFIRMATION);
+
+                    // Nonaktifkan tombol jika tidak bisa dihapus
+                    deleteBtn.setDisable(!isDeletable);
+
+                    setGraphic(deleteBtn);
+                }
+                setAlignment(Pos.CENTER);
+            }
+        });
+    }
+
+    private void handleDeleteShipment(Shipment shipment) {
+        if (shipment.getStatus() != ShipmentStatus.WAITING_CONFIRMATION) {
+            Alert infoAlert = new Alert(Alert.AlertType.INFORMATION);
+            infoAlert.setTitle("Aksi Tidak Diizinkan");
+            infoAlert.setHeaderText(null);
+            infoAlert.setContentText("Pengiriman dengan status '" + shipment.getStatus().getDisplayName() + "' tidak dapat dihapus.");
+            infoAlert.showAndWait();
+            return; // Hentikan proses
+        }
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Konfirmasi Penghapusan");
+        alert.setHeaderText("Hapus Pengiriman dengan No. Resi: " + shipment.getNoResi());
+        alert.setContentText("Apakah Anda yakin ingin menghapus pengiriman ini secara permanen? Aksi ini tidak dapat dibatalkan.");
+
+        alert.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                try {
+                    shipmentController.deleteShipment(shipment.getId());
+                    loadAndDisplayData();
+                    Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
+                    successAlert.setTitle("Sukses");
+                    successAlert.setHeaderText(null);
+                    successAlert.setContentText("Pengiriman dengan No. Resi " + shipment.getNoResi() + " berhasil dihapus.");
+                    successAlert.showAndWait();
+                } catch (Exception e) {
+                    Alert errorAlert = new Alert(Alert.AlertType.ERROR);
+                    errorAlert.setTitle("Gagal Menghapus");
+                    errorAlert.setHeaderText("Terjadi kesalahan saat menghapus pengiriman.");
+                    errorAlert.setContentText("Pesan Error: " + e.getMessage());
+                    errorAlert.showAndWait();
+                    e.printStackTrace();
+                }
             }
         });
     }
