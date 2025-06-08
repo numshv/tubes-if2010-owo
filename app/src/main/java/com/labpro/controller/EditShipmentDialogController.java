@@ -17,28 +17,34 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.StringConverter;
+import javafx.util.converter.NumberStringConverter;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 public class EditShipmentDialogController implements Initializable {
-
+    @FXML private HBox internationalFieldsBox;
+    @FXML private TextField taxField;
+    @FXML private Button chooseFileButton;
+    @FXML private Label selectedFileNameLabel;
     @FXML private AnchorPane dialogRoot;
     @FXML private Button closeButton;
     @FXML private ComboBox<Courier> courierComboBox;
@@ -54,7 +60,11 @@ public class EditShipmentDialogController implements Initializable {
 
     private ShipmentDTO editedShipmentDTO;
     private String shipmentId;
+    private Shipment originalShipment;
     private boolean saveClicked = false;
+
+    private File selectedFile; // Untuk menyimpan file yang baru dipilih
+    private String originalFilePath;
 
     // Changed: Use the same structure as AddShipmentDialogController
     private ObservableList<Parcel> availableParcels = FXCollections.observableArrayList();
@@ -64,6 +74,8 @@ public class EditShipmentDialogController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupComboBoxConverters();
+
+        taxField.setTextFormatter(new TextFormatter<>(new NumberStringConverter()));
 
         // Make the dropdown visible and functional like in AddShipmentDialogController
         chooseParcelComboBox.setVisible(true);
@@ -89,6 +101,7 @@ public class EditShipmentDialogController implements Initializable {
     }
 
     public void setShipmentToEdit(Shipment shipment, List<Courier> allCouriers, List<Parcel> allUnassignedParcels) {
+        this.originalShipment = shipment;
         this.shipmentId = shipment.getId();
         dialogTitleLabel.setText("Edit Shipment: " + shipment.getNoResi());
 
@@ -119,6 +132,24 @@ public class EditShipmentDialogController implements Initializable {
         // Setup available parcels dropdown: only unassigned parcels (exclude current shipment parcels)
         this.availableParcels.setAll(allUnassignedParcels);
         chooseParcelComboBox.setItems(this.availableParcels);
+
+        internationalFieldsBox.setVisible(false);
+        internationalFieldsBox.setManaged(false);
+        if (shipment instanceof InternationalShipment) {
+            internationalFieldsBox.setVisible(true);
+            internationalFieldsBox.setManaged(true);
+
+            InternationalShipment iShip = (InternationalShipment) shipment;
+            CustomsInformation customsInfo = iShip.getCustomsInformation();
+            if (customsInfo != null) {
+                taxField.setText(customsInfo.getTaxCode());
+                this.originalFilePath = customsInfo.getTaxDocumentPath();
+                if (this.originalFilePath != null && !this.originalFilePath.isEmpty()) {
+                    File docFile = new File(this.originalFilePath);
+                    selectedFileNameLabel.setText(docFile.getName());
+                }
+            }
+        }
     }
 
     // New method: Same as in AddShipmentDialogController
@@ -163,7 +194,7 @@ public class EditShipmentDialogController implements Initializable {
             boolean confirmed = showConfirmationModal(
                     "Konfirmasi Perubahan",
                     "Anda yakin ingin menyimpan perubahan pada shipment ini?",
-                    "/assets/icons/edit_icon.png" // Replace with appropriate icon path
+                    "/assets/edit_confirm_icon.png" // Replace with appropriate icon path
             );
 
             if (confirmed) {
@@ -189,18 +220,60 @@ public class EditShipmentDialogController implements Initializable {
                 .map(Parcel::getId)
                 .collect(Collectors.toList());
 
-        // Create new DTO. Type & shipment code are not changed, so can be null or taken from original object if needed
+        CustomsInformation customsInfo = null;
+        if (originalShipment instanceof InternationalShipment) {
+            try {
+                String taxValue = taxField.getText();
+                String finalFilePath = this.originalFilePath; // Default ke path asli
+
+                if (this.selectedFile != null) {
+                    finalFilePath = saveFile(this.selectedFile);
+                }
+
+                customsInfo = new CustomsInformation(taxValue, finalFilePath);
+            } catch(IOException e) {
+                showAlert(Alert.AlertType.ERROR, "Error File", "Gagal menyimpan file dokumen baru.");
+                e.printStackTrace();
+                return; // Hentikan proses jika file gagal disimpan
+            }
+        }
+
         this.editedShipmentDTO = new ShipmentDTO(
                 destination,
-                null, // Type is not changed in this edit form
+                originalShipment.getType(), // Kirim tipe asli
                 senderName,
                 senderPhone,
                 recipientName,
                 recipientPhone,
                 selectedParcelIds,
-                null, // shipmentCode is not changed
-                selectedCourier.getId()
+                null, // Kode pengiriman (negara/provinsi) tidak diubah di form ini
+                selectedCourier != null ? selectedCourier.getId() : null,
+                customsInfo // Masukkan objek customsInfo
         );
+    }
+
+    @FXML
+    private void handleChooseFile() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Pilih Dokumen PDF Baru");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF Files", "*.pdf"));
+        File file = fileChooser.showOpenDialog(chooseFileButton.getScene().getWindow());
+        if (file != null) {
+            this.selectedFile = file; // Simpan file yang baru dipilih
+            selectedFileNameLabel.setText(file.getName());
+        }
+    }
+
+    private String saveFile(File file) throws IOException {
+        if (file == null) return null;
+        Path destinationFolder = Paths.get("src/main/resources/files");
+        if (!Files.exists(destinationFolder)) {
+            Files.createDirectories(destinationFolder);
+        }
+        String fileName = System.currentTimeMillis() + "_" + file.getName();
+        Path destinationPath = destinationFolder.resolve(fileName);
+        Files.copy(file.toPath(), destinationPath, StandardCopyOption.REPLACE_EXISTING);
+        return destinationPath.toString();
     }
 
     public ShipmentDTO getEditedShipmentDTO() {
@@ -222,6 +295,12 @@ public class EditShipmentDialogController implements Initializable {
 
             showAlert(Alert.AlertType.WARNING, "Form Tidak Lengkap", "Semua field data pengiriman, kurir, dan minimal satu parcel harus diisi.");
             return false;
+        }
+        if (internationalFieldsBox.isVisible()) {
+            if (taxField.getText().trim().isEmpty()) {
+                showAlert(Alert.AlertType.WARNING, "Input Tidak Valid", "Pajak harus diisi untuk pengiriman internasional.");
+                return false;
+            }
         }
         return true;
     }
