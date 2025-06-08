@@ -9,7 +9,7 @@ import com.labpro.model.entity.Courier; // Ditambahkan untuk findActive alternat
 public class CourierRepository extends BaseRepository<Courier> {
 
     public CourierRepository() {
-        super(); // Ini akan memanggil konstruktor BaseRepository() yang membuat ArrayList kosong
+        super();
     }
 
     public CourierRepository(List<Courier> entities) {

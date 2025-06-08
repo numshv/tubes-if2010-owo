@@ -1,6 +1,6 @@
 # 🚚 OWO
 
-Aplikasi manajemen logistik sederhana yang ditulis dalam bahasa pemrograman Java dengan memanfaatkan konsep-konsep Pemrograman Berorientasi Objek. 
+OWO Logistics adalah aplikasi manajemen logistik yang memungkinkan pengelolalan pengiriman dan pelacakan parsel oleh kurir. Aplikasi ini dirancang untuk memberikan kemudahan dalam mengelola pengiriman secara real-time dan  efisien. Aplikasi ditulis dalam bahasa pemrograman Java dan memanfaatkan JavaFX untuk GUI yang interaktif, serta mendukung instalasi plugin untuk fungsionalitas tambahan dari aplikasi.
 
 ---
 
@@ -131,7 +131,7 @@ java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -jar ta
    export PATH_TO_FX="$PWD/javafx-sdk-21.0.2/lib"
 
    <!-- Jalankan aplikasi dengan tambahan flag berikut -->
-   java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -Dprism.order=sw -jar target/courier-app-1.0-SNAPSHOT.jar
+   java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -Dprism.order=sw -jar target/owo-logistics-1.0.jar
    ```
 
 ## 🧩 Struktur Program
