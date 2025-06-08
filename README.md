@@ -1,7 +1,50 @@
 # 🚚 OWO
 
-Aplikasi manajemen logistik sederhana yang ditulis dalam bahasa pemrograman Java dengan memanfaatkan konsep-konsep Pemrograman Berorientasi Objek. 
+<img src="https://github.com/user-attachments/assets/0b08e85a-90ee-4c2d-bb57-2927d73f27bf" alt="Screen" width="300">
+
+OWO Logistics adalah aplikasi manajemen logistik yang memungkinkan pengelolalan pengiriman dan pelacakan parsel oleh kurir. Aplikasi ini dirancang untuk memberikan kemudahan dalam mengelola pengiriman secara real-time dan  efisien. Aplikasi ditulis dalam bahasa pemrograman Java dan memanfaatkan JavaFX untuk GUI yang interaktif, serta mendukung instalasi plugin untuk fungsionalitas tambahan dari aplikasi.
+
 ---
+
+## 👨‍💻 Authors
+
+<div align="center">
+  <table>
+    <tr>
+      <th>NIM</th>
+      <th>Nama</th>
+      <th>Github</th>
+    </tr>
+    <tr>
+      <td>13523035</td>
+      <td>M. Rayhan Farrukh</td>
+      <td><a href="https://github.com/grwna">grwna</a></td>
+    </tr>
+    <tr>
+      <td>13523058</td>
+      <td>Noumisyifa Nabila Nareswari</td>
+      <td><a href="https://github.com/numshv">numshv</a></td>
+    </tr>
+    <tr>
+      <td>13523096</td>
+      <td>Muhammad Edo Raduputu Aprima</td>
+      <td><a href="https://github.com/poetoeee">poetoeee</a></td>
+    </tr>
+    <tr>
+      <td>13523106</td>
+      <td>Athian Nugraha Muarajuang</td>
+      <td><a href="https://github.com/Starath">Starath</a></td>
+    </tr>
+    <tr>
+      <td>13523117</td>
+      <td>Ferdin Arsenarendra Purtadi</td>
+      <td><a href="https://github.com/Ferdin-Arsenic">Ferdin-Arsenic</a></td>
+    </tr>
+  </table>
+</div>
+
+</body>
+</html>
 
 ## 📚 Daftar Isi
 - [✨ Fitur](#-fitur)
@@ -90,7 +133,7 @@ java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -jar ta
    export PATH_TO_FX="$PWD/javafx-sdk-21.0.2/lib"
 
    <!-- Jalankan aplikasi dengan tambahan flag berikut -->
-   java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -Dprism.order=sw -jar target/courier-app-1.0-SNAPSHOT.jar
+   java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -Dprism.order=sw -jar target/owo-logistics-1.0.jar
    ```
 
 ## 🧩 Struktur Program
@@ -169,8 +212,15 @@ java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -jar ta
         │   │       │   ├── plugin
         │   │       │   ├── shipping
         │   │       │   └── threading
-        │   │       └── util
-        │   │       
+        │   │       ├── util
+        │   │       └── view
+        │   │           ├── auth
+        │   │           ├── base
+        │   │           ├── courier
+        │   │           ├── main
+        │   │           ├── parcel
+        │   │           ├── settings
+        │   │           └── shipment
         │   ├── css
         │   └── fxml
         │       ├── auth
