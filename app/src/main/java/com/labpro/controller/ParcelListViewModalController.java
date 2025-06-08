@@ -4,6 +4,7 @@ import java.net.URL; // Gunakan model Parcel yang sudah ada
 import java.util.List;
 import java.util.ResourceBundle;
 
+import com.labpro.model.entity.Dimension3D;
 import com.labpro.model.entity.Parcel;
 
 import javafx.collections.FXCollections;
@@ -46,11 +47,18 @@ public class ParcelListViewModalController implements Initializable {
 
     private void setupTableColumns() {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
-        dimensiColumn.setCellValueFactory(new PropertyValueFactory<>("dimensi"));
-        beratColumn.setCellValueFactory(new PropertyValueFactory<>("berat"));
-        jenisBarangColumn.setCellValueFactory(new PropertyValueFactory<>("jenisBarang"));
+        dimensiColumn.setCellValueFactory(cellData -> {
+            Dimension3D dim = cellData.getValue().getDimensions(); // Asumsi nama methodnya getDimension()
+            if (dim != null) {
+                String formattedDim = String.format("%.1f x %.1f x %.1f", dim.getLength(), dim.getWidth(), dim.getHeight());
+                return new javafx.beans.property.SimpleStringProperty(formattedDim);
+            }
+            return new javafx.beans.property.SimpleStringProperty("");
+        });
 
-        // Atur alignment untuk semua kolom agar ke tengah
+        beratColumn.setCellValueFactory(new PropertyValueFactory<>("weight")); // Sesuaikan "weight" jika nama field/getter berbeda
+        jenisBarangColumn.setCellValueFactory(new PropertyValueFactory<>("itemType")); // Sesuaikan "itemType" jika nama field/getter berbeda
+
         idColumn.setCellFactory(column -> createCenterAlignedCell());
         dimensiColumn.setCellFactory(column -> createCenterAlignedCell());
         beratColumn.setCellFactory(column -> createCenterAlignedCell());

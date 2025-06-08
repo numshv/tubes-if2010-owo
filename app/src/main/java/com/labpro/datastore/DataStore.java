@@ -92,17 +92,6 @@ public class DataStore {
             }
         }
 
-        List<Shipment> allShipments = shipmentRepo.findAll();
-        for (Shipment shipment : allShipments) {
-            shipment.initializeObject();
-            Courier assignedCourier = shipment.getAssignedCourier();
-
-            if (assignedCourier != null) {
-                assignedCourier.addShipment(shipment);
-            }
-        }
-
-
         System.out.println("Object relationships built successfully.");
     }
 
