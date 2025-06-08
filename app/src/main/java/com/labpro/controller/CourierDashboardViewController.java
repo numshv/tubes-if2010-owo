@@ -8,7 +8,11 @@ import java.util.ResourceBundle;
 
 import com.labpro.AppSession;
 import com.labpro.datastore.DataStore;
-import com.labpro.model.entity.*;
+import com.labpro.model.entity.Courier;
+import com.labpro.model.entity.Dimension3D;
+import com.labpro.model.entity.Parcel;
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.entity.ShipmentRow;
 import com.labpro.repository.ShipmentRepository;
 import com.labpro.service.threading.Clock;
 
@@ -29,11 +33,11 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import  javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
-import  javafx.scene.image.ImageView;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
@@ -75,7 +79,7 @@ public class CourierDashboardViewController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         setupClock();
         
-//        loadData();
+        loadData();
 
         // 1. Bungkus masterData dengan FilteredList. Awalnya, tampilkan semua (p -> true).
         filteredData = new FilteredList<>(masterData, p -> true);
@@ -112,8 +116,6 @@ public class CourierDashboardViewController implements Initializable {
                 ));
             }
         }
-        setupFilter();
-        setupPagination();
     }
     
     /**

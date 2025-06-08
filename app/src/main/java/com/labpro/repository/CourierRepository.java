@@ -63,4 +63,13 @@ public class CourierRepository extends BaseRepository<Courier> {
                 .filter(courier -> courier.getUser() != null && username.equalsIgnoreCase(courier.getUser().getUsername()))
                 .findFirst();
     }
+
+    public Optional<Courier> findByUserId(String userId) {
+        if (userId == null || userId.trim().isEmpty()) {
+            return Optional.empty();
+        }
+        return this.entities.stream()
+                .filter(courier -> userId.equals(courier.getUserId()))
+                .findFirst();
+    }
 }

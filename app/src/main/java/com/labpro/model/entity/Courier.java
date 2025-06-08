@@ -34,6 +34,7 @@ public class Courier implements Model, SoftDeletable {
     private boolean isActive;
 
     private String userId;
+
     @JsonIgnore
     private User user;
     @JsonIgnore

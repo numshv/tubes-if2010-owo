@@ -17,6 +17,9 @@ import com.labpro.exception.ParcelException; // Import base exception
 import com.labpro.exception.ShipmentException;
 import com.labpro.model.enums.ParcelStatus;
 import com.labpro.model.enums.ShipmentType;
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.entity.Parcel;
+
 
 class DummyShipmentForParcelTest extends Shipment { // Rename for clarity
     public DummyShipmentForParcelTest(String destination, String senderName, String senderPhone, String recipientName, String recipientPhone, ShipmentType type) throws ShipmentException {
@@ -24,12 +27,6 @@ class DummyShipmentForParcelTest extends Shipment { // Rename for clarity
         this.setType(type);
         this.parcels = new ArrayList<>(); 
         this.statusLogs = new ArrayList<>();
-    }
-
-    @Override
-    public void initializeObject() {
-        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
-        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
     }
 }
 

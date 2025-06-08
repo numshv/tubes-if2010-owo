@@ -1,9 +1,11 @@
 package com.labpro.controller;
 
-import java.io.IOException;
+import java.io.IOException; // -> IMPORT UserSession
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
+
+import com.labpro.util.UserSession;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -39,13 +41,14 @@ public class SettingsViewController implements Initializable {
             analyticsView = analyticsLoader.load();
             analyticsViewController = analyticsLoader.getController();
             System.out.println("SettingsViewController: Analytics view and controller loaded.");
+            
             FXMLLoader pluginsLoader = new FXMLLoader(getClass().getResource("/fxml/settings/PluginsView.fxml"));
             pluginsView = pluginsLoader.load();
             PluginsViewController pluginsController = pluginsLoader.getController();
             
             System.out.println("SettingsViewController: Mengirim referensi 'this' ke PluginsViewController.");
             pluginsController.setSettingsViewController(this); // Panggilan ini sekarang aman
-           
+            
         } catch (IOException e) {
             e.printStackTrace();
             System.err.println("Gagal memuat sub-halaman settings: " + e.getMessage());
@@ -53,15 +56,33 @@ public class SettingsViewController implements Initializable {
             return;
         }
 
-        if (userProfileView != null) {
-            contentArea.getChildren().setAll(userProfileView);
-            setActiveButton(userProfileBtn);
+        // --- KODE GABUNGAN DIMULAI DI SINI ---
+        
+        // Periksa peran pengguna untuk mengatur tampilan awal dan visibilitas tombol
+        if (UserSession.getInstance().isAdmin()) {
+            // Jika admin: sembunyikan tombol User Profile
+            userProfileBtn.setVisible(false);
+            userProfileBtn.setManaged(false);
+
+            // dan tampilkan halaman "Plugins" sebagai default
+            if (pluginsView != null) {
+                contentArea.getChildren().setAll(pluginsView);
+                setActiveButton(pluginsBtn);
+            }
+        } else {
+            // Jika bukan admin (courier): tampilkan halaman "User Profile" sebagai default
+            if (userProfileView != null) {
+                contentArea.getChildren().setAll(userProfileView);
+                setActiveButton(userProfileBtn);
+            }
         }
+        
+        // --- KODE GABUNGAN BERAKHIR DI SINI ---
+
         System.out.println("--- SettingsViewController: initialize() FINISH ---");
     }
 
     public void updateAnalyticsMenu(List<String> activePlugins) {
-        // JEJAK 4: Memastikan metode ini terpanggil
         System.out.println("SettingsViewController: updateAnalyticsMenu() dipanggil dengan " + (activePlugins != null ? activePlugins.size() : "null") + " plugin.");
 
         if (navMenuContainer == null) {
@@ -74,7 +95,7 @@ public class SettingsViewController implements Initializable {
             analyticsBtn = new Button("Analytics");
             analyticsBtn.getStyleClass().add("nav-button");
             analyticsBtn.setPrefWidth(200);
-            analyticsBtn.setOnAction(this::handleAnalyticsClick); // Menggunakan method reference
+            analyticsBtn.setOnAction(this::handleAnalyticsClick);
         }
 
         boolean hasActivePlugins = activePlugins != null && !activePlugins.isEmpty();
@@ -85,6 +106,7 @@ public class SettingsViewController implements Initializable {
             if (!isButtonCurrentlyVisible) {
                 System.out.println("SettingsViewController: Menambahkan tombol Analytics ke UI.");
                 int pluginsBtnIndex = navMenuContainer.getChildren().indexOf(pluginsBtn);
+                // Tambahkan tombol analytics sebelum tombol plugins
                 navMenuContainer.getChildren().add(pluginsBtnIndex, analyticsBtn);
             }
             analyticsViewController.setPlugins(activePlugins);
@@ -127,11 +149,14 @@ public class SettingsViewController implements Initializable {
     }
 
     private void setActiveButton(Button activeButton) {
-        userProfileBtn.getStyleClass().remove("active");
-        pluginsBtn.getStyleClass().remove("active");
-        if (analyticsBtn != null) {
-            analyticsBtn.getStyleClass().remove("active");
+        // Hapus kelas 'active' dari semua tombol navigasi yang mungkin ada
+        if (userProfileBtn != null) userProfileBtn.getStyleClass().remove("active");
+        if (pluginsBtn != null) pluginsBtn.getStyleClass().remove("active");
+        if (analyticsBtn != null) analyticsBtn.getStyleClass().remove("active");
+        
+        // Tambahkan kelas 'active' hanya ke tombol yang diklik
+        if (activeButton != null) {
+            activeButton.getStyleClass().add("active");
         }
-        activeButton.getStyleClass().add("active");
     }
 }

@@ -28,7 +28,7 @@ public class PluginManager {
         // Bersihkan plugin lama sebelum memuat yang baru
         unloadAllPlugins(); 
         
-        File pluginDir = new File("app/plugins");
+        File pluginDir = new File("plugins");
         if (!pluginDir.exists() || !pluginDir.isDirectory()) {
             System.err.println("Direktori 'plugins' tidak ditemukan.");
             return;
@@ -52,7 +52,7 @@ public class PluginManager {
     }
 
     public Plugin loadPlugin(String jarName) throws PluginException {
-        File pluginDir = new File("app/plugins");
+        File pluginDir = new File("plugins");
         if (!pluginDir.exists() || !pluginDir.isDirectory()) {
             System.err.println("Direktori 'plugins' tidak ditemukan.");
         }
