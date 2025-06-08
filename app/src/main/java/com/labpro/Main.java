@@ -1,5 +1,9 @@
 package com.labpro;
 
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.Properties;
+
 import com.labpro.datastore.DataStore;
 import com.labpro.exception.DataStoreException;
 import com.labpro.model.entity.Courier;
@@ -14,7 +18,20 @@ import com.labpro.repository.UserRepository;
 import javafx.application.Application;
 
 public class Main {
+    public static String format;
 
+    public static void loadFormat() {
+        Properties properties = new Properties();
+        try (FileInputStream input = new FileInputStream("src/main/data/settings.properties")) {
+            properties.load(input);
+        } catch (IOException e) {
+            System.err.println("Failed to load application settings.");
+            e.printStackTrace();
+            return;
+        }
+        String format = properties.getProperty("data.store.format", "json");
+        Main.format = format.toLowerCase();
+    }
     /**
      * Metode ini mempersiapkan semua data yang dibutuhkan aplikasi.
      */
@@ -31,8 +48,9 @@ public class Main {
         System.out.println("All repositories registered.");
 
         // Muat data dari file JSON
+        Main.loadFormat();
         try {
-            dataStore.load("json");
+            dataStore.load(Main.format);
             System.out.println("Data successfully loaded from file.");
             initializeIdSequences(dataStore);
         } catch (DataStoreException e) {
