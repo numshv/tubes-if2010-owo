@@ -14,15 +14,18 @@ public class App extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
         // Bagian ini hanya fokus untuk menampilkan UI awal
+        System.out.println("FAAAAAAAAAAAA");
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/LoginView.fxml"));
+        System.out.println("FAAAAAAAAAAAA");
         Parent root = loader.load();
-
+        
+        System.out.println("FAAAAAAAAAAAA");
         Scene scene = new Scene(root, 1280, 720);
         primaryStage.setTitle("OWO");
         primaryStage.setScene(scene);
         primaryStage.setFullScreen(true);
         primaryStage.centerOnScreen();
-        
+        System.out.println("FAAAAAAAAAAAA");
         // --- INI BAGIAN PENTINGNYA ---
         // Menambahkan aksi untuk menyimpan data saat window ditutup
         primaryStage.setOnCloseRequest(event -> {

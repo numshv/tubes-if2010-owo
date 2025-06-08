@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.labpro.datastore.DataStore;
@@ -16,6 +17,7 @@ import com.labpro.model.enums.Gender;
 import com.labpro.model.user.User;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Courier implements Model, SoftDeletable {
 
     private String id;
@@ -30,6 +32,7 @@ public class Courier implements Model, SoftDeletable {
     private boolean isActive;
 
     private String userId;
+
     @JsonIgnore
     private User user;
 
