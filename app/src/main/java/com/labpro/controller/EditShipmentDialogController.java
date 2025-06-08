@@ -13,6 +13,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -55,32 +56,28 @@ public class EditShipmentDialogController implements Initializable {
     private String shipmentId;
     private boolean saveClicked = false;
 
+    // Changed: Use the same structure as AddShipmentDialogController
     private ObservableList<Parcel> availableParcels = FXCollections.observableArrayList();
-    private ObservableList<Parcel> selectedParcelsData = FXCollections.observableArrayList();
+    private ObservableList<Parcel> selectedParcels = FXCollections.observableArrayList(); // Renamed for consistency
     private ObservableList<Courier> availableCouriers = FXCollections.observableArrayList();
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        // ... (Semua kode inisialisasi Anda tetap sama)
         setupComboBoxConverters();
+
+        // Make the dropdown visible and functional like in AddShipmentDialogController
+        chooseParcelComboBox.setVisible(true);
+        chooseParcelComboBox.setManaged(true);
+
+        // Add the same event handler as in AddShipmentDialogController
         chooseParcelComboBox.setOnAction(event -> {
-            Parcel selectedParcel = chooseParcelComboBox.getSelectionModel().getSelectedItem();
-            if (selectedParcel != null && !selectedParcelsData.contains(selectedParcel)) {
-                addParcelToSelectedUI(selectedParcel);
-                selectedParcelsData.add(selectedParcel);
-                availableParcels.remove(selectedParcel);
+            Parcel selected = chooseParcelComboBox.getSelectionModel().getSelectedItem();
+            if (selected != null) {
+                addParcelToSelected(selected);
                 chooseParcelComboBox.getSelectionModel().clearSelection();
+                availableParcels.remove(selected); // Remove from available choices
             }
         });
-        try{
-            DataStore datastore = DataStore.getInstance();
-            CourierRepository courierRepository = (CourierRepository) datastore.getRepository(Courier.class);
-            ParcelRepository parcelRepository = (ParcelRepository) datastore.getRepository(Parcel.class);
-            List<Courier> couriers = courierRepository.findActive();
-            List<Parcel> parcels = parcelRepository.findUnassigned();
-
-            setAvailableData(couriers, parcels);
-        }catch (Exception e){}
     }
 
     public void setAvailableData(List<Courier> couriers, List<Parcel> unassignedParcels) {
@@ -95,38 +92,70 @@ public class EditShipmentDialogController implements Initializable {
         this.shipmentId = shipment.getId();
         dialogTitleLabel.setText("Edit Shipment: " + shipment.getNoResi());
 
-        // Isi semua field form dari objek shipment asli
+        // Fill all form fields from original shipment object
         alamatField.setText(shipment.getDestination());
         namaPengirimField.setText(shipment.getSenderName());
         namaPenerimaField.setText(shipment.getRecipientName());
         nomorPengirimField.setText(shipment.getSenderPhone());
         nomorPenerimaField.setText(shipment.getRecipientPhone());
 
-        // Isi dan set nilai ComboBox Kurir
+        // Fill and set ComboBox Courier values
         this.availableCouriers.setAll(allCouriers);
         courierComboBox.setItems(this.availableCouriers);
         if (shipment.getAssignedCourier() != null) {
             courierComboBox.setValue(shipment.getAssignedCourier());
         }
 
-        // Tampilkan parcel yang sudah terpilih
-        selectedParcelsData.setAll(shipment.getParcels());
-        for (Parcel p : selectedParcelsData) {
-            addParcelToSelectedUI(p);
+        // Clear and setup selected parcels like in AddShipmentDialogController
+        selectedParcelsFlowPane.getChildren().clear();
+        selectedParcels.clear();
+
+        // Add current shipment parcels to selected parcels with remove buttons
+        for (Parcel parcel : shipment.getParcels()) {
+            selectedParcels.add(parcel);
+            addParcelToSelectedUI(parcel);
         }
 
-        // Siapkan daftar parcel yang bisa dipilih: parcel yang belum ditugaskan + parcel yang sudah ada di shipment ini
-        List<Parcel> choosableParcels = new ArrayList<>(allUnassignedParcels);
-        choosableParcels.addAll(shipment.getParcels());
-        this.availableParcels.setAll(choosableParcels);
+        // Setup available parcels dropdown: only unassigned parcels (exclude current shipment parcels)
+        this.availableParcels.setAll(allUnassignedParcels);
         chooseParcelComboBox.setItems(this.availableParcels);
+    }
+
+    // New method: Same as in AddShipmentDialogController
+    private void addParcelToSelected(Parcel parcel) {
+        if (!selectedParcels.contains(parcel)) {
+            selectedParcels.add(parcel);
+            addParcelToSelectedUI(parcel);
+        }
+    }
+
+    // New method: Create UI for selected parcel with remove button (like AddShipmentDialogController)
+    private void addParcelToSelectedUI(Parcel parcel) {
+        Label parcelTag = new Label(parcel.getId().substring(0, 8) + "..."); // Show shorter ID
+        parcelTag.getStyleClass().add("parcel-tag");
+
+        Button removeBtn = new Button("x");
+        removeBtn.getStyleClass().add("parcel-tag-remove-button");
+        removeBtn.setOnAction(e -> removeParcelFromSelected(parcel, (HBox) removeBtn.getParent()));
+
+        HBox tagView = new HBox(5, parcelTag, removeBtn);
+        tagView.setAlignment(javafx.geometry.Pos.CENTER);
+
+        selectedParcelsFlowPane.getChildren().add(tagView);
+    }
+
+    // New method: Remove parcel from selected list (like AddShipmentDialogController)
+    private void removeParcelFromSelected(Parcel parcel, HBox tagView) {
+        selectedParcels.remove(parcel);
+        selectedParcelsFlowPane.getChildren().remove(tagView);
+        availableParcels.add(parcel); // Return to available choices
     }
 
     @FXML
     private void handleSaveAction(ActionEvent event) {
-        System.out.println("clcijed handsls");
+        System.out.println("clicked save");
         if (!validateInput()) {
-            System.out.println("!valin");
+            System.out.println("!validation");
             return;
         }
 
@@ -134,11 +163,11 @@ public class EditShipmentDialogController implements Initializable {
             boolean confirmed = showConfirmationModal(
                     "Konfirmasi Perubahan",
                     "Anda yakin ingin menyimpan perubahan pada shipment ini?",
-                    "/assets/icons/edit_icon.png" // Ganti dengan path ikon yang sesuai
+                    "/assets/icons/edit_icon.png" // Replace with appropriate icon path
             );
 
             if (confirmed) {
-                createShipmentDTO(); // Panggil metode baru untuk membuat DTO
+                createShipmentDTO(); // Call new method to create DTO
                 saveClicked = true;
                 closeModal(event);
             }
@@ -155,20 +184,21 @@ public class EditShipmentDialogController implements Initializable {
         String recipientPhone = nomorPenerimaField.getText();
         Courier selectedCourier = courierComboBox.getValue();
 
-        List<String> selectedParcelIds = selectedParcelsData.stream()
+        // Changed: Use selectedParcels instead of selectedParcelsData
+        List<String> selectedParcelIds = selectedParcels.stream()
                 .map(Parcel::getId)
                 .collect(Collectors.toList());
 
-        // Buat DTO baru. Tipe & kode shipment tidak diubah, jadi bisa null atau diambil dari objek asli jika perlu
+        // Create new DTO. Type & shipment code are not changed, so can be null or taken from original object if needed
         this.editedShipmentDTO = new ShipmentDTO(
                 destination,
-                null, // Tipe tidak diubah di form edit ini
+                null, // Type is not changed in this edit form
                 senderName,
                 senderPhone,
                 recipientName,
                 recipientPhone,
                 selectedParcelIds,
-                null, // shipmentCode tidak diubah
+                null, // shipmentCode is not changed
                 selectedCourier.getId()
         );
     }
@@ -181,50 +211,29 @@ public class EditShipmentDialogController implements Initializable {
         return this.shipmentId;
     }
 
-//    private void updateShipmentObject() throws ShipmentException {
-//        // ... (Logika untuk update objek shipment tetap sama)
-//        if (shipmentBeingEdited == null) return;
-//        shipmentBeingEdited.setDestination(alamatField.getText());
-//        shipmentBeingEdited.setSenderName(namaPengirimField.getText());
-//        shipmentBeingEdited.setRecipientName(namaPenerimaField.getText());
-//        shipmentBeingEdited.setSenderPhone(nomorPengirimField.getText());
-//        shipmentBeingEdited.setRecipientPhone(nomorPenerimaField.getText());
-//        shipmentBeingEdited.assignCourier(courierComboBox.getValue());
-//        List<Parcel> parcelsToRemove = new ArrayList<>(shipmentBeingEdited.getParcels());
-//        parcelsToRemove.removeAll(selectedParcelsData);
-//        for(Parcel p : parcelsToRemove) shipmentBeingEdited.removeParcel(p);
-//        List<Parcel> parcelsToAdd = new ArrayList<>(selectedParcelsData);
-//        parcelsToAdd.removeAll(shipmentBeingEdited.getParcels());
-//        for(Parcel p : parcelsToAdd) shipmentBeingEdited.addParcel(p);
-//        shipmentBeingEdited.validate();
-//    }
-
     private boolean validateInput() {
         if (alamatField.getText().trim().isEmpty() ||
                 namaPengirimField.getText().trim().isEmpty() ||
                 namaPenerimaField.getText().trim().isEmpty() ||
                 nomorPengirimField.getText().trim().isEmpty() ||
                 nomorPenerimaField.getText().trim().isEmpty() ||
-                courierComboBox.getValue() == null) {
+                courierComboBox.getValue() == null ||
+                selectedParcels.isEmpty()) { // Added validation for selected parcels
 
-            showAlert(Alert.AlertType.WARNING, "Form Tidak Lengkap", "Semua field data pengiriman dan kurir harus diisi.");
+            showAlert(Alert.AlertType.WARNING, "Form Tidak Lengkap", "Semua field data pengiriman, kurir, dan minimal satu parcel harus diisi.");
             return false;
         }
         return true;
     }
 
-    // ====================================================================
-    // BAGIAN YANG BERUBAH ADA DI SINI
-    // ====================================================================
     private boolean showConfirmationModal(String title, String message, String iconPath) throws IOException {
-
         System.out.println("showconfirmeditmod");
-        // Path FXML diubah sesuai instruksi Anda
+        // FXML path changed according to your instructions
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/confirmation/EditConfirmationModal.fxml"));
         Parent confirmationRoot = loader.load();
 
-        // Asumsi EditConfirmationModalController memiliki metode yang sama dengan AddConfirmationModalController
-        // Jika nama controllernya berbeda, sesuaikan di sini.
+        // Assume EditConfirmationModalController has the same methods as AddConfirmationModalController
+        // If the controller name is different, adjust here.
         EditConfirmationModalController controller = loader.getController();
         controller.setDialogData(title, message, iconPath);
 
@@ -243,11 +252,52 @@ public class EditShipmentDialogController implements Initializable {
         return controller.isConfirmed();
     }
 
-    // --- Helper Methods Lainnya (Tetap Sama) ---
-    public boolean isSaveClicked() { return saveClicked; }
-    @FXML private void handleClose(ActionEvent event) { closeModal(event); }
-    private void closeModal(ActionEvent event){ Stage stage = (Stage) ((Node)event.getSource()).getScene().getWindow(); stage.close(); }
-    private void showAlert(Alert.AlertType type, String title, String content) { /* ... sama ... */ }
-    private void addParcelToSelectedUI(Parcel parcel) { /* ... sama ... */ }
-    private void setupComboBoxConverters() { /* ... sama ... */ }
+    private void setupComboBoxConverters() {
+        // Configure how Courier objects are displayed in ComboBox
+        courierComboBox.setConverter(new StringConverter<Courier>() {
+            @Override
+            public String toString(Courier courier) {
+                return courier == null ? "" : courier.getName();
+            }
+            @Override
+            public Courier fromString(String string) {
+                return null;
+            }
+        });
+
+        // Configure how Parcel objects are displayed in ComboBox
+        chooseParcelComboBox.setConverter(new StringConverter<Parcel>() {
+            @Override
+            public String toString(Parcel parcel) {
+                return parcel == null ? "" : "ID: " + parcel.getId() + " (" + parcel.getItemType() + ")";
+            }
+            @Override
+            public Parcel fromString(String string) {
+                return null;
+            }
+        });
+    }
+
+    // --- Helper Methods ---
+    public boolean isSaveClicked() {
+        return saveClicked;
+    }
+
+    @FXML
+    private void handleClose(ActionEvent event) {
+        closeModal(event);
+    }
+
+    private void closeModal(ActionEvent event) {
+        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        stage.close();
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
 }
