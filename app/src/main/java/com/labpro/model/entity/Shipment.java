@@ -268,6 +268,7 @@ public abstract class Shipment implements Model {
 
     public void assignCourier(Courier courier) {
         this.assignedCourier = courier;
+        this.assignedCourierId = courier.getId();
         this.updatedDate = LocalDateTime.now(); 
     }
 

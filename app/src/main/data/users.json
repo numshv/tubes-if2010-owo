@@ -1,13 +1,1 @@
-[ {
-  "id" : "user-admin-01",
-  "username" : "admin",
-  "role" : "ADMIN"
-}, {
-  "id" : "user-courier-01",
-  "username" : "john_doe",
-  "role" : "COURIER"
-}, {
-  "id" : "user-courier-02",
-  "username" : "siti_aminah",
-  "role" : "COURIER"
-} ]
+[ ]

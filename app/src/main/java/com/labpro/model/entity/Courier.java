@@ -158,6 +158,7 @@ public class Courier implements Model, SoftDeletable {
 
     public void setUser(User user) {
         this.user = user;
+        this.userId = user.getId();
     }
 
     // Setter untuk ID (diperlukan untuk deserialization)

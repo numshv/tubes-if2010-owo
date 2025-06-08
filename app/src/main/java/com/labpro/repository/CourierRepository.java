@@ -22,6 +22,7 @@ public class CourierRepository extends BaseRepository<Courier> {
      * @return Optional Courier jika ditemukan.
      */
     public Optional<Courier> findByName(String name) { //
+        assert name != null : "ID cannot be null";
         if (name == null) {
             return Optional.empty();
         }
@@ -41,6 +42,7 @@ public class CourierRepository extends BaseRepository<Courier> {
     }
 
     public boolean softDelete(String id) {
+        assert id != null : "ID cannot be null";
         Optional<Courier> optionalCourier = findById(id);
         if (optionalCourier.isPresent()) {
             Courier courier = optionalCourier.get();
@@ -56,6 +58,7 @@ public class CourierRepository extends BaseRepository<Courier> {
      * @return Optional Courier jika ditemukan.
      */
     public Optional<Courier> findByUsername(String username) {
+        assert username != null : "ID cannot be null";
         if (username == null || username.trim().isEmpty()) {
             return Optional.empty();
         }
