@@ -3,7 +3,7 @@
     <id>CR0001</id>
     <name>John Doe</name>
     <gender>MALE</gender>
-    <photoPath>/images/user_profile_placeholder.png</photoPath>
+    <photoPath>/images/owo.jpeg</photoPath>
     <birthDate>1990-05-15</birthDate>
     <userId>US0001</userId>
     <nomorTelepon>081234567890</nomorTelepon>
@@ -11,9 +11,9 @@
   </item>
   <item>
     <id>CR0002</id>
-    <name>Siti Aminah</name>
+    <name>Siti Aminah anjay</name>
     <gender>FEMALE</gender>
-    <photoPath>/images/user_profile_placeholder.png</photoPath>
+    <photoPath>/images/owi.jpeg</photoPath>
     <birthDate>1995-02-20</birthDate>
     <userId>US0002</userId>
     <nomorTelepon>081222334455</nomorTelepon>

@@ -45,6 +45,6 @@
     <weight>5.5</weight>
     <itemType>Furnitur</itemType>
     <status>REGISTERED</status>
-    <shipmentId>SH000005</shipmentId>
+    <shipmentId/>
   </item>
 </ArrayList>
