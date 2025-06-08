@@ -30,6 +30,7 @@ public class SettingsViewController implements Initializable {
     private Node analyticsView;
     private AnalyticsViewController analyticsViewController;
     private Button analyticsBtn;
+    private MainViewController mainViewController;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -145,7 +146,22 @@ public class SettingsViewController implements Initializable {
 
     @FXML
     void handleBackClick(ActionEvent event) {
-        System.out.println("Tombol Back diklik!");
+        if (mainViewController == null) {
+            System.err.println("Error: MainViewController tidak terhubung ke SettingsViewController.");
+            return;
+        }
+
+        if (UserSession.getInstance().isAdmin()) {
+            System.out.println("Navigasi kembali ke Shipment Management untuk Admin.");
+            mainViewController.setView("/fxml/shipment/ShipmentManagementView.fxml");
+
+        } else if (UserSession.getInstance().isCourier()) {
+            System.out.println("Navigasi kembali ke Courier Dashboard untuk Courier.");
+            mainViewController.setView("/fxml/courier/CourierDashboardView.fxml");
+
+        } else {
+            System.err.println("Tidak ada user yang login, tidak bisa navigasi kembali.");
+        }
     }
 
     private void setActiveButton(Button activeButton) {
@@ -158,5 +174,9 @@ public class SettingsViewController implements Initializable {
         if (activeButton != null) {
             activeButton.getStyleClass().add("active");
         }
+    }
+
+    public void setMainViewController(MainViewController mainViewController) { // -> TAMBAHKAN METODE INI
+        this.mainViewController = mainViewController;
     }
 }

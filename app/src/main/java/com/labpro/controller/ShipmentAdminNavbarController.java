@@ -1,5 +1,9 @@
 package com.labpro.controller;
 
+import java.io.IOException;
+import java.net.URL;
+import java.util.ResourceBundle;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -11,10 +15,6 @@ import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
-
-import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
 
 public class ShipmentAdminNavbarController implements Initializable {
 
@@ -70,7 +70,7 @@ public class ShipmentAdminNavbarController implements Initializable {
         setActiveTab(manajemenPengirimanBtn);
 
         // Set placeholder user data
-        userNameLabel.setText("M. Edo. R.");
+        userNameLabel.setText("Admin");
 
         // Add hover effects for navigation buttons
         addHoverEffect(manajemenPengirimanBtn);

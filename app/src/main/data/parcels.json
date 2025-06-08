@@ -39,6 +39,5 @@
   },
   "weight" : 5.5,
   "itemType" : "Furnitur",
-  "status" : "REGISTERED",
-  "shipmentId" : "SH000005"
+  "status" : "REGISTERED"
 } ]

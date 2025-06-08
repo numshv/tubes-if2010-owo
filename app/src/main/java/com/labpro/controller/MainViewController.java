@@ -5,6 +5,7 @@ package com.labpro.controller;
 
 import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Shipment;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -15,6 +16,7 @@ import java.io.IOException;
 public class MainViewController {
     @FXML
     private BorderPane mainRoot;
+    private Object currentController;
 
     // "Kantor Pusat" untuk semua logika bisnis, dibuat satu kali.
     private final ShipmentController shipmentController = new ShipmentController();
@@ -37,16 +39,19 @@ public class MainViewController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
             Parent view = loader.load();
 
-            // Ambil controller dari view yang baru dimuat
-            Object loadedController = loader.getController();
-
-            // Cek tipe controller dan inject dependensi yang diperlukan
-            if (loadedController instanceof ShipmentManagementController) {
-                ShipmentManagementController controller = (ShipmentManagementController) loadedController;
-                controller.setMainViewController(this);
-                controller.setShipmentController(this.shipmentController); // Inject!
-            } else if (loadedController instanceof ShipmentTrackingController) {
-                // ... (bisa ditambahkan jika perlu)
+            this.currentController = loader.getController();
+            if (this.currentController instanceof ShipmentManagementController) {
+                ((ShipmentManagementController) this.currentController).setMainViewController(this);
+                ((ShipmentManagementController)this.currentController).setShipmentController(this.shipmentController);
+            } else if (this.currentController instanceof ShipmentTrackingController) {
+                ((ShipmentTrackingController) this.currentController).setMainViewController(this);
+                try {
+                    ((ShipmentTrackingController)this.currentController).setShipmentController(this.shipmentController);
+                } catch (Exception e) {
+                    
+                }
+            } else if (this.currentController instanceof SettingsViewController) { 
+                ((SettingsViewController) this.currentController).setMainViewController(this);
             }
             // Tambahkan else if untuk tipe controller lain di sini
 

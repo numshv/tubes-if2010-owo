@@ -1,5 +1,5 @@
 [ {
-  "id" : "SH000001",
+  "id" : "shipment-101",
   "destination" : "Jl. Merdeka No. 10, Jakarta",
   "noResi" : 1,
   "type" : "DOMESTIC",
@@ -10,12 +10,12 @@
   "senderPhone" : "081234567890",
   "recipientName" : "Andi Pratama",
   "recipientPhone" : "081122334455",
-  "provinceCode" : "JKT",
-  "courierId" : "CR0002"
+  "courierId" : "CR0001",
+  "provinceCode" : "JKT"
 }, {
-  "id" : "SH000002",
+  "id" : "shipment-102",
   "destination" : "Jl. Sudirman Kav. 5, Bandung",
-  "noResi" : 2,
+  "noResi" : 5,
   "type" : "DOMESTIC",
   "status" : "SHIPPED",
   "createdDate" : "2025-05-21T09:30:00",

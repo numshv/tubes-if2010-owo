@@ -1,0 +1,34 @@
+<ArrayList>
+  <item>
+    <id>shipment-101</id>
+    <destination>Jl. Merdeka No. 10, Jakarta</destination>
+    <noResi>1</noResi>
+    <type>DOMESTIC</type>
+    <status>WAITING_COURIER</status>
+    <createdDate>2025-05-20T10:00:00</createdDate>
+    <updatedDate>2025-06-08T19:44:18.78043402</updatedDate>
+    <senderName>Toko Buku ABC</senderName>
+    <senderPhone>081234567890</senderPhone>
+    <recipientName>Andi Pratama</recipientName>
+    <recipientPhone>081122334455</recipientPhone>
+    <statusLogs/>
+    <provinceCode>JKT</provinceCode>
+    <courierId>CR0001</courierId>
+  </item>
+  <item>
+    <id>shipment-102</id>
+    <destination>Jl. Sudirman Kav. 5, Bandung</destination>
+    <noResi>5</noResi>
+    <type>DOMESTIC</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-05-21T09:30:00</createdDate>
+    <updatedDate>2025-06-08T19:44:18.781567774</updatedDate>
+    <senderName>Elektronik Jaya</senderName>
+    <senderPhone>089876543210</senderPhone>
+    <recipientName>Maria Garcia</recipientName>
+    <recipientPhone>087654321098</recipientPhone>
+    <statusLogs/>
+    <provinceCode>JKT</provinceCode>
+    <courierId>CR0001</courierId>
+  </item>
+</ArrayList>

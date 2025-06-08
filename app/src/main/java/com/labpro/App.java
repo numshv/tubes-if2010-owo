@@ -2,6 +2,7 @@ package com.labpro;
 
 import com.labpro.datastore.DataStore;
 import com.labpro.exception.DataStoreException;
+import com.labpro.model.entity.Shipment;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -16,7 +17,9 @@ public class App extends Application {
         // Bagian ini hanya fokus untuk menampilkan UI awal
         Main.initializeDataStore();
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/LoginView.fxml"));
+        System.out.println(DataStore.getInstance().getRepository(Shipment.class).getEntities().size() + " Shipments loaded.");
         Parent root = loader.load();
+        System.out.println(DataStore.getInstance().getRepository(Shipment.class).getEntities().size() + " Shipments loaded.");
 
         Scene scene = new Scene(root, 1280, 720);
         primaryStage.setTitle("OWO");
@@ -29,7 +32,7 @@ public class App extends Application {
         primaryStage.setOnCloseRequest(event -> {
             System.out.println("Menyimpan data sebelum keluar...");
             try {
-                DataStore.getInstance().save("json");
+                DataStore.getInstance().save("xml");
                 System.out.println("Data berhasil disimpan.");
             } catch (DataStoreException e) {
                 System.err.println("Gagal menyimpan data saat keluar aplikasi.");

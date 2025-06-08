@@ -63,7 +63,7 @@ public class ShipmentController extends BaseController {
         this.shipmentRepository = shipmentRepository;
         this.parcelRepository = parcelRepository;
         this.courierRepository = courierRepository;
-        this.shipmentFactory = shipmentFactory; // Bisa null jika akan di-set dari luar atau factory konkret dibuat di createShipment
+        this.shipmentFactory = shipmentFactory;
         this.statusNotifier = statusNotifier;
         this.shipmentSearcher = shipmentSearcher;
         if (this.shipmentRepository != null && this.shipmentSearcher != null) {
@@ -74,7 +74,6 @@ public class ShipmentController extends BaseController {
     public ShipmentController() {
         super();
         DataStore dataStore = DataStore.getInstance();
-        // Cast hasil dari getRepository ke tipe repository spesifik
         this.shipmentRepository = (ShipmentRepository) dataStore.getRepository(Shipment.class);
         this.parcelRepository = (ParcelRepository) dataStore.getRepository(Parcel.class);
         this.courierRepository = (CourierRepository) dataStore.getRepository(Courier.class);
@@ -85,8 +84,6 @@ public class ShipmentController extends BaseController {
             this.shipmentSearcher = new ShipmentSearcher<>(this.shipmentRepository); 
         } else {
             System.err.println("FATAL ERROR: ShipmentRepository tidak dapat diinisialisasi dari DataStore di ShipmentController. ShipmentSearcher tidak akan berfungsi.");
-            // Anda mungkin ingin melempar exception di sini atau menangani kasus di mana searcher adalah null
-            // this.shipmentSearcher = new ShipmentSearcher<>(null); // Atau biarkan null dan tangani di metode yang menggunakannya
         }
 
         if (shipmentRepository != null && courierRepository != null) {
@@ -113,11 +110,10 @@ public class ShipmentController extends BaseController {
         this.shipmentRepository = sr; 
         if(this.shipmentSearcher!=null && sr != null) this.shipmentSearcher.setRepository(sr); 
     }
-    public void setParcelRepository(ParcelRepository pr) { this.parcelRepository = pr; }
     public void setCourierRepository(CourierRepository cr) { this.courierRepository = cr; }
     public void setShipmentFactory(ShipmentFactory sf) { this.shipmentFactory = sf; }
     public void setStatusNotifier(StatusNotifier sn) { this.statusNotifier = sn; }
-    public void setShipmentSearcher(ShipmentSearcher<Shipment> ss) { 
+    public void setShipmentSearcher(ShipmentSearcher<Shipment> ss) {
         this.shipmentSearcher = ss; 
         if(this.shipmentRepository!=null && ss != null) this.shipmentSearcher.setRepository(this.shipmentRepository); 
     }
@@ -363,8 +359,8 @@ public class ShipmentController extends BaseController {
         if (shipment.getParcels() != null) { 
             List<Parcel> parcelsInShipment = new ArrayList<>(shipment.getParcels()); 
             for (Parcel parcel : parcelsInShipment) {
-                shipment.removeParcel(parcel); // Ini akan setAssociatedShipment di parcel jadi null
-                parcelRepository.save(parcel); // Simpan perubahan pada parcel
+                shipment.removeParcel(parcel);
+                parcelRepository.save(parcel);
             }
         }
         
@@ -379,7 +375,6 @@ public class ShipmentController extends BaseController {
     }
     
     public Shipment assignCourier(String shipmentId, String courierId) throws NotFoundException, ShipmentException, CourierException {
-        // ---- Inisialisasi dan Validasi Awal (Sudah Baik) ----
         if (this.shipmentRepository == null || this.courierRepository == null) {
             throw new IllegalStateException("Repository belum diinisialisasi.");
         }
@@ -387,41 +382,26 @@ public class ShipmentController extends BaseController {
             throw new IllegalArgumentException("ID Pengiriman dan ID Kurir tidak boleh kosong.");
         }
 
-        // ---- Pengambilan Entitas (Disederhanakan dengan orElseThrow) ----
         Shipment shipment = shipmentRepository.findById(shipmentId)
                 .orElseThrow(() -> new NotFoundException("Shipment", shipmentId));
 
         Courier courier = courierRepository.findById(courierId)
                 .orElseThrow(() -> new NotFoundException("Courier", courierId));
 
-        // ---- PERBAIKAN LOGIKA INTI ----
-
-        // 1. Validasi Status Entitas
-        // Pastikan pengiriman memang sedang menunggu untuk ditugaskan.
         if (shipment.getStatus() != ShipmentStatus.WAITING_COURIER) {
             throw new ShipmentException("Pengiriman dengan ID " + shipmentId + " tidak dalam status 'menunggu kurir'.");
         }
-        // Cek apakah kurir tersedia untuk mengambil tugas baru.
-        if (!courier.isAvailable()) { // Asumsikan method isAvailable() sudah ada di model Courier
+        if (!courier.isAvailable()) {
             throw new CourierException("Kurir " + courier.getName() + " tidak tersedia atau sedang menangani pengiriman lain.");
         }
 
-        // 2. Menjalin Hubungan Dua Arah di Memori
-        // Ini hanya memengaruhi objek di runtime, bukan file JSON.
-        shipment.assignCourier(courier);  // Mengisi shipment.assignedCourier & shipment.courierId
-        courier.assignShipment(shipment); // Menambah shipment ke List<Shipment> di objek courier
+        shipment.assignCourier(courier);
+        courier.assignShipment(shipment);
 
-        // 3. Memperbarui Status Pengiriman
-        // Mengubah status menjadi SHIPPED (atau yang sesuai) dan mencatat log.
         String statusMessage = "Kurir " + courier.getName() + " telah ditugaskan.";
         shipment.updateStatus(ShipmentStatus.SHIPPED, statusMessage);
 
-        // 4. Menyimpan HANYA Perubahan pada Shipment
-        // Ini adalah langkah kunci. Hanya file shipments.json yang akan diperbarui dengan courierId baru.
         shipmentRepository.save(shipment);
-        // courierRepository.save(courier); // <-- BARIS INI DIHAPUS. Tidak ada perubahan pada couriers.json.
-
-        // 5. Publikasi Event (Opsional, sudah baik)
         publishEvent("SHIPMENT_COURIER_ASSIGNED", shipment);
 
         return shipment;
@@ -469,9 +449,7 @@ public class ShipmentController extends BaseController {
             }
         }
         if (criteria == null) {
-             // Jika kriteria null, kembalikan semua pengiriman tanpa filter atau sort, tapi mungkin dengan paginasi default jika ada.
-            // Atau, buat SearchCriteria default untuk mengambil semua.
-            return this.shipmentSearcher.search(new SearchCriteria(0, Integer.MAX_VALUE)); // Ambil semua, tanpa filter, tanpa sort
+            return this.shipmentSearcher.search(new SearchCriteria(0, Integer.MAX_VALUE));
         }
         return this.shipmentSearcher.search(criteria); 
     }
@@ -501,13 +479,11 @@ public class ShipmentController extends BaseController {
                 criteriaForPageContent.addSort(order.getProperty(), sortOrder);
             });
         }
-        // TODO: Tambahkan filter dari pageable ke criteriaForPageContent jika Pageable memiliki filter
         System.out.println((this.shipmentRepository.countByStatus(ShipmentStatus.WAITING_COURIER)));
 
         Collection<? extends Shipment> pagedData = this.shipmentSearcher.search(criteriaForPageContent);
         List<Shipment> pageContent = new ArrayList<>(pagedData);
 
-        // Untuk totalElements, kita perlu search lagi tanpa paginasi tapi dengan filter dan sort yang sama
         SearchCriteria criteriaForTotalCount = new SearchCriteria(0, 0); // size 0 untuk indikasi ambil semua
         if (pageable.getSort() != null && pageable.getSort().isSorted()) {
             pageable.getSort().getOrders().forEach(order -> {
@@ -515,8 +491,7 @@ public class ShipmentController extends BaseController {
                 criteriaForTotalCount.addSort(order.getProperty(), sortOrder);
             });
         }
-        // TODO: Tambahkan filter dari pageable ke criteriaForTotalCount jika Pageable memiliki filter
-        
+
         long totalElements = this.shipmentSearcher.search(criteriaForTotalCount).size();
         
         return new Page<>(pageContent, pageable.getPage(), pageable.getSize(), totalElements);

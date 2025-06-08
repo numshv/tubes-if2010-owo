@@ -494,12 +494,10 @@ public class ShipmentTrackingController implements Initializable {
         // Implementasi dialog konfirmasi dan logika hapus
     }
 
-    // Kelas StatusLogEntry (POJO)
-    // Pastikan field cocok dengan PropertyValueFactory di setupLogStatusTableColumns
     public static class StatusLogEntry {
         private String datetime;
         private String status;
-        private String pesan; // Ditambahkan field pesan
+        private String pesan;
 
         public StatusLogEntry(String datetime, String status, String pesan) {
             this.datetime = datetime;
@@ -512,6 +510,4 @@ public class ShipmentTrackingController implements Initializable {
         public String getPesan() { return pesan; } // Getter untuk pesan
     }
 
-    // Kelas Parcel TIDAK didefinisikan ulang di sini, akan menggunakan dari ShipmentManagementController
-    // Jika Anda memutuskan untuk memisahkannya ke file Parcel.java sendiri, maka impor biasa.
 }
