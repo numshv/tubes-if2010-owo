@@ -103,11 +103,6 @@ public abstract class Shipment implements Model {
     }
 
     @Override
-    public void initializeObject() {
-        this.assignedCourier = DataStore.getInstance().getRepository(Courier.class).findById(courierId).orElse(null);
-    }
-
-    @Override
     public String getId() {
         return this.id;
     }
@@ -271,15 +266,6 @@ public abstract class Shipment implements Model {
         parcels.remove(parcel);
         parcel.setAssociatedShipment(null); 
     }
-
-    public String getCourierId() {
-        return courierId;
-    }
-
-    public void setCourierId(String courierId) {
-        this.courierId = courierId;
-    }
-
 
     public void assignCourier(Courier courier) {
         if (this.assignedCourier != null && !this.assignedCourier.equals(courier)) {

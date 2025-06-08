@@ -69,7 +69,7 @@ public class LoginViewController implements Initializable {
                 System.out.println("Courier login diset: " + courier.getId());
 
                 System.out.println("Login sebagai Courier " + username + " berhasil!");
-                navigateToCourierDashboard(loggedInCourier);
+                navigateToCourierDashboard(courier);
             } else {
                 System.out.println("Login gagal. Username tidak ditemukan.");
                 errorLabel.setText("Username tidak terdaftar.");

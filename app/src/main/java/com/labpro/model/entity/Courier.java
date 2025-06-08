@@ -88,15 +88,6 @@ public class Courier implements Model, SoftDeletable {
     @Override
     public void initializeObject() {
         this.user = DataStore.getInstance().getRepository(User.class).findById(userId).orElse(null);
-        if (this.shipmentIds != null && !this.shipmentIds.isEmpty()) {
-            ShipmentRepository repo = (ShipmentRepository) DataStore.getInstance().getRepository(Shipment.class);
-            if (repo != null) {
-                this.shipments.clear(); // Bersihkan list lama sebelum mengisi
-                for (String id : this.shipmentIds) {
-                    repo.findById(id).ifPresent(this.shipments::add);
-                }
-            }
-        }
     }
 
     public String getName() {
@@ -227,13 +218,6 @@ public class Courier implements Model, SoftDeletable {
         }
     }
 
-    public List<Shipment> getShipments() {
-        return shipments;
-    }
-
-    public void addShipment(Shipment shipment) {
-        shipments.add(shipment);
-    }
 
     @Override
     public void validate() throws CourierException {
