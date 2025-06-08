@@ -92,7 +92,7 @@
                     <execution>
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>com.labpro.Main</mainClass>
+                            <mainClass>com.labpro.App</mainClass>
                             <launcher>app</launcher>
                             <jlinkImageName>app</jlinkImageName>
                             <jlinkZipName>app</jlinkZipName>
