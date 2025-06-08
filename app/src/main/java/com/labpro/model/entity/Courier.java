@@ -7,8 +7,10 @@ import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.labpro.datastore.DataStore;
 import com.labpro.exception.CourierException;
 import com.labpro.model.base.Model;
 import com.labpro.model.base.SoftDeletable;
@@ -16,6 +18,7 @@ import com.labpro.model.enums.Gender;
 import com.labpro.model.user.User;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Courier implements Model, SoftDeletable {
 
     private String id;
@@ -29,6 +32,9 @@ public class Courier implements Model, SoftDeletable {
     @JsonProperty("isActive")
     private boolean isActive;
 
+    private String userId;
+
+    @JsonIgnore
     private User user;
     @JsonIgnore
     private transient List<Shipment> shipments = new ArrayList<>();
@@ -67,8 +73,7 @@ public class Courier implements Model, SoftDeletable {
 
     @Override
     public void initializeObject() {
-        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
-        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+        this.user = DataStore.getInstance().getRepository(User.class).findById(userId).orElse(null);
     }
 
     public String getName() {
@@ -151,6 +156,14 @@ public class Courier implements Model, SoftDeletable {
 
     public User getUser() {
         return this.user;
+    }
+
+    public String getUserId() {
+        return this.userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
     public void setUser(User user) {

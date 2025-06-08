@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Debug (Maven)",
+            "request": "launch",
+            "mainClass": "${file}",
+            "preLaunchTask": "build",
+            "vmArgs": "--module-path \"${workspaceFolder}/app/javafx-sdk-17.0.1/lib\" --add-modules javafx.controls,javafx.fxml"
+        }
+    ]
+}

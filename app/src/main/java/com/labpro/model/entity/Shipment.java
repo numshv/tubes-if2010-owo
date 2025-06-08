@@ -10,6 +10,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.labpro.datastore.DataStore;
 import com.labpro.exception.ParcelException;
 import com.labpro.exception.ShipmentException;
 import com.labpro.model.base.Model;
@@ -31,7 +32,7 @@ public abstract class Shipment implements Model {
     protected String id;
     protected String destination;
     protected int noResi; // Atribut noResi
-    @JsonIgnore
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     protected ShipmentType type;
     protected ShipmentStatus status;
     protected LocalDateTime createdDate;
@@ -47,7 +48,6 @@ public abstract class Shipment implements Model {
     
     @JsonIgnore
     protected Courier assignedCourier;
-    @JsonIgnore // Tidak disimpan di JSON asli
     protected List<StatusLog> statusLogs;
 
     // Static counter untuk ID Shipment
@@ -103,6 +103,11 @@ public abstract class Shipment implements Model {
     }
 
     @Override
+    public void initializeObject() {
+        this.assignedCourier = DataStore.getInstance().getRepository(Courier.class).findById(courierId).orElse(null);
+    }
+
+    @Override
     public String getId() {
         return this.id;
     }
@@ -115,40 +120,12 @@ public abstract class Shipment implements Model {
         return this.type;
     }
 
-    // Getter untuk JSON serialization dengan nama field yang konsisten
-    @JsonProperty("type")
-    public String getTypeForJson() {
-        return this.type != null ? this.type.name() : null;
-    }
-
-    // Setter untuk JSON deserialization
-    @JsonProperty("type")
-    public void setTypeFromJson(String typeName) {
-        if (typeName != null) {
-            this.type = ShipmentType.valueOf(typeName);
-        }
-    }
-    
     protected void setType(ShipmentType type) {
         this.type = type;
     }
 
     public ShipmentStatus getStatus() {
         return this.status;
-    }
-
-    // Getter untuk JSON serialization dengan nama field yang konsisten
-    @JsonProperty("status")
-    public String getStatusForJson() {
-        return this.status != null ? this.status.name() : null;
-    }
-
-    // Setter untuk JSON deserialization
-    @JsonProperty("status")
-    public void setStatusFromJson(String statusName) {
-        if (statusName != null) {
-            this.status = ShipmentStatus.valueOf(statusName);
-        }
     }
 
     public int getNoResi() {
