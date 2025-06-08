@@ -395,9 +395,7 @@ public abstract class Shipment implements Model {
 
     @Override
     public void initializeObject() {
-        System.out.println("heeeee");
         if (this.courierId != null && !this.courierId.isEmpty()) {
-            System.out.println("hrr");
             CourierRepository repo = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
             if (repo != null) {
                 System.out.println(this.courierId);
