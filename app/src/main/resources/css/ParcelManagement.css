@@ -34,9 +34,9 @@
 }
 
 .dashboard-title {
-  -fx-font-size: 40px;
+  -fx-font-size: 25px;
   -fx-font-weight: bold;
-  -fx-text-fill: #8257bf; /* Warna ungu dari desain */
+  -fx-text-fill: #6c5ce7; /* Warna ungu dari desain */
   -fx-font-family: "Inter";
 }
 
