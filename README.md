@@ -52,8 +52,7 @@ OWO Logistics adalah aplikasi manajemen logistik yang memungkinkan pengelolalan 
 ## 📚 Daftar Isi
 - [✨ Fitur](#-fitur)
 - [🛠️ Prerequisites](#️-prerequisites)
-- [🚀 Instalasi](#-instalasi)
-- [▶️ Cara Menjalankan](#️-cara-menjalankan)
+- [🚀 Instalasi dan Menjalankan](#-instalasi-dan-menjalankan)
 - [🤔 Common Problems](#-common-problems)
 - [🧩 Struktur Program](#-struktur-program)
 
@@ -62,6 +61,7 @@ OWO Logistics adalah aplikasi manajemen logistik yang memungkinkan pengelolalan 
 ## ✨ Fitur
 * **Manajemen Shipment oleh Kurir:** Kurir dapat mengelola shipment lolololool
 * **Plugin aplikasi:** Aplikasi dapat menggunakan plugin custom.
+* **Multithreading pada Clock:** Aplikasi memiliki jam yang menunjukkan waktu dengan memanfaatkan multithreading
 * **Multithreading pada Clock:** Aplikasi memiliki jam yang menunjukkan waktu dengan memanfaatkan multithreading
 * **[Tambahkan fitur lain sesuai kebutuhan]**
 
@@ -77,40 +77,31 @@ OWO Logistics adalah aplikasi manajemen logistik yang memungkinkan pengelolalan 
 
 ---
 
-## 🚀 Instalasi
+## 🚀 Instalasi dan Menjalankan
 
-1.  **Unduh JavaFX SDK**
-    Jalankan perintah berikut di dalam direktori `app/` untuk mengunduh JavaFX SDK yang diperlukan.
+1.  **Clone Repository**
     ```bash
-    curl -L "https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_linux-x64_bin-sdk.zip" -o javafx-sdk.zip
+    git clone https://github.com/Labpro-21/if2010-tubes-2-2425-owo.git
+    ```
+    Setelah di clone, masuk ke direktory `app/` dengan command: `cd app`
+
+2.  **Kompilasi Aplikasi**
+    Pertama, jalankan perintah berikut untuk mengunduh dependensi yang diperlukan:
+    ```bash
+    make setup
+    ```
+    Jalankan command
+    ```bash
+    make package
     ```
 
-2.  **Unzip JavaFX SDK**
-    Ekstrak file yang telah diunduh.
+4.  **Jalankan Aplikasi**
+    Setelah aplikasi berhasil dikompilasi, Anda dapat menjalankan aplikasi dengan perintah berikut:
     ```bash
-    unzip javafx-sdk.zip
+    make run-jar
     ```
-
-3.  **Atur Variabel Path untuk JavaFX**
-    Buat variabel lingkungan yang mengarah ke *library* JavaFX.
-    ```bash
-    export PATH_TO_FX="$PWD/javafx-sdk-21.0.2/lib"
-    ```
-
-4.  **Kompilasi Aplikasi**
-    Gunakan Maven untuk membuat file `.jar` yang dapat dijalankan.
-    ```bash
-    mvn package
-    ```
-    File JAR hasil kompilasi akan berada di direktori `target/`.
 
 ---
-
-## ▶️ Cara Menjalankan
-Setelah aplikasi berhasil dikompilasi, jalankan file JAR dengan perintah berikut:
-```bash
-java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -jar target/owo-logistics-1.0.jar
-```
 
 ## 🤔 Common Problems
 
