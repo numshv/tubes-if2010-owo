@@ -30,7 +30,7 @@
                                     <Font name="System Bold" size="40"/>
                                 </font>
                             </Label>
-                            <Label fx:id="welcomeText" text="Lorem ipsum dolor sit amet" styleClass="welcome-label">
+                            <Label fx:id="welcomeText" text="Daftar semua kurir yang terdaftar di sistem. Tambah atau kelola data kurir di sini." styleClass="welcome-label">
                                 <font>
                                     <Font size="15"/>
                                 </font>

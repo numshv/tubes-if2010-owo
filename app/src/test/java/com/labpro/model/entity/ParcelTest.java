@@ -25,6 +25,12 @@ class DummyShipmentForParcelTest extends Shipment { // Rename for clarity
         this.parcels = new ArrayList<>(); 
         this.statusLogs = new ArrayList<>();
     }
+
+    @Override
+    public void initializeObject() {
+        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
+        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+    }
 }
 
 

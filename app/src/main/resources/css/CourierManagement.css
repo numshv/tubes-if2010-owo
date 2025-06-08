@@ -151,6 +151,8 @@
     -fx-padding: 12 12 12 12;
     -fx-border-color: transparent;
     -fx-font-size: 13px;
+    -fx-alignment: CENTER;
+    -fx-text-alignment:  CENTER;
 }
 
 /* Action Buttons in Table */
@@ -200,6 +202,32 @@
 
 .pagination-button:hover {
     -fx-background-color: #f1f2f6;
+}
+
+/* NEW STYLES TO HIDE TABLEVIEW SCROLLBARS */
+.courier-table .scroll-bar:vertical,
+.courier-table .scroll-bar:horizontal {
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+    -fx-min-width: 0;
+    -fx-min-height: 0;
+    -fx-max-width: 0;
+    -fx-max-height: 0;
+    -fx-opacity: 0;
+    -fx-padding: 0;
+}
+
+/* Optional: Hide the track and thumb explicitly */
+.courier-table .scroll-bar:vertical .track,
+.courier-table .scroll-bar:vertical .thumb,
+.courier-table .scroll-bar:horizontal .track,
+.courier-table .scroll-bar:horizontal .thumb {
+    -fx-background-color: transparent;
+}
+
+/* Optional: Hide the corner piece where scrollbars might meet */
+.courier-table .corner {
+    -fx-background-color: transparent;
 }
 
 .page-number {

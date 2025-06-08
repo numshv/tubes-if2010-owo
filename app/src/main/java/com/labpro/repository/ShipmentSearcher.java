@@ -26,7 +26,8 @@ public class ShipmentSearcher <T extends Shipment> {
         this.repository = repository;
     }
 
-    private List<Shipment> performSearch(SearchCriteria sc) {
+
+    public Collection<? extends T> search(SearchCriteria sc) {
         List<Shipment> sourceList;
         if (this.repository != null && this.repository.entities != null) {
             sourceList = new ArrayList<>(this.repository.entities);
@@ -64,6 +65,27 @@ public class ShipmentSearcher <T extends Shipment> {
                         }
                     } else if ("endDate".equals(key) && value instanceof LocalDateTime) {
                         if (shipment.getCreatedDate() != null && !shipment.getCreatedDate().isAfter((LocalDateTime) value)) {
+                            currentCriterionSatisfied = true;
+                        }
+                    } else if ("keyword".equals(key) && value instanceof String) {
+                        String keyword = ((String) value).toLowerCase();
+                        boolean keywordMatch = false;
+                        if ((shipment.getId() != null && shipment.getId().toLowerCase().contains(keyword)) ||
+                            (shipment.getSenderName() != null && shipment.getSenderName().toLowerCase().contains(keyword)) ||
+                            (shipment.getRecipientName() != null && shipment.getRecipientName().toLowerCase().contains(keyword)) ||
+                            (shipment.getDestination() != null && shipment.getDestination().toLowerCase().contains(keyword))) {
+                            keywordMatch = true;
+                        }
+                        if (!keywordMatch) {
+                            try {
+                                int resiNumber = Integer.parseInt(keyword);
+                                if (shipment.getNoResi() == resiNumber) {
+                                    keywordMatch = true;
+                                }
+                            } catch (NumberFormatException e) {
+                            }
+                        }
+                        if (keywordMatch) {
                             currentCriterionSatisfied = true;
                         }
                     }
@@ -121,30 +143,18 @@ public class ShipmentSearcher <T extends Shipment> {
                 return new ArrayList<>();
             }
             int endIndex = Math.min(startIndex + pageSize, processingList.size());
-            return new ArrayList<>(processingList.subList(startIndex, endIndex));
+            @SuppressWarnings("unchecked")
+            List<T> typedSublist = (List<T>) processingList.subList(startIndex, endIndex);
+            return new ArrayList<>(typedSublist);
         } else {
-            return processingList;
+            @SuppressWarnings("unchecked")
+            Collection<? extends T> result = (Collection<? extends T>) processingList;
+            return result;
         }
     }
-
-    @SuppressWarnings("unchecked")
-    public Collection<? extends T> search(SearchCriteria criteria) {
-        List<Shipment> results = performSearch(criteria);
-        List<T> typedResults = new ArrayList<>();
-        if (results != null) {
-            for (Shipment shipment : results) {
-                try {
-                    typedResults.add((T) shipment);
-                } catch (ClassCastException e) {
-                    // skip 
-                }
-            }
-        }
-        return typedResults;
-    }
-
+    
     public Collection<? extends DomesticShipment> searchDomestic(SearchCriteria criteria) {
-        List<Shipment> results = performSearch(criteria);
+        Collection<? extends Shipment> results = search(criteria);
         if (results == null) {
             return new ArrayList<>();
         }
@@ -153,9 +163,9 @@ public class ShipmentSearcher <T extends Shipment> {
                 .map(DomesticShipment.class::cast)
                 .collect(Collectors.toList());
     }
-
+    
     public Collection<? extends InternationalShipment> searchInternational(SearchCriteria criteria) {
-        List<Shipment> results = performSearch(criteria);
+        Collection<? extends Shipment> results = search(criteria);
         if (results == null) {
             return new ArrayList<>();
         }

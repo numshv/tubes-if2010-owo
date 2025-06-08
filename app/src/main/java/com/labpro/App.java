@@ -1,126 +1,347 @@
 package com.labpro;
 
+import com.labpro.datastore.DataStore;
+import com.labpro.exception.DataStoreException;
+
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+public class App extends Application {
 
-// BUAT NYOBA COURIER DASHBOARD
-// public class App extends Application {
-
-//     @Override
-//     public void start(Stage primaryStage) throws Exception {
-//         // Load the LoginView as the first screen
-//         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/SimpleLoginView.fxml"));
-//         Parent root = loader.load();
-
-//         // Set up the scene
-//         Scene scene = new Scene(root, 1280, 720);
-//         primaryStage.setTitle("OWO - Login");
-//         primaryStage.setScene(scene);
-//         primaryStage.setResizable(false); // Optional: make login window non-resizable
-//         primaryStage.centerOnScreen();
-//         primaryStage.show();
-//     }
-
-//     public static void main(String[] args) {
-//         launch(args);
-//     }
-// }
-
-//// BUAT NYOBA COURIER DASHBOARD
-//public class App extends Application {
-//
-//    @Override
-//    public void start(Stage primaryStage) throws Exception {
-//        // Load the LoginView as the first screen
-//        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/SimpleLoginView.fxml"));
-//        Parent root = loader.load();
-//
-//        // Set up the scene
-//        Scene scene = new Scene(root, 1280, 720);
-//        primaryStage.setTitle("OWO - Login");
-//        primaryStage.setScene(scene);
-//        primaryStage.setResizable(false); // Optional: make login window non-resizable
-//        primaryStage.centerOnScreen();
-//        primaryStage.show();
-//    }
-//
-//    public static void main(String[] args) {
-//        launch(args);
-//    }
-//}
-
-
-
-//// BUAT NYOBA SETTINGS VIEW
-// public class App extends Application {
-
-//    @Override
-//    public void start(Stage primaryStage) throws Exception {
-//        // Ganti FXML yang di-load ke SettingsView
-//        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/courier/DashboardView.fxml"));
-//        Parent root = loader.load();
-
-//        // Set up scene
-//        Scene scene = new Scene(root, 1280, 720);
-//        primaryStage.setTitle("OWO - Settings (Dev)"); // Judul sementara
-//        primaryStage.setScene(scene);
-
-//        // Maksimalkan window agar terlihat bagus
-//        primaryStage.setMaximized(true);
-//        primaryStage.show();
-//    }
-
-//    public static void main(String[] args) {
-//        launch(args);
-//    }
-// }
-
-//
-// public class App extends Application {
-//
-//     @Override
-//     public void start(Stage primaryStage) throws Exception {
-//         // Ganti FXML yang di-load ke SettingsView
-//         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/LoginView.fxml"));
-//         Parent root = loader.load();
-//
-//         // Set up scene
-//         Scene scene = new Scene(root, 1280, 720);
-//         primaryStage.setTitle("OWO");
-//         primaryStage.setScene(scene);
-//         primaryStage.setFullScreen(true);
-//         primaryStage.centerOnScreen();
-//         primaryStage.show();
-//     }
-//
-//     public static void main(String[] args) {
-//         launch(args);
-//     }
-// }
-
-  public class App extends Application {
-
-      @Override
-      public void start(Stage primaryStage) throws Exception {
-          // Ganti FXML yang di-load ke SettingsView
-          FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/LoginView.fxml"));
-          Parent root = loader.load();
-
-          // Set up scene
-          Scene scene = new Scene(root, 1280, 720);
-          primaryStage.setTitle("OWO");
-          primaryStage.setScene(scene);
-          primaryStage.setFullScreen(true);
-          primaryStage.centerOnScreen();
-          primaryStage.show();
-      }
-
-      public static void main(String[] args) {
-          launch(args);
-      }
-  }
-
+    @Override
+    public void start(Stage primaryStage) throws Exception {
+        // Bagian ini hanya fokus untuk menampilkan UI awal
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/LoginView.fxml"));
+        Parent root = loader.load();
+        
+        Scene scene = new Scene(root, 1280, 720);
+        primaryStage.setTitle("OWO");
+        primaryStage.setScene(scene);
+        primaryStage.setFullScreen(true);
+        primaryStage.centerOnScreen();
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        System.out.println("HIDUP JOKOWI!!!!!");
+        // --- INI BAGIAN PENTINGNYA ---
+        // Menambahkan aksi untuk menyimpan data saat window ditutup
+        primaryStage.setOnCloseRequest(event -> {
+            System.out.println("Menyimpan data sebelum keluar...");
+            try {
+                DataStore.getInstance().save("json");
+                System.out.println("Data berhasil disimpan.");
+            } catch (DataStoreException e) {
+                System.err.println("Gagal menyimpan data saat keluar aplikasi.");
+                e.printStackTrace();
+            }
+        });
+        
+        primaryStage.show();
+    }
+    
+    // Tidak perlu ada metode main() di sini, tapi jika ada juga tidak masalah.
+    // public static void main(String[] args) {
+    //     launch(args);
+    // }
+}

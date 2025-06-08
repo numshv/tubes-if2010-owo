@@ -1,5 +1,13 @@
 package com.labpro.controller;
 
+import java.net.URL;
+import java.util.ResourceBundle;
+
+import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Shipment;
+import com.labpro.repository.ShipmentRepository;
+import com.labpro.repository.ShipmentSearcher;
+
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.TextField;
@@ -7,9 +15,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
-
-import java.net.URL;
-import java.util.ResourceBundle;
 
 public class SearchbarController implements Initializable {
 
@@ -22,12 +27,16 @@ public class SearchbarController implements Initializable {
     @FXML
     private StackPane searchbarContainer;
 
+    private ShipmentSearcher<Shipment> shipmentSearcher;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // Initialize the searchbar
         setupSearchField();
         setupSearchIcon();
+
+        ShipmentRepository repository = (ShipmentRepository) DataStore.getInstance().getRepository(Shipment.class);
+        this.shipmentSearcher = new ShipmentSearcher<>(repository);
 
         // Ensure the TextField starts unfocused to show placeholder
         searchField.setFocusTraversable(false);
@@ -122,18 +131,10 @@ public class SearchbarController implements Initializable {
 
     private void performSearch(String searchText) {
         if (searchText == null || searchText.trim().isEmpty()) {
-            System.out.println("Empty search query");
+            System.out.println("Empty search query. Consider clearing results or showing all items.");
             return;
         }
 
-        System.out.println("Performing search for: " + searchText);
-
-        // Implement your search logic here
-        // This could involve:
-        // - Filtering data in a table
-        // - Calling a search service
-        // - Updating UI components
-        // - etc.
     }
 
     // Public methods for external access

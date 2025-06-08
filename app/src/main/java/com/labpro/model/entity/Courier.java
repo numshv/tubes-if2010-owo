@@ -2,15 +2,22 @@ package com.labpro.model.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.labpro.datastore.DataStore;
 import com.labpro.exception.CourierException;
 import com.labpro.model.base.Model;
 import com.labpro.model.base.SoftDeletable;
 import com.labpro.model.enums.Gender;
 import com.labpro.model.user.User;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Courier implements Model, SoftDeletable {
 
     private String id;
@@ -24,7 +31,12 @@ public class Courier implements Model, SoftDeletable {
     @JsonProperty("isActive")
     private boolean isActive;
 
+    private String userId;
+
+    @JsonIgnore
     private User user;
+
+    private String nomorTelepon;
 
     private static synchronized String generateNextCourierEntityId() {
         courierEntityIdSequence++;
@@ -36,26 +48,30 @@ public class Courier implements Model, SoftDeletable {
         return "CR" + paddedSequence;
     }
 
-    // Konstruktor default yang benar
     public Courier() {
         this.id = generateNextCourierEntityId();
         this.isActive = true;
         this.deletedAt = null;
     }
 
-    // Konstruktor dengan parameter
-    public Courier(String name, Gender gender, LocalDate birthDate, String photoPath) throws CourierException {
-        this(); // Memanggil konstruktor default
+    public Courier(String name, Gender gender, LocalDate birthDate, String photoPath, String nomorTelepon) throws CourierException {
+        this();
         this.name = name;
         this.gender = gender;
         this.birthDate = birthDate;
         this.photoPath = (photoPath == null || photoPath.trim().isEmpty()) ? null : photoPath.trim();
-        this.validate();
+        this.nomorTelepon = nomorTelepon;
+        // Hapus this.validate() dari sini agar validasi dilakukan di controller setelah semua data di-set
     }
 
     @Override
     public String getId() {
         return this.id;
+    }
+
+    @Override
+    public void initializeObject() {
+        this.user = DataStore.getInstance().getRepository(User.class).findById(userId).orElse(null);
     }
 
     public String getName() {
@@ -99,7 +115,19 @@ public class Courier implements Model, SoftDeletable {
         this.birthDate = birthDate;
     }
 
+    // Getter untuk JSON yang konsisten dengan format asli
+    @JsonProperty("isActive")
+    public boolean getIsActive() {
+        return this.isActive;
+    }
+
+    @JsonProperty("isActive") 
+    public void setIsActive(boolean active) {
+        this.isActive = active;
+    }
+
     @Override
+    @JsonIgnore // Hindari duplikasi dengan getIsActive()
     public boolean isActive() {
         return this.isActive;
     }
@@ -120,12 +148,34 @@ public class Courier implements Model, SoftDeletable {
         return this.deletedAt;
     }
 
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
     public User getUser() {
         return this.user;
     }
 
     public void setUser(User user) {
         this.user = user;
+        this.userId = user.getId();
+    }
+
+    // Setter untuk ID (diperlukan untuk deserialization)
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getNomorTelepon() {
+        return this.nomorTelepon;
+    }
+
+    public void setNomorTelepon(String nomorTelepon) {
+        // Validasi sederhana bisa diletakkan di sini
+        if (nomorTelepon != null && !nomorTelepon.matches("^\\+?[0-9]{10,15}$")) {
+            throw new IllegalArgumentException("Format nomor telepon tidak valid. Harus 10-15 digit angka.");
+        }
+        this.nomorTelepon = nomorTelepon;
     }
 
     @Override
@@ -150,6 +200,12 @@ public class Courier implements Model, SoftDeletable {
         }
         if (this.birthDate.isAfter(LocalDate.now())) {
             throw new CourierException("Courier birth date cannot be in the future");
+        }
+        if (this.nomorTelepon == null || this.nomorTelepon.trim().isEmpty()) {
+            throw new CourierException("Nomor telepon tidak boleh kosong.");
+        }
+        if (!this.nomorTelepon.matches("^\\+?[0-9]{10,15}$")) {
+            throw new CourierException("Format nomor telepon tidak valid.");
         }
     }
 

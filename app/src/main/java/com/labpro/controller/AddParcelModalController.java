@@ -3,19 +3,23 @@ package com.labpro.controller;
 import java.io.IOException;
 import java.util.function.UnaryOperator;
 
+import com.labpro.dto.ParcelDTO;
+import com.labpro.exception.LogisticsException;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.TextField; // Impor yang benar
-import javafx.scene.control.TextFormatter;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter; // Impor yang benar
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle; // Impor yang benar
+import javafx.stage.StageStyle;
 
 public class AddParcelModalController {
 
@@ -43,10 +47,11 @@ public class AddParcelModalController {
     @FXML
     private Button addButton;
 
+    private ParcelController parcelController;
+    private boolean parcelAddedSuccessfully = false;
+
     @FXML
     public void initialize() {
-        // Menerapkan TextFormatter untuk memastikan input hanya angka (termasuk desimal)
-        // Ini adalah bagian dari validasi input, bukan styling, jadi tetap di sini.
         UnaryOperator<TextFormatter.Change> numberFilter = change -> {
             String newText = change.getControlNewText();
             // Regex untuk angka (opsional negatif, opsional desimal)
@@ -67,6 +72,10 @@ public class AddParcelModalController {
     @FXML
     void handleCloseAction(ActionEvent event) {
         closeModal(event);
+    }
+
+    public void setParcelController(ParcelController parcelController) {
+        this.parcelController = parcelController;
     }
 
     @FXML
@@ -114,16 +123,25 @@ public class AddParcelModalController {
             );
 
             if (confirmed) {
-                System.out.println("Penambahan Parsel Dikonfirmasi!");
-                System.out.println("Tipe: " + tipe + ", Panjang: " + panjang + ", Lebar: " + lebar + ", Tinggi: " + tinggi + ", Berat: " + berat);
+                ParcelDTO newParcelDTO = new ParcelDTO(panjang, lebar, tinggi, berat, tipe);
                 
-                // TODO: Implementasikan logika sebenarnya untuk menambahkan parsel ke masterData
-                // di ParcelManagementController atau melalui service/repository.
-                // Contoh:
-                // Parcel newParcel = new Parcel("PARCEL_ID_BARU", tipe, panjang + "x" + lebar + "x" + tinggi, (int)berat, "Registered");
-                // (Dapatkan referensi ke ParcelManagementController atau gunakan EventBus untuk mengirim data)
+                try {
+                    // Call the business logic controller
+                    parcelController.createParcel(newParcelDTO);
+                    
+                    // Set flag to true on success, so the calling view knows to refresh
+                    this.parcelAddedSuccessfully = true; 
+                    
+                    showAlert(Alert.AlertType.INFORMATION, "Sukses", "Parcel baru berhasil dibuat dan disimpan.");
+                    
+                    // Close the "Add New Parcel" modal
+                    closeModal(event); 
 
-                closeModal(event); // Tutup modal "Add New Parcel" setelah konfirmasi
+                } catch (LogisticsException e) {
+                    // Handle exceptions from the controller (e.g., validation failed)
+                    showAlert(Alert.AlertType.ERROR, "Gagal Membuat Parcel", e.getUserMessage());
+                    e.printStackTrace();
+                }
             } else {
                 System.out.println("Penambahan Parsel Dibatalkan.");
             }
@@ -139,6 +157,10 @@ public class AddParcelModalController {
             System.err.println("Gagal memuat modal konfirmasi: " + e.getMessage());
             // Tampilkan alert ke pengguna jika gagal load FXML konfirmasi
         }
+    }
+
+    public boolean wasParcelAddedSuccessfully() {
+        return this.parcelAddedSuccessfully;
     }
 
     private boolean showConfirmationModal(String title, String message, String iconPath) throws IOException {
@@ -173,7 +195,12 @@ public class AddParcelModalController {
         Stage stage = (Stage) source.getScene().getWindow();
         stage.close();
     }
-    
-    // createNumberTextFormatter() sudah tidak ada karena TextFormatter diinisialisasi langsung di initialize()
-    // dengan UnaryOperator.
+ 
+    private void showAlert(Alert.AlertType alertType, String title, String content) {
+        Alert alert = new Alert(alertType);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
 }

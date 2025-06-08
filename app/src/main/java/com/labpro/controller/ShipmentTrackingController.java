@@ -1,5 +1,6 @@
 package com.labpro.controller; // Sesuaikan dengan struktur paket Anda
 
+import com.labpro.dto.ShipmentDTO;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -23,8 +24,12 @@ import java.net.URL;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+import com.labpro.datastore.DataStore;
 import com.labpro.model.entity.*;
 import com.labpro.model.enums.*;
+import com.labpro.repository.CourierRepository;
+import com.labpro.repository.ParcelRepository;
+
 import javafx.stage.StageStyle;
 
 public class ShipmentTrackingController implements Initializable {
@@ -62,6 +67,7 @@ public class ShipmentTrackingController implements Initializable {
 
     private MainViewController mainViewController; // Untuk navigasi kembali
     private Shipment currentShipment;
+    private ShipmentController shipmentController;
     private ObservableList<Parcel> allParcels = FXCollections.observableArrayList();
 
     private int parcelCurrentPage = 1;
@@ -84,6 +90,7 @@ public class ShipmentTrackingController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupParcelTableColumns();
         setupLogStatusTableColumns();
+        this.shipmentController = new ShipmentController();
     }
 
     public void initializeData(Shipment shipment) {
@@ -207,6 +214,8 @@ public class ShipmentTrackingController implements Initializable {
         });
         parcelBeratColumn.setCellValueFactory(new PropertyValueFactory<>("weight"));
         parcelJenisColumn.setCellValueFactory(new PropertyValueFactory<>("itemType"));
+
+        centerAlignColumns();
     }
 
     private void setupLogStatusTableColumns() {
@@ -218,6 +227,119 @@ public class ShipmentTrackingController implements Initializable {
                 new SimpleStringProperty(cellData.getValue().getStatus().getDisplayName())
         );
         logPesanColumn.setCellValueFactory(new PropertyValueFactory<>("message"));
+
+        centerAlignLogColumns();
+    }
+
+    private void centerAlignColumns() {
+        // Center align untuk parcel table
+        parcelIdColumn.setCellFactory(column -> {
+            return new TableCell<Parcel, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+
+        parcelDimensiColumn.setCellFactory(column -> {
+            return new TableCell<Parcel, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+
+        parcelBeratColumn.setCellFactory(column -> {
+            return new TableCell<Parcel, Double>() {
+                @Override
+                protected void updateItem(Double item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item.toString());
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+
+        parcelJenisColumn.setCellFactory(column -> {
+            return new TableCell<Parcel, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+    }
+
+    // Method baru untuk center align log status table
+    private void centerAlignLogColumns() {
+        logDatetimeColumn.setCellFactory(column -> {
+            return new TableCell<StatusLog, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+
+        logStatusColumn.setCellFactory(column -> {
+            return new TableCell<StatusLog, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+
+        logPesanColumn.setCellFactory(column -> {
+            return new TableCell<StatusLog, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
     }
 
     private void loadParcelsFromShipment() {
@@ -286,12 +408,10 @@ public class ShipmentTrackingController implements Initializable {
     @FXML
     private void handleEditShipment() {
         if (this.currentShipment == null) {
-            // Logika alert Anda sudah benar
             new Alert(Alert.AlertType.WARNING, "Tidak ada shipment yang dipilih untuk diedit.").showAndWait();
             return;
         }
 
-        // Dapatkan node utama untuk diberi efek blur
         Node backgroundNode = editButton.getScene().getRoot();
 
         try {
@@ -305,13 +425,12 @@ public class ShipmentTrackingController implements Initializable {
 
             EditShipmentDialogController dialogController = loader.getController();
 
-            // PENTING: Kirim data asli, bukan list kosong!
-            // TODO: Ganti List.of() ini dengan sumber data kurir dan parsel Anda yang sebenarnya.
-            // Contoh: List<Courier> allCouriers = courierService.getAllCouriers();
-            //         List<Parcel> allParcels = parcelService.getAllParcels();
-            List<Courier> allCouriers = new ArrayList<Courier>();
-            List<Parcel> allParcels = new ArrayList<Parcel>();
-            dialogController.setShipmentToEdit(this.currentShipment, allCouriers, allParcels);
+            CourierRepository courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
+            ParcelRepository parcelRepository = (ParcelRepository) DataStore.getInstance().getRepository(Parcel.class);
+            List<Courier> allActiveCouriers = courierRepository.findActive();
+            List<Parcel> allUnassignedParcels = parcelRepository.findUnassigned();
+
+            dialogController.setShipmentToEdit(this.currentShipment, allActiveCouriers, allUnassignedParcels);
 
             Stage dialogStage = new Stage();
             dialogStage.setTitle("Edit Shipment");
@@ -328,11 +447,24 @@ public class ShipmentTrackingController implements Initializable {
             // Tampilkan dialog dan tunggu
             dialogStage.showAndWait();
 
-            // Setelah dialog ditutup, periksa apakah ada perubahan
             if (dialogController.isSaveClicked()) {
-                System.out.println("Shipment " + this.currentShipment.getId() + " berhasil diperbarui.");
-                // Muat ulang data di halaman ini untuk menampilkan perubahan
-                initializeData(this.currentShipment);
+                System.out.println("save clicked");
+                ShipmentDTO editedDTO = dialogController.getEditedShipmentDTO();
+                String shipmentId = dialogController.getShipmentId();
+
+                if (editedDTO != null && shipmentId != null) {
+                    // Memanggil lapisan logika untuk melakukan update dan menyimpan ke repository
+                    try{
+                        Shipment updatedShipment = shipmentController.updateShipment(shipmentId, editedDTO);
+
+                        // Refresh tampilan dengan objek yang sudah benar-benar ter-update dari repository
+                        initializeData(updatedShipment);
+                        System.out.println("Shipment " + shipmentId + " berhasil diperbarui.");
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+
+                }
             } else {
                 System.out.println("Edit Shipment dibatalkan.");
             }

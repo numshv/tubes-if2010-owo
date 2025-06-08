@@ -10,6 +10,8 @@ public abstract class BaseRepository<T extends Model> {
     protected List<T> entities;
 
     public BaseRepository(List<T> entities) {
+        assert entities != null : "Entities list cannot be null";
+        assert entities.stream().noneMatch(entity -> entity == null) : "Entities list cannot contain null elements";
         this.entities = entities;
     }
 
@@ -22,6 +24,7 @@ public abstract class BaseRepository<T extends Model> {
     }
 
     public void setEntities(List<T> entities) {
+        assert entities != null : "Entities list cannot be null";
         this.entities = entities;
     }
 
@@ -31,7 +34,8 @@ public abstract class BaseRepository<T extends Model> {
     }
 
     public Optional<T> findById(String id){
-        if (id == null || id.trim().isEmpty()) {
+        assert id != null : "ID cannot be null";
+        if (id.trim().isEmpty()) {
             return Optional.empty();
         }
         for (T entity : entities) {
@@ -44,9 +48,8 @@ public abstract class BaseRepository<T extends Model> {
     }
 
     public boolean update(T entity, String id){
-        if (entity == null || id == null || id.trim().isEmpty()) {
-            return false; // Atau throw IllegalArgumentException
-        }
+        assert entity != null : "Entity cannot be null";
+        assert id != null : "ID cannot be null";
         Optional<T> optionalEntity = findById(id);
         if (optionalEntity.isPresent()) {
             int index = entities.indexOf(optionalEntity.get());
@@ -59,6 +62,7 @@ public abstract class BaseRepository<T extends Model> {
     }
 
     public boolean delete(String id) {
+        assert id != null : "ID cannot be null";
         if (id == null || id.trim().isEmpty()) {
             return false;
         }
@@ -70,6 +74,7 @@ public abstract class BaseRepository<T extends Model> {
     }
 
     public boolean exists(String id) {
+        assert id != null : "ID cannot be null";
         if (id == null || id.trim().isEmpty()) {
             return false;
         }
@@ -77,6 +82,7 @@ public abstract class BaseRepository<T extends Model> {
     }
     
     public void save(T entity) {
+        assert entity != null : "Entity cannot be null";
         if (entity == null || entity.getId() == null) { // Pastikan entity dan ID-nya tidak null
             // Pertimbangkan untuk melempar IllegalArgumentException atau mencatat error
             System.err.println("Attempted to save a null entity or an entity with a null ID.");

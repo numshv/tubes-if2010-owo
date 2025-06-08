@@ -1,9 +1,17 @@
 package com.labpro.controller; // Sesuaikan dengan paket Anda
 
-import com.labpro.exception.ShipmentException;
-import com.labpro.model.entity.*;
-import com.labpro.model.enums.Gender;
+import java.io.IOException;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
+import java.util.stream.Collectors;
+
+import com.labpro.dto.ShipmentDTO;
+import com.labpro.model.entity.Courier;
+import com.labpro.model.entity.Parcel;
 import com.labpro.model.enums.ShipmentType;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -13,7 +21,11 @@ import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -22,13 +34,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.StringConverter;
-
-import java.io.IOException;
-import java.net.URL;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ResourceBundle;
 
 public class AddShipmentDialogController implements Initializable {
 
@@ -46,19 +51,16 @@ public class AddShipmentDialogController implements Initializable {
     @FXML private FlowPane selectedParcelsFlowPane;
     @FXML private ComboBox<Parcel> chooseParcelComboBox; // Untuk memilih parcel yang akan ditambahkan
     @FXML private Button addButtonDialog;
-    private Shipment newShipment = null;
+    private ShipmentDTO newShipment = null;
     @FXML private AnchorPane dialogRoot;
 
-    // Untuk menyimpan data parcel yang tersedia untuk dipilih
     private ObservableList<Parcel> availableParcels = FXCollections.observableArrayList();
-    // Untuk menyimpan parcel yang sudah dipilih
     private ObservableList<Parcel> selectedParcels = FXCollections.observableArrayList();
     private ObservableList<Courier> availableCouriers = FXCollections.observableArrayList();
 
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        // Isi ComboBox Tipe dengan nilai dari enum
         tipeComboBox.setItems(FXCollections.observableArrayList(ShipmentType.values()));
         tipeComboBox.setConverter(new StringConverter<ShipmentType>() {
             @Override
@@ -71,7 +73,6 @@ public class AddShipmentDialogController implements Initializable {
             }
         });
 
-        // Listener untuk menampilkan/menyembunyikan field kode negara/provinsi
         tipeComboBox.getSelectionModel().selectedItemProperty().addListener((options, oldValue, newValue) -> {
             if (newValue == ShipmentType.DOMESTIC) {
                 shipmentCodeLabel.setText("Kode Provinsi (3 huruf)");
@@ -101,7 +102,6 @@ public class AddShipmentDialogController implements Initializable {
             }
         });
 
-        // Konfigurasi bagaimana objek Parcel ditampilkan di ComboBox
         chooseParcelComboBox.setConverter(new StringConverter<Parcel>() {
             @Override
             public String toString(Parcel parcel) {
@@ -113,7 +113,6 @@ public class AddShipmentDialogController implements Initializable {
             }
         });
 
-        // Listener untuk ComboBox pilih parcel
         chooseParcelComboBox.setOnAction(event -> {
             Parcel selected = chooseParcelComboBox.getSelectionModel().getSelectedItem();
             if (selected != null) {
@@ -123,31 +122,17 @@ public class AddShipmentDialogController implements Initializable {
             }
         });
 
-        // DUMMY
-        try{
-            List<Courier> couriers = new ArrayList<>();
-            couriers.add(new Courier("Edo R.", Gender.MALE, LocalDate.of(2000, 5, 15), "/images/courier1.jpg"));
-            couriers.add(new Courier("Budi Perkasa", Gender.MALE, LocalDate.of(1995, 3, 22), "/images/default-avatar.png"));
-            couriers.add(new Courier("Siti Nurhaliza", Gender.FEMALE, LocalDate.of(1998, 11, 10), "/images/courier2.jpg"));
-            List<Parcel> parcels = new ArrayList<>();
-            parcels.add(new Parcel(new Dimension3D(10, 10, 10), 1.0, "Buku Novel"));
-            parcels.add(new Parcel(new Dimension3D(5, 5, 5), 0.5, "Kosmetik"));
-            parcels.add(new Parcel(new Dimension3D(30, 20, 15), 5.0, "Laptop"));
-            parcels.add(new Parcel(new Dimension3D(15, 10, 5), 0.8, "Pakaian"));
-
-            setAvailableData(couriers, parcels);
-        }catch (Exception e){}
     }
 
     public void setAvailableData(List<Courier> couriers, List<Parcel> unassignedParcels) {
         this.availableCouriers.setAll(couriers);
         courierComboBox.setItems(this.availableCouriers);
 
-        this.availableParcels.setAll(unassignedParcels);
+        this.availableParcels.setAll(new ArrayList<>(unassignedParcels));
         chooseParcelComboBox.setItems(this.availableParcels);
     }
 
-    public Shipment getNewShipment() {
+    public ShipmentDTO getNewShipment() {
         return this.newShipment;
     }
 
@@ -175,15 +160,6 @@ public class AddShipmentDialogController implements Initializable {
         availableParcels.add(parcel); // Kembalikan ke daftar pilihan
     }
 
-//    // Anda bisa memanggil ini dari luar jika ada list parcel yang sudah ada untuk diedit
-//    public void setSelectedParcels(List<String> parcelIds) {
-//        selectedParcelsFlowPane.getChildren().clear();
-//        selectedParcels.clear();
-//        for (String id : parcelIds) {
-//            addParcelToSelected(id);
-//        }
-//    }
-
 
     @FXML
     private void handleClose() {
@@ -194,18 +170,16 @@ public class AddShipmentDialogController implements Initializable {
     @FXML
     private void handleAddAction(ActionEvent event) {
         if (!validateInput()) {
-            return; // Hentikan jika validasi gagal
+            return;
         }
 
         try {
-            // Tampilkan modal konfirmasi
             boolean confirmed = showConfirmationModal(
                     "Confirm New Shipment",
                     "Are you sure you want to add this shipment?",
                     "/assets/icons/add_plus_icon_green.png" // Ganti dengan path ikon Anda
             );
 
-            // Hanya jika pengguna menekan "Confirm"
             if (confirmed) {
                 System.out.println("Shipment addition confirmed by user.");
 
@@ -218,20 +192,23 @@ public class AddShipmentDialogController implements Initializable {
                 ShipmentType type = tipeComboBox.getValue();
                 Courier assignedCourier = courierComboBox.getValue();
 
-                Shipment shipment;
-                if (type == ShipmentType.DOMESTIC) {
-                    shipment = new DomesticShipment(destination, senderName, senderPhone, recipientName, recipientPhone, shipmentCode);
-                } else {
-                    shipment = new InternationalShipment(destination, senderName, senderPhone, recipientName, recipientPhone, shipmentCode);
-                }
+                List<String> selectedParcelIds = selectedParcels.stream()
+                        .map(Parcel::getId)
+                        .collect(Collectors.toList());
 
-                for (Parcel p : selectedParcels) {
-                    shipment.addParcel(p);
-                }
-                shipment.assignCourier(assignedCourier);
+                this.newShipment = new ShipmentDTO(
+                        destination,
+                        type,
+                        senderName,
+                        senderPhone,
+                        recipientName,
+                        recipientPhone,
+                        selectedParcelIds,
+                        shipmentCode,
+                        assignedCourier.getId()
+                );
+                closeModal(event);
 
-                this.newShipment = shipment; // Simpan hasil
-                closeModal(event); // Tutup dialog utama
             } else {
                 System.out.println("Shipment addition cancelled by user.");
             }
@@ -239,9 +216,6 @@ public class AddShipmentDialogController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
             showAlert(Alert.AlertType.ERROR, "Error", "Failed to load confirmation dialog.");
-        } catch (ShipmentException e) {
-            e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Creation Error", "Failed to create shipment: " + e.getMessage());
         }
     }
 
@@ -259,7 +233,6 @@ public class AddShipmentDialogController implements Initializable {
             showAlert(Alert.AlertType.WARNING, "Incomplete Form", "Please fill in all fields and select at least one parcel.");
             return false;
         }
-        // Tambahkan validasi lain jika perlu (misal, format nomor telepon)
         return true;
     }
 
@@ -299,7 +272,6 @@ public class AddShipmentDialogController implements Initializable {
         closeModal(event);
     }
 
-    // KUNCI 4: Metode closeModal dibuat lebih umum
     private void closeModal(ActionEvent event) {
         Node source = (Node) event.getSource();
         Stage stage = (Stage) source.getScene().getWindow();

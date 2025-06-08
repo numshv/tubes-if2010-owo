@@ -1,26 +1,31 @@
 package com.labpro.controller;
 
-import com.labpro.exception.CourierException;
-import com.labpro.model.entity.*;
-import com.labpro.model.enums.*;
-
-import javafx.collections.FXCollections;
-import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.stage.FileChooser;
-import javafx.stage.Stage;
-import javafx.util.StringConverter;
-
 import java.io.File;
+import java.io.InputStream;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ResourceBundle;
+
+import com.labpro.exception.CourierException;
+import com.labpro.model.entity.Courier;
+import com.labpro.model.enums.Gender;
+
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 public class EditCourierDialogController implements Initializable {
 
@@ -69,37 +74,48 @@ public class EditCourierDialogController implements Initializable {
     public void setCourierToEdit(Courier courier) {
         this.courierBeingEdited = courier;
 
-        // Tampilkan gambar yang ada
-        String photoPath = courier.getPhotoPath();
-        try {
-            if (photoPath != null && !photoPath.isEmpty()) {
-                File imgFile = new File(photoPath);
-                if (imgFile.exists()) {
-                    profileImageView.setImage(new Image(imgFile.toURI().toString()));
-                    this.selectedImageFile = imgFile;
-                } else {
-                    // Coba muat sebagai resource jika bukan path absolut
-                    profileImageView.setImage(new Image(getClass().getResourceAsStream(photoPath)));
-                }
-            } else {
-                throw new Exception("Photo path is null or empty, using default.");
-            }
-        } catch (Exception e) {
-            // Jika semua gagal, gunakan gambar default
-            profileImageView.setImage(new Image(getClass().getResourceAsStream("/images/default-avatar.png")));
-        }
+        // Gunakan metode loadImage yang lebih cerdas
+        profileImageView.setImage(loadImage(courier.getPhotoPath()));
 
         // Isi semua field dengan data dari objek Courier
         nameField.setText(courier.getName());
         genderComboBox.setValue(courier.getGender());
         dobPicker.setValue(courier.getBirthDate());
+        if (courier.getNomorTelepon() != null) {
+        nomorTeleponField.setText(courier.getNomorTelepon());
+        } else {
+            nomorTeleponField.setText(""); // Kosongkan jika datanya null
+        }
+        if (courier.getUser() != null) {
+            usernameField.setText(courier.getUser().getUsername());
+        }
+        usernameField.setEditable(false); // Username tidak boleh diedit
+    }
 
-        // TODO: Ganti ini setelah Anda menambahkan field ke entitas Courier
-        // Asumsi sementara untuk username dan nomor telepon
-        // usernameField.setText(courier.getUsername());
-        // nomorTeleponField.setText(courier.getNomorTelepon());
-        usernameField.setText("user_" + courier.getName().toLowerCase()); // Contoh
-        nomorTeleponField.setText("08123456789"); // Contoh
+    private Image loadImage(String path) {
+        try {
+            if (path != null && !path.isEmpty()) {
+                // Coba muat sebagai resource internal terlebih dahulu
+                // Cocok untuk path seperti "/images/default-avatar.png"
+                InputStream inputStream = getClass().getResourceAsStream(path);
+                if (inputStream != null) {
+                    return new Image(inputStream);
+                }
+
+                // Jika gagal, coba muat sebagai file dari sistem (path absolut)
+                // Cocok untuk path seperti "C:\Users\..." dari FileChooser
+                File file = new File(path);
+                if (file.exists()) {
+                    return new Image(file.toURI().toString());
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Gagal memuat gambar dari path: " + path + " | Error: " + e.getMessage());
+        }
+
+        // Jika semua cara gagal, kembalikan gambar default
+        System.out.println("Menggunakan gambar default karena path tidak valid atau file tidak ditemukan.");
+        return new Image(getClass().getResourceAsStream("/assets/default-avatar.png"));
     }
 
     private void setupEditableField(TextField textField, String currentValue) {
@@ -176,29 +192,24 @@ public class EditCourierDialogController implements Initializable {
             return;
         }
 
-        try {
-            // Update objek Courier yang ada dengan memanggil setter-nya
-            courierBeingEdited.setName(name);
-            courierBeingEdited.setGender(gender);
-            courierBeingEdited.setBirthDate(dob);
+         try {
+            courierBeingEdited.setName(nameField.getText());
+            courierBeingEdited.setGender(genderComboBox.getValue());
+            courierBeingEdited.setBirthDate(dobPicker.getValue());
             if (selectedImageFile != null) {
                 courierBeingEdited.setPhotoPath(selectedImageFile.getAbsolutePath());
             }
+            courierBeingEdited.setNomorTelepon(nomorTeleponField.getText());
 
-            // TODO: Panggil setter untuk username dan nomor telepon setelah ditambahkan ke entitas
-            // courierBeingEdited.setUsername(usernameField.getText());
-            // courierBeingEdited.setNomorTelepon(nomorTeleponField.getText());
+            // Panggil validasi dari entitas itu sendiri
+            courierBeingEdited.validate(); 
 
-            // Panggil validasi internal dari entitas
-            courierBeingEdited.validate();
-
-            saveClicked = true;
-            System.out.println("Kurir diperbarui: " + courierBeingEdited.getName());
-            handleCloseAction();
+            saveClicked = true; // Tandai bahwa perubahan ingin disimpan
+            handleCloseAction(); // Tutup dialog
 
         } catch (IllegalArgumentException | CourierException e) {
-            // Tangkap error dari setter atau validate() dan tampilkan ke pengguna
-            showAlert(Alert.AlertType.ERROR, "Data Tidak Valid", e.getMessage());
+            // ... di dalam blok catch
+            showAlert(Alert.AlertType.ERROR, "Penyebab Error:", e.getClass().getSimpleName() + ": " + e.getMessage());
         }
     }
 

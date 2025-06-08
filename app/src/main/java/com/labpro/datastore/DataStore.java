@@ -1,10 +1,10 @@
 package com.labpro.datastore;
 
 import java.io.File;
-import java.util.ArrayList; // SOLUSI 2: Menambahkan import yang hilang
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.*;
 
 import com.labpro.exception.DataStoreException;
 import com.labpro.model.base.Model;
@@ -13,6 +13,8 @@ import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.user.User;
 import com.labpro.repository.BaseRepository;
+import com.labpro.repository.ParcelRepository;
+import com.labpro.repository.ShipmentRepository;
 
 
 //Singleton
@@ -25,7 +27,7 @@ public class DataStore {
 
     private DataStore() {
         this.repositories = new HashMap<>();
-        this.basePath = "app/src/main/data/";
+        this.basePath = "src/main/data/";
         this.defaultFormat = "json";
     }
 
@@ -42,6 +44,50 @@ public class DataStore {
         loadEntity(Courier.class, fileType);
         loadEntity(Shipment.class, fileType);
         loadEntity(User.class, fileType);
+        buildRelationships();
+        initializeObjects();
+    }
+
+    private void initializeObjects(){
+        List<Class<? extends Model>> entityClasses = Arrays.asList(Shipment.class, Parcel.class, Courier.class, User.class);
+
+        for (Class<? extends Model> entityClass : entityClasses) {
+            BaseRepository<? extends Model> repository = instance.getRepository(entityClass);
+
+            if (repository != null) {
+                for (Model entity : repository.getEntities()) {
+                    entity.initializeObject();
+                }
+            } else {
+                System.err.println("Repository not found for: " + entityClass.getSimpleName());
+            }
+        }
+    }
+
+    private void buildRelationships() {
+        System.out.println("Building object relationships...");
+
+        ShipmentRepository shipmentRepo = (ShipmentRepository) getRepository(Shipment.class);
+        ParcelRepository parcelRepo = (ParcelRepository) getRepository(Parcel.class);
+
+        if (shipmentRepo == null || parcelRepo == null) {
+            System.err.println("Cannot build relationships: repository not found.");
+            return;
+        }
+
+        List<Parcel> allParcels = parcelRepo.findAll();
+
+        for (Parcel parcel : allParcels) {
+            if (parcel.getShipmentId() != null && !parcel.getShipmentId().isEmpty()) {
+                Optional<Shipment> ownerShipmentOpt = shipmentRepo.findById(parcel.getShipmentId());
+                ownerShipmentOpt.ifPresent(ownerShipment -> {
+                    if (!ownerShipment.getParcels().contains(parcel)) {
+                        ownerShipment.addParcel(parcel);
+                    }
+                });
+            }
+        }
+        System.out.println("Object relationships built successfully.");
     }
 
     private <T extends Model> void loadEntity(Class<T> entityClass, String fileType) throws DataStoreException {
