@@ -8,6 +8,7 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.labpro.datastore.DataStore;
 import com.labpro.exception.CourierException;
 import com.labpro.model.base.Model;
 import com.labpro.model.base.SoftDeletable;
@@ -28,11 +29,10 @@ public class Courier implements Model, SoftDeletable {
     @JsonProperty("isActive")
     private boolean isActive;
 
+    private String userId;
+    @JsonIgnore
     private User user;
 
-    private List<String> shipmentIds;
-    @JsonIgnore
-    private List<Shipment> shipments;
     private String nomorTelepon;
 
     private static synchronized String generateNextCourierEntityId() {
@@ -68,8 +68,7 @@ public class Courier implements Model, SoftDeletable {
 
     @Override
     public void initializeObject() {
-        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
-        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+        this.user = DataStore.getInstance().getRepository(User.class).findById(userId).orElse(null);
     }
 
     public String getName() {
