@@ -1,6 +1,6 @@
 <ArrayList>
   <item>
-    <id>shipment-101</id>
+    <id>SH000001</id>
     <destination>Jl. Merdeka No. 10, Jakarta</destination>
     <noResi>1</noResi>
     <type>DOMESTIC</type>
@@ -13,14 +13,14 @@
     <recipientPhone>081122334455</recipientPhone>
     <statusLogs/>
     <provinceCode>JKT</provinceCode>
-    <courierId>CR0001</courierId>
+    <courierId>CR0002</courierId>
   </item>
   <item>
-    <id>shipment-102</id>
+    <id>SH000002</id>
     <destination>Jl. Sudirman Kav. 5, Bandung</destination>
-    <noResi>5</noResi>
+    <noResi>2</noResi>
     <type>DOMESTIC</type>
-    <status>SHIPPED</status>
+    <status>ARRIVED</status>
     <createdDate>2025-05-21T09:30:00</createdDate>
     <updatedDate>2025-06-08T20:31:51.478597446</updatedDate>
     <senderName>Elektronik Jaya</senderName>
@@ -30,5 +30,85 @@
     <statusLogs/>
     <provinceCode>JKT</provinceCode>
     <courierId>CR0001</courierId>
+  </item>
+  <item>
+    <id>SH000003</id>
+    <destination>Jl. Pahlawan No. 45, Surabaya</destination>
+    <noResi>3</noResi>
+    <type>DOMESTIC</type>
+    <status>ARRIVED</status>
+    <createdDate>2025-05-19T15:00:00</createdDate>
+    <updatedDate>2025-06-08T20:23:46.7224445</updatedDate>
+    <senderName>Fashionista Store</senderName>
+    <senderPhone>085566778899</senderPhone>
+    <recipientName>David Chen</recipientName>
+    <recipientPhone>083344556677</recipientPhone>
+    <statusLogs/>
+    <provinceCode>JKT</provinceCode>
+    <courierId>CR0001</courierId>
+  </item>
+  <item>
+    <id>SH000004</id>
+    <destination>Jl. Gatot Subroto No. 12, Medan</destination>
+    <noResi>4</noResi>
+    <type>DOMESTIC</type>
+    <status>FAILED</status>
+    <createdDate>2025-05-22T11:00:00</createdDate>
+    <updatedDate>2025-06-08T20:23:46.7234397</updatedDate>
+    <senderName>Perlengkapan Olahraga</senderName>
+    <senderPhone>082299887766</senderPhone>
+    <recipientName>Kevin Sanjaya</recipientName>
+    <recipientPhone>081234567890</recipientPhone>
+    <statusLogs/>
+    <provinceCode>JKT</provinceCode>
+    <courierId/>
+  </item>
+  <item>
+    <id>SH000005</id>
+    <destination>mmmmmmmmm</destination>
+    <noResi>5</noResi>
+    <type>DOMESTIC</type>
+    <status>WAITING_CONFIRMATION</status>
+    <createdDate>2025-06-08T09:56:20.5683319</createdDate>
+    <updatedDate>2025-06-08T20:23:46.7256056</updatedDate>
+    <senderName>NNNN</senderName>
+    <senderPhone>1234567890</senderPhone>
+    <recipientName>NNNNNNN</recipientName>
+    <recipientPhone>12345678909</recipientPhone>
+    <statusLogs/>
+    <provinceCode>JKT</provinceCode>
+    <courierId>CR0001</courierId>
+  </item>
+  <item>
+    <id>SH000006</id>
+    <destination>mmmmmmmmmm</destination>
+    <noResi>6</noResi>
+    <type>DOMESTIC</type>
+    <status>WAITING_CONFIRMATION</status>
+    <createdDate>2025-06-08T10:57:23.2702823</createdDate>
+    <updatedDate>2025-06-08T20:23:46.7266403</updatedDate>
+    <senderName>JJJJJJJJJJJ</senderName>
+    <senderPhone>1234567890</senderPhone>
+    <recipientName>JJJJJJJJJ</recipientName>
+    <recipientPhone>1234567890</recipientPhone>
+    <statusLogs/>
+    <provinceCode>JKR</provinceCode>
+    <courierId/>
+  </item>
+  <item>
+    <id>SH000007</id>
+    <destination>dfghjk</destination>
+    <noResi>7</noResi>
+    <type>DOMESTIC</type>
+    <status>WAITING_CONFIRMATION</status>
+    <createdDate>2025-06-08T10:58:06.3957087</createdDate>
+    <updatedDate>2025-06-08T20:23:46.7286412</updatedDate>
+    <senderName>FGH</senderName>
+    <senderPhone>1234567890</senderPhone>
+    <recipientName>GHJ</recipientName>
+    <recipientPhone>1234567890</recipientPhone>
+    <statusLogs/>
+    <provinceCode>AAA</provinceCode>
+    <courierId>CR0002</courierId>
   </item>
 </ArrayList>
