@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.labpro.datastore.DataStore;
 import com.labpro.exception.CourierException;
 import com.labpro.model.base.Model;
 import com.labpro.model.base.SoftDeletable;
@@ -15,6 +17,7 @@ import com.labpro.model.enums.Gender;
 import com.labpro.model.user.User;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Courier implements Model, SoftDeletable {
 
     private String id;
@@ -28,11 +31,11 @@ public class Courier implements Model, SoftDeletable {
     @JsonProperty("isActive")
     private boolean isActive;
 
+    private String userId;
+
+    @JsonIgnore
     private User user;
 
-    private List<String> shipmentIds;
-    @JsonIgnore
-    private List<Shipment> shipments;
     private String nomorTelepon;
 
     private static synchronized String generateNextCourierEntityId() {
@@ -57,7 +60,7 @@ public class Courier implements Model, SoftDeletable {
         this.gender = gender;
         this.birthDate = birthDate;
         this.photoPath = (photoPath == null || photoPath.trim().isEmpty()) ? null : photoPath.trim();
-        this.nomorTelepon = nomorTelepon; // <-- Tambahkan baris ini
+        this.nomorTelepon = nomorTelepon;
         // Hapus this.validate() dari sini agar validasi dilakukan di controller setelah semua data di-set
     }
 
@@ -68,8 +71,7 @@ public class Courier implements Model, SoftDeletable {
 
     @Override
     public void initializeObject() {
-        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
-        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+        this.user = DataStore.getInstance().getRepository(User.class).findById(userId).orElse(null);
     }
 
     public String getName() {

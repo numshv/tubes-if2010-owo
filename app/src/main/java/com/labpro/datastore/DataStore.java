@@ -45,6 +45,23 @@ public class DataStore {
         loadEntity(Shipment.class, fileType);
         loadEntity(User.class, fileType);
         buildRelationships();
+        initializeObjects();
+    }
+
+    private void initializeObjects(){
+        List<Class<? extends Model>> entityClasses = Arrays.asList(Shipment.class, Parcel.class, Courier.class, User.class);
+
+        for (Class<? extends Model> entityClass : entityClasses) {
+            BaseRepository<? extends Model> repository = instance.getRepository(entityClass);
+
+            if (repository != null) {
+                for (Model entity : repository.getEntities()) {
+                    entity.initializeObject();
+                }
+            } else {
+                System.err.println("Repository not found for: " + entityClass.getSimpleName());
+            }
+        }
     }
 
     private void buildRelationships() {
@@ -95,9 +112,6 @@ public class DataStore {
         List<T> loadedData = adapter.read(filePath);
 
         if (loadedData != null) {
-            for (T entity : loadedData) {
-                entity.initializeObject();
-            }
             repository.setEntities(loadedData);
         } else {
             repository.setEntities(new ArrayList<>());

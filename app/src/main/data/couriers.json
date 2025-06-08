@@ -1,51 +1,22 @@
 [ {
-  "id" : "CR0001",
-  "name" : "John DoeL",
+  "id" : "courier-001",
+  "name" : "John Doe",
   "gender" : "MALE",
-  "photoPath" : "C:\\Users\\Syifa\\Desktop\\if2010-tubes-2-2425-owo\\app\\src\\main\\resources\\assets\\CatAva.png",
+  "photoPath" : "/images/user_profile_placeholder.png",
   "birthDate" : "1990-05-15",
-  "user" : {
-    "role" : "COURIER",
-    "id" : "user-courier-01",
-    "username" : "john_doe",
-    "role" : "COURIER"
-  },
-  "nomorTelepon" : "081234567890",
   "isActive" : true
 }, {
-  "id" : "CR0002",
+  "id" : "courier-002",
   "name" : "Jane Smith",
   "gender" : "FEMALE",
   "photoPath" : "/images/user_profile_placeholder.png",
   "birthDate" : "1992-08-21",
-  "nomorTelepon" : "089876543210",
   "isActive" : true
 }, {
-  "id" : "CR0003",
+  "id" : "courier-004",
   "name" : "Siti Aminah",
   "gender" : "FEMALE",
   "photoPath" : "/images/user_profile_placeholder.png",
   "birthDate" : "1995-02-20",
-  "user" : {
-    "role" : "COURIER",
-    "id" : "user-courier-02",
-    "username" : "siti_aminah",
-    "role" : "COURIER"
-  },
-  "nomorTelepon" : "081222334455",
-  "isActive" : true
-}, {
-  "id" : "CR0004",
-  "name" : "Empat",
-  "gender" : "MALE",
-  "photoPath" : "/images/default-avatar.png",
-  "birthDate" : "2025-06-04",
-  "user" : {
-    "role" : "COURIER",
-    "id" : "US0003",
-    "username" : "empat",
-    "role" : "COURIER"
-  },
-  "nomorTelepon" : "084444444444",
   "isActive" : true
 } ]

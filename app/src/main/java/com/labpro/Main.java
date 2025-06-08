@@ -14,7 +14,6 @@ import com.labpro.repository.UserRepository;
 import javafx.application.Application;
 
 public class Main {
-
     /**
      * Metode ini mempersiapkan semua data yang dibutuhkan aplikasi.
      */
