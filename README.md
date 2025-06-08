@@ -210,15 +210,8 @@ java --module-path $PATH_TO_FX --add-modules javafx.controls,javafx.fxml -jar ta
         │   │       │   ├── plugin
         │   │       │   ├── shipping
         │   │       │   └── threading
-        │   │       ├── util
-        │   │       └── view
-        │   │           ├── auth
-        │   │           ├── base
-        │   │           ├── courier
-        │   │           ├── main
-        │   │           ├── parcel
-        │   │           ├── settings
-        │   │           └── shipment
+        │   │       └── util
+        │   │       
         │   ├── css
         │   └── fxml
         │       ├── auth
