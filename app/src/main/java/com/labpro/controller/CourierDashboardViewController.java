@@ -126,6 +126,13 @@ public class CourierDashboardViewController implements Initializable {
         }
     }
     
+    private void refreshTableData() {
+        loadData();
+        // Predikat filter akan otomatis diterapkan kembali oleh FilteredList
+        // Cukup perbarui paginasi untuk menyesuaikan dengan data yang mungkin berubah jumlahnya.
+        setupPagination();
+    }
+
     /**
      * Mengatur listener filter untuk mengubah predicate dari FilteredList.
      */
@@ -252,63 +259,81 @@ public class CourierDashboardViewController implements Initializable {
 
         editStatusColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue()));
         editStatusColumn.setCellFactory(column -> new TableCell<ShipmentRow, ShipmentRow>() {
-            // Menggunakan Display Name dari Enum untuk konsistensi di UI
-            private final ComboBox<String> comboBox = new ComboBox<>(
-                FXCollections.observableArrayList(
-                    Stream.of(ShipmentStatus.values())
-                          .map(ShipmentStatus::getDisplayName)
-                          .collect(Collectors.toList())
-                )
-            );
+            private final Button btnKonfirmasi = new Button("Konfirmasi");
+            private final Button btnAmbilPaket = new Button("Ambil Paket");
+            private final ComboBox<String> statusComboBox = new ComboBox<>();
+            private final HBox actionPane = new HBox(5);
             
-            private boolean isSettingUp = false;
-
-            { 
-                comboBox.valueProperty().addListener((obs, oldValue, newValue) -> {
-                    if (isSettingUp || isInitializing || newValue == null) {
-                        return;
-                    }
-                    
-                    ShipmentRow shipmentRow = getItem();
-                    if (shipmentRow == null || newValue.equals(shipmentRow.statusProperty().get())) {
-                        return; 
-                    }
-                    
-                    // Panggil metode helper yang sudah diperbaiki
-                    boolean success = updateShipmentStatus(shipmentRow.getShipmentId(), newValue);
-                    
-                    if (success) {
-                        // Update UI hanya jika logika bisnis berhasil
-                        shipmentRow.statusProperty().set(newValue);
-                        Platform.runLater(() -> {
-                            showAlert(Alert.AlertType.INFORMATION, "Berhasil", "Status berhasil diubah ke: " + newValue);
-                        });
-                    } else {
-                        // Jika gagal, kembalikan ComboBox ke nilai sebelumnya
-                        Platform.runLater(() -> {
-                            isSettingUp = true;
-                            comboBox.setValue(oldValue);
-                            isSettingUp = false;
-                        });
-                    }
+            {
+                // Aksi untuk tombol "Konfirmasi"
+                btnKonfirmasi.setOnAction(event -> {
+                    updateShipmentStatus(getItem().getShipment(), ShipmentStatus.PROCESSING, "Dikonfirmasi oleh kurir.");
                 });
+
+                // Aksi untuk tombol "Ambil Paket"
+                btnAmbilPaket.setOnAction(event -> {
+                    updateShipmentStatus(getItem().getShipment(), ShipmentStatus.WAITING_COURIER, "Paket diambil oleh kurir.");
+                });
+                
+                // Aksi untuk ComboBox
+                statusComboBox.setOnAction(event -> {
+                    String selectedStatusName = statusComboBox.getValue();
+                    Shipment shipment = getItem().getShipment();
+                    if (selectedStatusName == null || shipment == null) return;
+                    
+                    // Konversi display name kembali ke enum
+                    Stream.of(ShipmentStatus.values())
+                        .filter(s -> s.getDisplayName().equals(selectedStatusName))
+                        .findFirst()
+                        .ifPresent(newStatus -> {
+                            updateShipmentStatus(shipment, newStatus, "Status diubah oleh kurir.");
+                        });
+                });
+
+                actionPane.setAlignment(Pos.CENTER);
             }
 
             @Override
-            protected void updateItem(ShipmentRow shipmentRowItem, boolean empty) {
-                super.updateItem(shipmentRowItem, empty);
-                if (empty || shipmentRowItem == null) {
+            protected void updateItem(ShipmentRow shipmentRow, boolean empty) {
+                super.updateItem(shipmentRow, empty);
+                if (empty || shipmentRow == null) {
                     setGraphic(null);
                 } else {
-                    String currentStatus = shipmentRowItem.statusProperty().get();
-                    isSettingUp = true;
-                    comboBox.setValue(currentStatus);
-                    isSettingUp = false;
-                    setGraphic(comboBox);
-                    setAlignment(Pos.CENTER);
+                    Shipment shipment = shipmentRow.getShipment();
+                    ShipmentStatus currentStatus = shipment.getStatus();
+                    
+                    actionPane.getChildren().clear(); // Kosongkan panel aksi
+                    
+                    switch (currentStatus) {
+                        case WAITING_CONFIRMATION:
+                            actionPane.getChildren().add(btnKonfirmasi);
+                            break;
+                        case PROCESSING:
+                            actionPane.getChildren().add(btnAmbilPaket);
+                            break;
+                        case WAITING_COURIER:
+                        case SHIPPED:
+                            // Isi ComboBox hanya dengan transisi yang valid
+                            List<String> validTransitions = Stream.of(ShipmentStatus.values())
+                                .filter(currentStatus::canTransitionTo)
+                                .map(ShipmentStatus::getDisplayName)
+                                .collect(Collectors.toList());
+                            
+                            statusComboBox.setItems(FXCollections.observableArrayList(validTransitions));
+                            statusComboBox.setPromptText("Ubah Status");
+                            actionPane.getChildren().add(statusComboBox);
+                            break;
+                        default:
+                            // Untuk status ARRIVED, FAILED, atau status terminal lainnya
+                            Label labelSelesai = new Label("-");
+                            actionPane.getChildren().add(labelSelesai);
+                            break;
+                    }
+                    setGraphic(actionPane);
                 }
             }
         });
+
 
 
         parcelsColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue()));
@@ -359,38 +384,15 @@ public class CourierDashboardViewController implements Initializable {
     /**
      * Method untuk mengupdate status shipment ke repository/file
      */
-    private boolean updateShipmentStatus(String shipmentId, String newStatusDisplayName) {
+    private void updateShipmentStatus(Shipment shipment, ShipmentStatus newStatus, String message) {
+        if (shipment == null) return;
         try {
-            if (shipmentController == null) {
-                 showAlert(Alert.AlertType.ERROR, "Error", "Shipment Controller tidak terinisialisasi.");
-                 return false;
-            }
-
-            // 1. Konversi String display name ke Enum ShipmentStatus
-            ShipmentStatus newStatusEnum = null;
-            for (ShipmentStatus status : ShipmentStatus.values()) {
-                if (status.getDisplayName().equalsIgnoreCase(newStatusDisplayName)) {
-                    newStatusEnum = status;
-                    break;
-                }
-            }
-
-            if (newStatusEnum == null) {
-                throw new Exception("Status tidak valid: " + newStatusDisplayName);
-            }
-
-            // 2. Buat pesan log sederhana
-            String logMessage = "Status diubah oleh kurir.";
-
-            // 3. Panggil metode yang benar di ShipmentController
-            shipmentController.updateStatus(shipmentId, newStatusEnum, logMessage);
-            
-            return true; // Berhasil
-
+            shipmentController.updateStatus(shipment.getId(), newStatus, message);
+            showAlert(Alert.AlertType.INFORMATION, "Berhasil", "Status berhasil diubah ke: " + newStatus.getDisplayName());
+            refreshTableData(); // Muat ulang data dari sumber dan perbarui seluruh UI
         } catch (Exception e) {
             e.printStackTrace();
             showAlert(Alert.AlertType.ERROR, "Update Gagal", "Gagal mengubah status: " + e.getMessage());
-            return false;
         }
     }
     /**
