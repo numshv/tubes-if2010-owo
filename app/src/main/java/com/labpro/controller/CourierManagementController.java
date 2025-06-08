@@ -183,15 +183,29 @@ public class CourierManagementController implements Initializable {
             }
         });
         // Kolom Aksi (Edit dan Delete)
-        setupActionColumn(editColumn, "✏️", "edit-button", this::handleEditCourier);
-        setupActionColumn(deleteColumn, "🗑️", "delete-button", this::handleDeleteCourier);
+        setupActionColumn(editColumn, "/assets/edit_icon.png", "edit-button", this::handleEditCourier);
+        setupActionColumn(deleteColumn, "/assets/delete_icon.png", "delete-button", this::handleDeleteCourier);
     }
 
-    private void setupActionColumn(TableColumn<Courier, Void> column, String buttonText, String styleClass, java.util.function.Consumer<Courier> handler) {
+    private void setupActionColumn(TableColumn<Courier, Void> column, String iconPath, String styleClass, java.util.function.Consumer<Courier> handler) {
         column.setCellFactory(param -> new TableCell<Courier, Void>() {
-            private final Button btn = new Button(buttonText);
+            private final Button btn = new Button();
             {
+                try {
+                    ImageView iconView = new ImageView(new Image(getClass().getResourceAsStream(iconPath)));
+                    iconView.setFitHeight(16);
+                    iconView.setFitWidth(16);
+                    btn.setGraphic(iconView);
+                } catch (Exception e) {
+                    // Fallback jika ikon gagal dimuat
+                    btn.setText(styleClass.equals("edit-button") ? "E" : "D");
+                    System.err.println("Gagal memuat ikon: " + iconPath);
+                }
+                
                 btn.getStyleClass().add(styleClass);
+                btn.setStyle("-fx-background-color: transparent;");
+                btn.setCursor(javafx.scene.Cursor.HAND);
+                
                 btn.setOnAction(event -> {
                     Courier courier = getTableView().getItems().get(getIndex());
                     handler.accept(courier);
