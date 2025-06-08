@@ -7,9 +7,14 @@ import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import com.labpro.AppSession; // <-- Pastikan ini diimpor
 import com.labpro.datastore.DataStore;
 import com.labpro.model.entity.Courier;
+import com.labpro.model.enums.UserRole;
+import com.labpro.model.user.User;
 import com.labpro.repository.CourierRepository;
+import com.labpro.repository.UserRepository;
+import com.labpro.util.UserSession;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -27,14 +32,16 @@ public class LoginViewController implements Initializable {
     @FXML private Button loginBtn;
     @FXML private Label errorLabel;
 
+    private UserRepository userRepository;
     private CourierRepository courierRepository;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        this.userRepository = (UserRepository) DataStore.getInstance().getRepository(User.class);
         this.courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
         
-        if (this.courierRepository == null) {
-            System.err.println("FATAL: CourierRepository tidak dapat diinisialisasi.");
+        if (this.userRepository == null || this.courierRepository == null) {
+            System.err.println("FATAL: Repository tidak dapat diinisialisasi.");
             loginBtn.setDisable(true);
             errorLabel.setText("Gagal memuat data aplikasi.");
             return;
@@ -54,20 +61,36 @@ public class LoginViewController implements Initializable {
             return;
         }
 
-        if (username.equalsIgnoreCase("admin")) {
-            System.out.println("Login sebagai Admin berhasil!");
-            navigateTo("/fxml/shipment/ShipmentManagementView.fxml", "OWO - Shipment Management");
-        } else {
-            // Gunakan findByUsername
-            Optional<Courier> courierOpt = courierRepository.findByUsername(username);
+        Optional<User> userOpt = userRepository.authenticate(username, username);
 
-            if (courierOpt.isPresent()) {
-                System.out.println("Login sebagai Courier " + username + " berhasil!");
-                navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
-            } else {
-                System.out.println("Login gagal. Username tidak ditemukan.");
-                errorLabel.setText("Username tidak terdaftar.");
+        if (userOpt.isPresent()) {
+            User loggedInUser = userOpt.get();
+            
+            // Simpan user ke UserSession (praktik yang baik)
+            UserSession.getInstance().login(loggedInUser);
+
+            System.out.println("Login berhasil! Pengguna: " + loggedInUser.getUsername() + ", Role: " + loggedInUser.getRole());
+
+            if (loggedInUser.getRole() == UserRole.COURIER) {
+                // Gunakan metode yang lebih efisien dari repository
+                Optional<Courier> courierOpt = courierRepository.findByUserId(loggedInUser.getId());
+
+                if (courierOpt.isPresent()) {
+                    // Set Courier ke AppSession agar bisa diakses oleh CourierDashboardViewController
+                    AppSession.setCurrentCourier(courierOpt.get());
+                    System.out.println("Profil Kurir ditemukan dan disimpan ke sesi: " + courierOpt.get().getName());
+                    navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
+                } else {
+                    errorLabel.setText("Data korup: Profil kurir untuk pengguna ini tidak ditemukan.");
+                    UserSession.getInstance().logout(); // Logout karena sesi tidak lengkap
+                }
+            } else if (loggedInUser.getRole() == UserRole.ADMIN) {
+                navigateTo("/fxml/shipment/ShipmentManagementView.fxml", "OWO - Shipment Management");
             }
+
+        } else {
+            System.out.println("Login gagal. Username tidak ditemukan atau password salah.");
+            errorLabel.setText("Username tidak terdaftar.");
         }
     }
 

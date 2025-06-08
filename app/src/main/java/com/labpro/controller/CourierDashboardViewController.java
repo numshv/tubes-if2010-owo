@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import com.labpro.AppSession;
 import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Dimension3D;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
@@ -31,11 +33,11 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import  javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
-import  javafx.scene.image.ImageView;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
@@ -71,6 +73,8 @@ public class CourierDashboardViewController implements Initializable {
     private FilteredList<ShipmentRow> filteredData;
     private Clock clock;
 
+    private Courier currentCourier;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         setupClock();
@@ -92,10 +96,25 @@ public class CourierDashboardViewController implements Initializable {
     }
 
     private void loadData() {
-        DataStore datastore = DataStore.getInstance();
-        ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
-        for (Shipment ship : repository.getEntities()) {
-            masterData.add(new ShipmentRow("INV" + String.valueOf(ship.getNoResi()), ship.getRecipientName(), ship.getDestination(), String.valueOf(ship.getStatus())));
+        ShipmentRepository shipmentRepo = (ShipmentRepository) DataStore.getInstance().getRepository(Shipment.class);
+        Courier loggedInCourier = AppSession.getCurrentCourier();
+
+        if (loggedInCourier == null) {
+            System.err.println("Courier login tidak ditemukan.");
+            return;
+        }
+
+        System.out.println("Courier yang login: " + loggedInCourier.getId());
+
+        for (Shipment ship : shipmentRepo.getEntities()) {
+            if (loggedInCourier.getId().equals(ship.getCourierId())) {
+                masterData.add(new ShipmentRow(
+                    "INV" + ship.getNoResi(),
+                    ship.getRecipientName(),
+                    ship.getDestination(),
+                    String.valueOf(ship.getStatus())
+                ));
+            }
         }
     }
     
@@ -133,6 +152,16 @@ public class CourierDashboardViewController implements Initializable {
         });
 
         updateTablePage(1, itemsPerPage);
+    }
+
+    public void setCourier(Courier courier) {
+        this.currentCourier = courier;
+
+        // Setelah kita tahu siapa kurirnya, baru kita muat datanya.
+        // Panggil `loadData()` di sini, bukan di initialize().
+        if (this.currentCourier != null) {
+            loadData();
+        }
     }
 
     /**

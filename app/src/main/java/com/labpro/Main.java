@@ -14,10 +14,11 @@ import com.labpro.repository.UserRepository;
 import javafx.application.Application;
 
 public class Main {
+
     /**
      * Metode ini mempersiapkan semua data yang dibutuhkan aplikasi.
      */
-    private static void initializeDataStore() {
+    public static void initializeDataStore() {
         System.out.println("Initializing DataStore and registering repositories...");
         DataStore dataStore = DataStore.getInstance();
 
@@ -40,7 +41,7 @@ public class Main {
         }
     }
 
-    private static void initializeIdSequences(DataStore dataStore) {
+    public static void initializeIdSequences(DataStore dataStore) {
         System.out.println("Initializing ID sequences...");
 
         // Inisialisasi untuk Courier
@@ -74,41 +75,6 @@ public class Main {
      * Ini adalah titik masuk utama aplikasi Anda.
      */
     public static void main(String[] args) {
-        // Langkah 1: Muat semua data dari file.
-        initializeDataStore();
-
-        System.out.println("\n--- DATASTORE CONTENT CHECK ---");
-        try {
-            // Ambil repository untuk masing-masing tipe data
-            ShipmentRepository shipmentRepo = (ShipmentRepository) DataStore.getInstance().getRepository(Shipment.class);
-            ParcelRepository parcelRepo = (ParcelRepository) DataStore.getInstance().getRepository(Parcel.class);
-            CourierRepository courierRepo = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
-
-            // Cek apakah repository tidak null, lalu cetak ukurannya
-            if (shipmentRepo != null) {
-                System.out.println("Jumlah Shipment yang dimuat: " + shipmentRepo.findAll().size());
-            } else {
-                System.out.println("ShipmentRepository tidak ditemukan.");
-            }
-
-            if (parcelRepo != null) {
-                System.out.println("Jumlah Parcel yang dimuat: " + parcelRepo.findAll().size());
-            } else {
-                System.out.println("ParcelRepository tidak ditemukan.");
-            }
-
-            if (courierRepo != null) {
-                System.out.println("Jumlah Courier yang dimuat: " + courierRepo.findAll().size());
-            } else {
-                System.out.println("CourierRepository tidak ditemukan.");
-            }
-
-        } catch (Exception e) {
-            System.err.println("Gagal saat memeriksa isi datastore: " + e.getMessage());
-        }
-        System.out.println("--- END CHECK ---\n");
-        
-        // Langkah 2: Setelah data siap, luncurkan aplikasi JavaFX (App.class).
         Application.launch(App.class, args);
     }
 }

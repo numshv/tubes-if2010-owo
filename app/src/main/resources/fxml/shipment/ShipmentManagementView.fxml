@@ -117,7 +117,7 @@
                             <VBox styleClass="table-container" VBox.vgrow="ALWAYS">
                                 <TableView fx:id="shipmentTable" styleClass="shipment-table" VBox.vgrow="ALWAYS">
                                     <columns>
-                                        <TableColumn fx:id="idColumn" text="ID" minWidth="60" prefWidth="60" maxWidth="60" sortable="false"/>
+                                        <TableColumn fx:id="idColumn" text="No Resi" minWidth="60" prefWidth="60" maxWidth="60" sortable="false"/>
                                         <TableColumn fx:id="alamatColumn" text="Alamat" prefWidth="350"/>
                                         <TableColumn fx:id="tipeColumn" text="Tipe" prefWidth="110"/>
                                         <TableColumn fx:id="statusColumn" text="Status" prefWidth="140"/>

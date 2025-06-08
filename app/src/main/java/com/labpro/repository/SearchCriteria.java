@@ -27,10 +27,14 @@ public class SearchCriteria {
     }
 
     public void addCriteria(String key, Object value) {
+        assert key != null : "Key cannot be null";
+        assert value != null : "Value cannot be null";
         criteria.put(key, value);
     }
 
     public void addSort(String field, SortOrder order) {
+        assert field != null : "Field cannot be null";
+        assert order != null : "Order cannot be null";
         sorting.put(field, order);
     }
 

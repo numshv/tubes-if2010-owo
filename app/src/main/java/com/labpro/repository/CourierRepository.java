@@ -9,7 +9,7 @@ import com.labpro.model.entity.Courier; // Ditambahkan untuk findActive alternat
 public class CourierRepository extends BaseRepository<Courier> {
 
     public CourierRepository() {
-        super();
+        super(); // Ini akan memanggil konstruktor BaseRepository() yang membuat ArrayList kosong
     }
 
     public CourierRepository(List<Courier> entities) {
@@ -61,6 +61,15 @@ public class CourierRepository extends BaseRepository<Courier> {
         }
         return this.entities.stream()
                 .filter(courier -> courier.getUser() != null && username.equalsIgnoreCase(courier.getUser().getUsername()))
+                .findFirst();
+    }
+
+    public Optional<Courier> findByUserId(String userId) {
+        if (userId == null || userId.trim().isEmpty()) {
+            return Optional.empty();
+        }
+        return this.entities.stream()
+                .filter(courier -> userId.equals(courier.getUserId()))
                 .findFirst();
     }
 }

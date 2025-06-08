@@ -2,6 +2,7 @@ package com.labpro.model.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -15,6 +16,7 @@ import com.labpro.model.base.Model;
 import com.labpro.model.base.SoftDeletable;
 import com.labpro.model.enums.Gender;
 import com.labpro.model.user.User;
+import com.labpro.repository.ShipmentRepository;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -35,8 +37,11 @@ public class Courier implements Model, SoftDeletable {
 
     @JsonIgnore
     private User user;
-
+    @JsonIgnore
+    private transient List<Shipment> shipments = new ArrayList<>();
     private String nomorTelepon;
+
+
 
     private static synchronized String generateNextCourierEntityId() {
         courierEntityIdSequence++;
@@ -52,6 +57,7 @@ public class Courier implements Model, SoftDeletable {
         this.id = generateNextCourierEntityId();
         this.isActive = true;
         this.deletedAt = null;
+        this.shipments = new ArrayList<>();
     }
 
     public Courier(String name, Gender gender, LocalDate birthDate, String photoPath, String nomorTelepon) throws CourierException {
@@ -60,8 +66,19 @@ public class Courier implements Model, SoftDeletable {
         this.gender = gender;
         this.birthDate = birthDate;
         this.photoPath = (photoPath == null || photoPath.trim().isEmpty()) ? null : photoPath.trim();
-        this.nomorTelepon = nomorTelepon;
+        this.nomorTelepon = nomorTelepon; // <-- Tambahkan baris ini
         // Hapus this.validate() dari sini agar validasi dilakukan di controller setelah semua data di-set
+    }
+
+    public void addShipment(Shipment shipment) {
+        if (shipment != null && !this.shipments.contains(shipment)) {
+            this.shipments.add(shipment);
+        }
+    }
+
+    @JsonIgnore
+    public List<Shipment> getShipments() {
+        return this.shipments;
     }
 
     @Override
@@ -156,10 +173,19 @@ public class Courier implements Model, SoftDeletable {
         return this.user;
     }
 
-    public void setUser(User user) {
-        this.user = user;
+    public String getUserId() {
+        return this.userId;
     }
 
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+        this.userId = user.getId();
+    }
+    
     // Setter untuk ID (diperlukan untuk deserialization)
     public void setId(String id) {
         this.id = id;
@@ -176,6 +202,23 @@ public class Courier implements Model, SoftDeletable {
         }
         this.nomorTelepon = nomorTelepon;
     }
+
+     @JsonIgnore // Agar tidak muncul di file JSON
+    public boolean isAvailable() {
+        // Logika: Kurir tersedia jika ia aktif DAN daftar pengirimannya di memori kosong atau null.
+        return this.isActive() && (this.shipments == null || this.shipments.isEmpty());
+    }
+
+    public void assignShipment(Shipment shipment) {
+        if (shipment == null) return;
+        if (this.shipments == null) {
+            this.shipments = new java.util.ArrayList<>();
+        }
+        if (!this.shipments.contains(shipment)) {
+            this.shipments.add(shipment);
+        }
+    }
+
 
     @Override
     public void validate() throws CourierException {

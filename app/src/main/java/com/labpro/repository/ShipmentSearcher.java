@@ -19,15 +19,19 @@ public class ShipmentSearcher <T extends Shipment> {
     private ShipmentRepository repository;
 
     public ShipmentSearcher(ShipmentRepository sr) {
+        assert sr != null : "ShipmentRepository must not be null";
         this.repository = sr;
     }
 
     public void setRepository(ShipmentRepository repository){
+        assert repository != null : "ShipmentRepository must not be null";
+        assert repository instanceof ShipmentRepository : "Repository must be an instance of ShipmentRepository";
         this.repository = repository;
     }
 
 
     public Collection<? extends T> search(SearchCriteria sc) {
+        assert sc != null : "SearchCriteria must not be null";
         List<Shipment> sourceList;
         if (this.repository != null && this.repository.entities != null) {
             sourceList = new ArrayList<>(this.repository.entities);
@@ -154,6 +158,7 @@ public class ShipmentSearcher <T extends Shipment> {
     }
     
     public Collection<? extends DomesticShipment> searchDomestic(SearchCriteria criteria) {
+        assert criteria != null : "SearchCriteria must not be null";
         Collection<? extends Shipment> results = search(criteria);
         if (results == null) {
             return new ArrayList<>();
@@ -165,6 +170,7 @@ public class ShipmentSearcher <T extends Shipment> {
     }
     
     public Collection<? extends InternationalShipment> searchInternational(SearchCriteria criteria) {
+        assert criteria != null : "SearchCriteria must not be null";
         Collection<? extends Shipment> results = search(criteria);
         if (results == null) {
             return new ArrayList<>();

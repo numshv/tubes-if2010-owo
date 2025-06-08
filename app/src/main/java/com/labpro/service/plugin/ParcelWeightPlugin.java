@@ -1,10 +1,13 @@
 package com.labpro.service.plugin;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import com.labpro.datastore.DataStore;
 import com.labpro.model.entity.Parcel;
-import com.labpro.model.entity.Shipment;
 import com.labpro.repository.ParcelRepository;
-import com.labpro.repository.ShipmentRepository;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -16,11 +19,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 public class ParcelWeightPlugin implements Plugin {
 
@@ -60,7 +58,6 @@ public class ParcelWeightPlugin implements Plugin {
 
     @Override
     public Node getNode() {
-        // --- PEMBUATAN WIDGET ---
         VBox widgetContainer = new VBox(10);
         widgetContainer.setPadding(new Insets(15));
         widgetContainer.setStyle("-fx-background-color: #ffffff; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8;");
@@ -70,7 +67,6 @@ public class ParcelWeightPlugin implements Plugin {
         title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333333;");
 
         try {
-            // --- LOGIKA PENGAMBILAN DATA (Sama seperti sebelumnya) ---
             DataStore dataStore = DataStore.getInstance();
             ParcelRepository parcelRepository = (ParcelRepository) dataStore.getRepository(Parcel.class);
 
@@ -100,7 +96,6 @@ public class ParcelWeightPlugin implements Plugin {
                 else weightCounts.merge("10+ kg", 1L, Long::sum);
             }
 
-            // --- PEMBUATAN BAR CHART (DENGAN PERBAIKAN STYLE) ---
             final CategoryAxis xAxis = new CategoryAxis();
             xAxis.setLabel("Kategori Berat");
             xAxis.setStyle("-fx-tick-label-fill: #4A4A4A;"); // Warna teks untuk kategori di sumbu X
@@ -114,7 +109,7 @@ public class ParcelWeightPlugin implements Plugin {
             final BarChart<String, Number> barChart = new BarChart<>(xAxis, yAxis);
             barChart.setTitle("Persebaran Berat Parsel");
             barChart.setLegendVisible(false);
-            barChart.setAnimated(false); // Matikan animasi agar label lebih mudah diposisikan
+            barChart.setAnimated(false); 
 
             XYChart.Series<String, Number> series = new XYChart.Series<>();
             
@@ -124,17 +119,13 @@ public class ParcelWeightPlugin implements Plugin {
 
             barChart.getData().add(series);
 
-            // --- BAGIAN BARU: MENAMBAHKAN LABEL ANGKA DI ATAS BAR ---
             for (XYChart.Data<String, Number> data : series.getData()) {
-                Node node = data.getNode(); // Ini adalah node visual (bar)
+                Node node = data.getNode(); // node visual (bar)
                 Label dataLabel = new Label(data.getYValue().toString());
                 dataLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #555555;");
 
-                // Atur posisi label di atas bar
                 node.parentProperty().addListener((obs, oldParent, newParent) -> {
                     if (newParent != null) {
-                        // Kita perlu menambahkan label ke parent dari bar, yaitu 'plot-content'
-                        // agar posisi X dan Y-nya benar
                         if (newParent instanceof javafx.scene.layout.Pane) {
                             javafx.scene.layout.Pane parentPane = (javafx.scene.layout.Pane) newParent;
                             parentPane.getChildren().add(dataLabel);
@@ -143,14 +134,11 @@ public class ParcelWeightPlugin implements Plugin {
                 });
 
                 node.boundsInParentProperty().addListener((obs, oldBounds, newBounds) -> {
-                    // Posisi X: di tengah bar
                     dataLabel.setLayoutX(newBounds.getMinX() + newBounds.getWidth() / 2 - dataLabel.prefWidth(-1) / 2);
-                    // Posisi Y: sedikit di atas bar
                     dataLabel.setLayoutY(newBounds.getMinY() - 10);
                 });
             }
             
-            // Bungkus chart di dalam StackPane untuk memastikan semua elemen (termasuk label baru) tertampung
             StackPane chartPane = new StackPane(barChart);
             VBox.setVgrow(chartPane, Priority.ALWAYS);
 

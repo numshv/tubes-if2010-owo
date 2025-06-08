@@ -16,6 +16,7 @@ import com.labpro.exception.ShipmentException;
 import com.labpro.model.base.Model;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
+import com.labpro.repository.CourierRepository;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonTypeInfo(
@@ -32,7 +33,7 @@ public abstract class Shipment implements Model {
     protected String id;
     protected String destination;
     protected int noResi; // Atribut noResi
-    @JsonIgnore
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     protected ShipmentType type;
     protected ShipmentStatus status;
     protected LocalDateTime createdDate;
@@ -42,11 +43,12 @@ public abstract class Shipment implements Model {
     protected String recipientName;
     protected String recipientPhone;
     @JsonIgnore
-    protected List<Parcel> parcels; 
-    protected String assignedCourierId; // Json marker
-    @JsonIgnore
+    protected List<Parcel> parcels;
+    @JsonIgnore 
     protected Courier assignedCourier;
     protected List<StatusLog> statusLogs;
+
+    protected String courierId;
 
     // Static counter untuk ID Shipment
     private static long shipmentIdSequence = 0;
@@ -101,13 +103,17 @@ public abstract class Shipment implements Model {
     }
 
     @Override
-    public void initializeObject() {
-        this.assignedCourier = DataStore.getInstance().getRepository(Courier.class).findById(assignedCourierId).orElse(null);
-    }
-
-    @Override
     public String getId() {
         return this.id;
+    }
+
+    @JsonProperty("courierId") // Anotasi agar ditulis/dibaca dari JSON
+    public String getCourierId() {
+        return this.courierId;
+    }
+
+    public void setCourierId(String courierId) { // Dibutuhkan Jackson saat membaca JSON
+        this.courierId = courierId;
     }
 
     public String getDestination() {
@@ -157,11 +163,6 @@ public abstract class Shipment implements Model {
     @JsonIgnore
     public List<Parcel> getParcels() {
         return this.parcels;
-    }
-
-    @JsonIgnore
-    public Courier getAssignedCourier() {
-        return this.assignedCourier;
     }
 
     @JsonIgnore
@@ -267,8 +268,21 @@ public abstract class Shipment implements Model {
     }
 
     public void assignCourier(Courier courier) {
+        if (this.assignedCourier != null && !this.assignedCourier.equals(courier)) {
+        }
+
         this.assignedCourier = courier;
-        this.updatedDate = LocalDateTime.now(); 
+        if (courier != null) {
+            this.courierId = courier.getId();
+        } else {
+            this.courierId = null;
+        }
+        this.updatedDate = LocalDateTime.now();
+    }
+    
+    @JsonIgnore
+    public Courier getAssignedCourier() {
+        return this.assignedCourier;
     }
 
     public boolean canTransitionTo(ShipmentStatus newStatus) {
@@ -348,6 +362,17 @@ public abstract class Shipment implements Model {
         if (o == null || getClass() != o.getClass()) return false;
         Shipment shipment = (Shipment) o;
         return Objects.equals(id, shipment.id);
+    }
+
+    @Override
+    public void initializeObject() {
+        if (this.courierId != null && !this.courierId.isEmpty()) {
+            CourierRepository repo = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
+            if (repo != null) {
+                System.out.println(this.courierId);
+                repo.findById(this.courierId).ifPresent(this::assignCourier);
+            }
+        }
     }
 
     @Override

@@ -90,11 +90,15 @@ public class ShipmentTrackingController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupParcelTableColumns();
         setupLogStatusTableColumns();
-        this.shipmentController = new ShipmentController();
     }
 
     public void initializeData(Shipment shipment) {
         this.currentShipment = shipment;
+        try{
+            System.out.println(this.currentShipment.getCourierId());
+        }catch (Exception e){
+            System.out.println("error courierid");
+        }
         if (shipment == null) {
             pageTitle.setText("Error");
             entryIdLabel.setText("Data pengiriman tidak ditemukan.");
@@ -478,6 +482,10 @@ public class ShipmentTrackingController implements Initializable {
                 backgroundNode.setEffect(null);
             }
         }
+    }
+
+    public void setShipmentController(ShipmentController shipmentController) {
+        this.shipmentController = shipmentController;
     }
 
     @FXML
