@@ -56,14 +56,14 @@ public class CourierNavbarController implements Initializable {
             userNameLabel.setText(loggedInCourier.getName());
             userProfileImage.setImage(loadImage(loggedInCourier.getPhotoPath()));
         } else {
-            userNameLabel.setText("Guest");
+            userNameLabel.setText("Admin");
             userProfileImage.setImage(loadImage(null)); // Akan memuat gambar default
             System.err.println("CourierNavbarController: Tidak dapat menemukan data kurir di sesi.");
         }
     }
 
     private Image loadImage(String path) {
-        String defaultImagePath = "/assets/default_profile.png"; // Gambar default jika semua gagal
+        String defaultImagePath = "/assets/default-avatar.png"; // Gambar default jika semua gagal
         try {
             if (path != null && !path.isEmpty()) {
                 // Coba muat sebagai file absolut dari sistem (untuk foto yang baru di-upload)

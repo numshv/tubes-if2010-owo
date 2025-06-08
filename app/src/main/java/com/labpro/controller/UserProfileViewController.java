@@ -86,7 +86,7 @@ public class UserProfileViewController implements Initializable {
     }
 
     private Image loadImage(String path) {
-        String defaultImagePath = "/assets/default_profile.png";
+        String defaultImagePath = "/assets/default-avatar.png";
         try {
             if (path != null && !path.isEmpty()) {
                 File file = new File(path);

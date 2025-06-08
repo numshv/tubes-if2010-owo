@@ -32,7 +32,7 @@
 
                     <HBox styleClass="greeting-container" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
                         <VBox spacing="3" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
-                            <Label fx:id="greetingLabel" text="Hi, Edo!" styleClass="greeting-label">
+                            <Label fx:id="greetingLabel" text="Hi, Admin!" styleClass="greeting-label">
                                 <font><Font name="System Bold" size="40"/></font>
                             </Label>
                             <Label fx:id="welcomeText" text="Kelola semua pengiriman dengan mudah. Gunakan filter/search untuk menemukan data yang Anda cari." styleClass="welcome-label">
