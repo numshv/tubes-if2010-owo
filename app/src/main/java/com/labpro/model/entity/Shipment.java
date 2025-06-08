@@ -267,8 +267,6 @@ public abstract class Shipment implements Model {
     }
 
     public void assignCourier(Courier courier) {
-        if (this.assignedCourier != null && !this.assignedCourier.equals(courier)) {
-        }
 
         this.assignedCourier = courier;
         if (courier != null) {
@@ -276,7 +274,7 @@ public abstract class Shipment implements Model {
         } else {
             this.courierId = null;
         }
-        this.updatedDate = LocalDateTime.now();
+//        this.updatedDate = LocalDateTime.now();
     }
     
     @JsonIgnore
