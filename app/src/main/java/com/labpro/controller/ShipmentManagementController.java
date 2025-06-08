@@ -454,7 +454,7 @@ public class ShipmentManagementController implements Initializable {
 
     @FXML
     private void handleAddShipment() {
-        Node backgroundNode = overlayContainer;
+        Node backgroundNode = overlayContainer.getScene().getRoot();
         try {
             if (backgroundNode != null) {
                 backgroundNode.setEffect(new GaussianBlur(10));

@@ -227,12 +227,47 @@ public class AddShipmentDialogController implements Initializable {
                 nomorPengirimField.getText().trim().isEmpty() ||
                 nomorPenerimaField.getText().trim().isEmpty() ||
                 destinationField.getText().trim().isEmpty() ||
-                shipmentCodeField.getText().trim().isEmpty() ||
+                (shipmentCodeBox.isVisible() && shipmentCodeField.getText().trim().isEmpty()) ||
                 selectedParcels.isEmpty()) {
 
-            showAlert(Alert.AlertType.WARNING, "Incomplete Form", "Please fill in all fields and select at least one parcel.");
+            showAlert(Alert.AlertType.WARNING, "Formulir Tidak Lengkap", "Harap isi semua field, pilih kurir, dan pilih minimal satu parsel.");
             return false;
         }
+
+        if (destinationField.getText().trim().length() < 3) {
+            showAlert(Alert.AlertType.WARNING, "Input Tidak Valid", "Alamat tujuan minimal harus 3 karakter.");
+            return false;
+        }
+
+        ShipmentType shipmentType = tipeComboBox.getValue();
+        String shipmentCode = shipmentCodeField.getText().trim();
+
+        if (shipmentType == ShipmentType.DOMESTIC) {
+            if (!shipmentCode.matches("^[A-Z]{3}$")) {
+                showAlert(Alert.AlertType.WARNING, "Input Tidak Valid", "Kode Provinsi untuk pengiriman Domestik harus terdiri dari 3 huruf kapital (contoh: JBR).");
+                return false;
+            }
+        } else if (shipmentType == ShipmentType.INTERNATIONAL) {
+            if (!shipmentCode.matches("^[A-Z]{2}$")) {
+                showAlert(Alert.AlertType.WARNING, "Input Tidak Valid", "Kode Negara untuk pengiriman Internasional harus terdiri dari 2 huruf kapital (contoh: US).");
+                return false;
+            }
+        }
+
+        String phoneRegex = "\\d{10,13}";
+        String senderPhone = nomorPengirimField.getText().trim();
+        String recipientPhone = nomorPenerimaField.getText().trim();
+
+        if (!senderPhone.matches(phoneRegex)) {
+            showAlert(Alert.AlertType.WARNING, "Input Tidak Valid", "Format nomor telepon pengirim tidak valid. Harap masukkan 10-13 digit angka.");
+            return false;
+        }
+
+        if (!recipientPhone.matches(phoneRegex)) {
+            showAlert(Alert.AlertType.WARNING, "Input Tidak Valid", "Format nomor telepon penerima tidak valid. Harap masukkan 10-13 digit angka.");
+            return false;
+        }
+
         return true;
     }
 

@@ -210,7 +210,7 @@ public class ParcelManagementController implements Initializable {
     }
 
     private void setupPagination() {
-        int itemsPerPage = 10; // Jumlah item per halaman
+        int itemsPerPage = 6; // Jumlah item per halaman
         int totalPages = (int) Math.ceil((double) masterData.size() / itemsPerPage);
         totalPages = Math.max(totalPages, 1);
 
