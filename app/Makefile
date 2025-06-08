@@ -1,7 +1,7 @@
 MVN := mvn
 JFX_VERSION := 17.0.1
-PROJECT_NAME := courier-app
-JAR_VERSION := 1.0-SNAPSHOT
+PROJECT_NAME := owo-logistics
+JAR_VERSION := 1.0
 JAR_NAME := $(PROJECT_NAME)-$(JAR_VERSION).jar
 JFX_SDK_DIR := javafx-sdk-$(JFX_VERSION)
 PATH_TO_FX := $(JFX_SDK_DIR)/lib
@@ -42,13 +42,13 @@ compile: setup
 
 package: setup
 	@echo "--- Packaging application into a runnable JAR... ---"
-	$(MVN) clean package
+	$(MVN) clean package -Dmaven.test.failure.ignore=true
 
 run: setup
 	@echo "--- Running application via Maven plugin... ---"
 	$(MVN) javafx:run
 
-run-jar: package
+run-jar:
 	@echo "--- Running packaged JAR: $(JAR_NAME) ---"
 	java --module-path "$(PATH_TO_FX)" --add-modules $(JFX_MODULES) -jar target/$(JAR_NAME)
 

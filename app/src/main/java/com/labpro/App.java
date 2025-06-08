@@ -2,7 +2,10 @@ package com.labpro;
 
 import com.labpro.datastore.DataStore;
 import com.labpro.exception.DataStoreException;
+import com.labpro.model.entity.Courier;
+import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
+import com.labpro.model.user.User;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -17,9 +20,11 @@ public class App extends Application {
         // Bagian ini hanya fokus untuk menampilkan UI awal
         Main.initializeDataStore();
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/LoginView.fxml"));
-        System.out.println(DataStore.getInstance().getRepository(Shipment.class).getEntities().size() + " Shipments loaded.");
         Parent root = loader.load();
         System.out.println(DataStore.getInstance().getRepository(Shipment.class).getEntities().size() + " Shipments loaded.");
+        System.out.println(DataStore.getInstance().getRepository(Courier.class).getEntities().size() + " Courier loaded.");
+        System.out.println(DataStore.getInstance().getRepository(User.class).getEntities().size() + " User loaded.");
+        System.out.println(DataStore.getInstance().getRepository(Parcel.class).getEntities().size() + " Parcel loaded.");
 
         Scene scene = new Scene(root, 1280, 720);
         primaryStage.setTitle("OWO");
