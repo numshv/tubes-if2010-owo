@@ -33,7 +33,7 @@
     <weight>2.0</weight>
     <itemType>Pakaian</itemType>
     <status>REGISTERED</status>
-    <shipmentId/>
+    <shipmentId></shipmentId>
   </item>
   <item>
     <id>parcel-04</id>
@@ -45,7 +45,7 @@
     <weight>5.5</weight>
     <itemType>Furnitur</itemType>
     <status>REGISTERED</status>
-    <shipmentId/>
+    <shipmentId></shipmentId>
   </item>
   <item>
     <id>PC000005</id>
@@ -58,5 +58,41 @@
     <itemType>COKLAT</itemType>
     <status>REGISTERED</status>
     <shipmentId>SH000008</shipmentId>
+  </item>
+  <item>
+    <id>PC000006</id>
+    <dimensions>
+      <length>8.0</length>
+      <width>8.0</width>
+      <height>8.0</height>
+    </dimensions>
+    <weight>8.0</weight>
+    <itemType>yy</itemType>
+    <status>REGISTERED</status>
+    <shipmentId>SH000009</shipmentId>
+  </item>
+  <item>
+    <id>PC000007</id>
+    <dimensions>
+      <length>9.0</length>
+      <width>9.0</width>
+      <height>9.0</height>
+    </dimensions>
+    <weight>9.0</weight>
+    <itemType>kk</itemType>
+    <status>UNREGISTERED</status>
+    <shipmentId></shipmentId>
+  </item>
+  <item>
+    <id>PC000008</id>
+    <dimensions>
+      <length>9.0</length>
+      <width>9.0</width>
+      <height>9.0</height>
+    </dimensions>
+    <weight>9.0</weight>
+    <itemType>jjj</itemType>
+    <status>UNREGISTERED</status>
+    <shipmentId></shipmentId>
   </item>
 </ArrayList>
