@@ -44,6 +44,7 @@ public class DataStore {
         loadEntity(Courier.class, fileType);
         loadEntity(Shipment.class, fileType);
         loadEntity(User.class, fileType);
+        buildRelationships();
         initializeObjects();
     }
 
