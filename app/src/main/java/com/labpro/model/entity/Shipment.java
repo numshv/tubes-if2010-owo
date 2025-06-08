@@ -32,7 +32,7 @@ public abstract class Shipment implements Model {
     protected String id;
     protected String destination;
     protected int noResi; // Atribut noResi
-    @JsonIgnore
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     protected ShipmentType type;
     protected ShipmentStatus status;
     protected LocalDateTime createdDate;
