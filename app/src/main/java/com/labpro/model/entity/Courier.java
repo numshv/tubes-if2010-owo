@@ -2,6 +2,7 @@ package com.labpro.model.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -29,10 +30,8 @@ public class Courier implements Model, SoftDeletable {
     private boolean isActive;
 
     private User user;
-
-    private List<String> shipmentIds;
     @JsonIgnore
-    private List<Shipment> shipments;
+    private transient List<Shipment> shipments = new ArrayList<>();
     private String nomorTelepon;
 
     private static synchronized String generateNextCourierEntityId() {
@@ -157,7 +156,7 @@ public class Courier implements Model, SoftDeletable {
     public void setUser(User user) {
         this.user = user;
     }
-
+    
     // Setter untuk ID (diperlukan untuk deserialization)
     public void setId(String id) {
         this.id = id;
@@ -173,6 +172,30 @@ public class Courier implements Model, SoftDeletable {
             throw new IllegalArgumentException("Format nomor telepon tidak valid. Harus 10-15 digit angka.");
         }
         this.nomorTelepon = nomorTelepon;
+    }
+
+     @JsonIgnore // Agar tidak muncul di file JSON
+    public boolean isAvailable() {
+        // Logika: Kurir tersedia jika ia aktif DAN daftar pengirimannya di memori kosong atau null.
+        return this.isActive() && (this.shipments == null || this.shipments.isEmpty());
+    }
+
+    public void assignShipment(Shipment shipment) {
+        if (shipment == null) return;
+        if (this.shipments == null) {
+            this.shipments = new java.util.ArrayList<>();
+        }
+        if (!this.shipments.contains(shipment)) {
+            this.shipments.add(shipment);
+        }
+    }
+
+    public List<Shipment> getShipments() {
+        return shipments;
+    }
+
+    public void addShipment(Shipment shipment) {
+        shipments.add(shipment);
     }
 
     @Override

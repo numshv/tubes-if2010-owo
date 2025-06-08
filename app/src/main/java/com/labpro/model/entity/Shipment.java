@@ -42,7 +42,10 @@ public abstract class Shipment implements Model {
     protected String recipientPhone;
     @JsonIgnore // Tidak disimpan di JSON asli
     protected List<Parcel> parcels;
-    @JsonIgnore // Tidak disimpan di JSON asli
+
+    private String courierId; // <-- 1. TAMBAHKAN FIELD INI
+    
+    @JsonIgnore
     protected Courier assignedCourier;
     @JsonIgnore // Tidak disimpan di JSON asli
     protected List<StatusLog> statusLogs;
@@ -182,11 +185,6 @@ public abstract class Shipment implements Model {
     }
 
     @JsonIgnore
-    public Courier getAssignedCourier() {
-        return this.assignedCourier;
-    }
-
-    @JsonIgnore
     public List<StatusLog> getStatusLogs() {
         return this.statusLogs;
     }
@@ -288,9 +286,24 @@ public abstract class Shipment implements Model {
         parcel.setAssociatedShipment(null); 
     }
 
+    public String getCourierId() {
+        return courierId;
+    }
+
+    public void setCourierId(String courierId) {
+        this.courierId = courierId;
+    }
+
+
     public void assignCourier(Courier courier) {
         this.assignedCourier = courier;
-        this.updatedDate = LocalDateTime.now(); 
+        this.courierId = (courier != null) ? courier.getId() : null; // Jaga konsistensi
+        this.updatedDate = LocalDateTime.now();
+    }
+    
+    @JsonIgnore
+    public Courier getAssignedCourier() {
+        return this.assignedCourier;
     }
 
     public boolean canTransitionTo(ShipmentStatus newStatus) {

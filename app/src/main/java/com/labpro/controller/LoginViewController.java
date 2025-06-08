@@ -7,6 +7,7 @@ import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import com.labpro.AppSession;
 import com.labpro.datastore.DataStore;
 import com.labpro.model.entity.Courier;
 import com.labpro.repository.CourierRepository;
@@ -60,14 +61,20 @@ public class LoginViewController implements Initializable {
         } else {
             // Gunakan findByUsername
             Optional<Courier> courierOpt = courierRepository.findByUsername(username);
-
             if (courierOpt.isPresent()) {
+                Courier courier = courierOpt.get();
+                // Simpan sesi login
+                AppSession.setCurrentUser(courier.getUser());
+                AppSession.setCurrentCourier(courier);
+                System.out.println("Courier login diset: " + courier.getId());
+
                 System.out.println("Login sebagai Courier " + username + " berhasil!");
                 navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
             } else {
                 System.out.println("Login gagal. Username tidak ditemukan.");
                 errorLabel.setText("Username tidak terdaftar.");
             }
+
         }
     }
 

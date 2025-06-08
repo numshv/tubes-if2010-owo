@@ -1,10 +1,13 @@
 package com.labpro.datastore;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.labpro.exception.DataStoreException;
 import com.labpro.model.base.Model;
@@ -13,6 +16,7 @@ import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.user.User;
 import com.labpro.repository.BaseRepository;
+import com.labpro.repository.CourierRepository;
 import com.labpro.repository.ParcelRepository;
 import com.labpro.repository.ShipmentRepository;
 
@@ -39,12 +43,39 @@ public class DataStore {
         this.repositories.put(entityClass, repository);
     }
 
-    public void load(String fileType) throws DataStoreException {
+     public void load(String fileType) throws DataStoreException {
+        // ... (proses loading untuk semua entitas)
         loadEntity(Parcel.class, fileType);
         loadEntity(Courier.class, fileType);
         loadEntity(Shipment.class, fileType);
         loadEntity(User.class, fileType);
-        buildRelationships();
+        
+        // Panggil method untuk menghubungkan objek setelah semua data dimuat
+        linkEntities(); 
+    }
+
+    private void linkEntities() {
+        ShipmentRepository shipmentRepo = (ShipmentRepository) repositories.get(Shipment.class);
+        CourierRepository courierRepo = (CourierRepository) repositories.get(Courier.class);
+
+        if (shipmentRepo != null && courierRepo != null) {
+            // Buat map untuk pencarian kurir yang efisien
+            Map<String, Courier> courierMap = courierRepo.findAll().stream()
+                    .collect(Collectors.toMap(Courier::getId, Function.identity()));
+
+            // Iterasi semua shipment untuk menghubungkannya dengan courier
+            for (Shipment shipment : shipmentRepo.findAll()) {
+                if (shipment.getCourierId() != null) {
+                    Courier courier = courierMap.get(shipment.getCourierId());
+                    if (courier != null) {
+                        // 1. Hubungkan Shipment ke Courier
+                        shipment.assignCourier(courier);
+                        // 2. Hubungkan Courier ke Shipment
+                        courier.assignShipment(shipment);
+                    }
+                }
+            }
+        }
     }
 
     private void buildRelationships() {
