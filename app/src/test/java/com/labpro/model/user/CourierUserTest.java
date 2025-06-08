@@ -31,7 +31,7 @@ class CourierUserTest {
         // Initialize Courier Entity ID sequence for consistent "CR" prefixed IDs for profiles
         Courier.initializeCourierEntityIdSequence(0);
 
-        validCourierProfile = new Courier("John Profile", Gender.MALE, LocalDate.of(1990, 1, 1), "/path/photo.png");
+        validCourierProfile = new Courier("John Profile", Gender.MALE, LocalDate.of(1990, 1, 1), "/path/photo.png", "08123456789");
         courierUser = new CourierUser(validUsername, validCourierProfile);
     }
 
@@ -57,7 +57,7 @@ class CourierUserTest {
     @Test
     @DisplayName("Get and Set Courier Profile - Valid")
     void testGetSetCourierProfile_Valid() throws CourierException {
-        Courier newProfile = new Courier("Jane Profile", Gender.FEMALE, LocalDate.of(1992, 2, 2), "/path/new_photo.png");
+        Courier newProfile = new Courier("Jane Profile", Gender.FEMALE, LocalDate.of(1992, 2, 2), "/path/new_photo.png", "08123456789");
         courierUser.setCourierProfile(newProfile);
         assertEquals(newProfile, courierUser.getCourierProfile());
     }
@@ -157,10 +157,10 @@ class CourierUserTest {
     void testEqualsAndHashCode_EqualObjects() throws CourierException {
         // CourierUser's equals relies on User's equals, which is ID-based.
         User.initializeGeneralUserIdSequence(5); // Set a specific sequence
-        CourierUser user1 = new CourierUser("userA", new Courier("ProfileA", Gender.MALE, LocalDate.now().minusYears(20), "pA"));
+        CourierUser user1 = new CourierUser("userA", new Courier("ProfileA", Gender.MALE, LocalDate.now().minusYears(20), "pA","08123456789"));
         
         User.initializeGeneralUserIdSequence(5); // Reset to the same sequence
-        CourierUser user1Copy = new CourierUser("userA", new Courier("ProfileA", Gender.MALE, LocalDate.now().minusYears(20), "pA"));
+        CourierUser user1Copy = new CourierUser("userA", new Courier("ProfileA", Gender.MALE, LocalDate.now().minusYears(20), "pA", "08123456789"));
 
         assertEquals(user1.getId(), user1Copy.getId(), "IDs should be the same due to sequence reset.");
         assertEquals(user1, user1Copy, "CourierUsers with same ID should be equal.");
@@ -171,7 +171,7 @@ class CourierUserTest {
     @DisplayName("Equals - Different Objects (Different IDs)")
     void testEquals_DifferentObjects() throws CourierException {
         // ID sequence will ensure user2 has a different ID
-        CourierUser user2 = new CourierUser("another_user", new Courier("ProfileB", Gender.FEMALE, LocalDate.now().minusYears(22), "pB"));
+        CourierUser user2 = new CourierUser("another_user", new Courier("ProfileB", Gender.FEMALE, LocalDate.now().minusYears(22), "pB", "08123456789"));
         assertNotEquals(courierUser.getId(), user2.getId());
         assertNotEquals(courierUser, user2);
     }

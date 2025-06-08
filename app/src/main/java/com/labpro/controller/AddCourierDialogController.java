@@ -52,7 +52,7 @@ public class AddCourierDialogController implements Initializable {
         });
 
         try {
-            profileImageView.setImage(new Image(getClass().getResourceAsStream("/images/default-avatar.png")));
+            profileImageView.setImage(new Image(getClass().getResourceAsStream("/assets/default-avatar.png")));
         } catch (Exception e) {
             System.err.println("Gagal memuat gambar default: " + e.getMessage());
         }
@@ -102,6 +102,10 @@ public class AddCourierDialogController implements Initializable {
     private void closeDialog(ActionEvent event) {
         Stage stage = (Stage) ((Control) event.getSource()).getScene().getWindow();
         stage.close();
+    }
+
+    public String getEnteredNomorTelepon() {
+        return nomorTeleponField.getText();
     }
 
     private void showAlert(Alert.AlertType alertType, String title, String message) {

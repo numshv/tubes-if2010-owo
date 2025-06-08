@@ -33,6 +33,7 @@ public class Courier implements Model, SoftDeletable {
     private List<String> shipmentIds;
     @JsonIgnore
     private List<Shipment> shipments;
+    private String nomorTelepon;
 
     private static synchronized String generateNextCourierEntityId() {
         courierEntityIdSequence++;
@@ -50,13 +51,14 @@ public class Courier implements Model, SoftDeletable {
         this.deletedAt = null;
     }
 
-    public Courier(String name, Gender gender, LocalDate birthDate, String photoPath) throws CourierException {
+    public Courier(String name, Gender gender, LocalDate birthDate, String photoPath, String nomorTelepon) throws CourierException {
         this();
         this.name = name;
         this.gender = gender;
         this.birthDate = birthDate;
         this.photoPath = (photoPath == null || photoPath.trim().isEmpty()) ? null : photoPath.trim();
-        this.validate();
+        this.nomorTelepon = nomorTelepon; // <-- Tambahkan baris ini
+        // Hapus this.validate() dari sini agar validasi dilakukan di controller setelah semua data di-set
     }
 
     @Override
@@ -161,6 +163,18 @@ public class Courier implements Model, SoftDeletable {
         this.id = id;
     }
 
+    public String getNomorTelepon() {
+        return this.nomorTelepon;
+    }
+
+    public void setNomorTelepon(String nomorTelepon) {
+        // Validasi sederhana bisa diletakkan di sini
+        if (nomorTelepon != null && !nomorTelepon.matches("^\\+?[0-9]{10,15}$")) {
+            throw new IllegalArgumentException("Format nomor telepon tidak valid. Harus 10-15 digit angka.");
+        }
+        this.nomorTelepon = nomorTelepon;
+    }
+
     @Override
     public void validate() throws CourierException {
         if (this.id == null || this.id.trim().isEmpty()) {
@@ -183,6 +197,12 @@ public class Courier implements Model, SoftDeletable {
         }
         if (this.birthDate.isAfter(LocalDate.now())) {
             throw new CourierException("Courier birth date cannot be in the future");
+        }
+        if (this.nomorTelepon == null || this.nomorTelepon.trim().isEmpty()) {
+            throw new CourierException("Nomor telepon tidak boleh kosong.");
+        }
+        if (!this.nomorTelepon.matches("^\\+?[0-9]{10,15}$")) {
+            throw new CourierException("Format nomor telepon tidak valid.");
         }
     }
 

@@ -70,34 +70,29 @@ public class CourierManagementController implements Initializable {
         this.courierController = new CourierController();
 // 1. Dapatkan instance repository dari DataStore
         this.courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
-
-        // 2. Ganti pemanggilan setupDummyData() dengan metode baru
-        if (this.courierRepository != null) {
-            loadDataFromRepository();
-        } else {
-            // Fallback ke data dummy jika repository tidak ditemukan
-            System.err.println("CourierRepository not found. Falling back to dummy data.");
-            setupDummyData();
-        }
+        loadDataFromRepository();
         setupTableColumns();
         setupPagination();
         setupTableProperties();
     }
 
     private void loadDataFromRepository() {
-        // Ambil semua data kurir dari repository
-        this.allCouriers = new ArrayList<>(courierRepository.findAll());
-        
-        // Jika repository kosong setelah load, mungkin file JSON-nya kosong.
-        // Anda bisa memilih untuk tetap menggunakan data dummy sebagai fallback.
-        if (this.allCouriers.isEmpty()) {
-            System.out.println("No couriers found in repository. Loading dummy data as a fallback.");
-            setupDummyData();
+        if (this.courierRepository != null) {
+            // Langsung ambil data dari repository, jangan filter yang soft-deleted di sini
+            // agar tetap bisa ditampilkan jika ada fitur "show deleted" nanti.
+            // Untuk sekarang, kita filter saja agar hanya yang aktif yang masuk list.
+            this.allCouriers = this.courierRepository.findActive(); // findActive() akan memfilter kurir yang isActive=true
+            
+            System.out.println(this.allCouriers.size() + " active couriers loaded from repository.");
+            
+            // Hapus logika fallback ke data dummy. Biarkan kosong jika memang tidak ada data.
+            // Tabel akan otomatis menampilkan pesan "placeholder" jika kosong.
+
         } else {
-            System.out.println(this.allCouriers.size() + " couriers loaded from repository.");
+            System.err.println("CourierRepository not found. Courier list will be empty.");
+            this.allCouriers = new ArrayList<>(); // Inisialisasi list kosong
         }
     }
-
     private void setupPagination() {
         int totalPages = (int) Math.ceil((double) allCouriers.size() / itemsPerPage);
         totalPages = Math.max(totalPages, 1);
@@ -126,31 +121,6 @@ public class CourierManagementController implements Initializable {
         timeLabel.textProperty().bind(Clock.getInstance().hourMinuteTimeProperty());
     }
 
-
-    private void setupDummyData() {
-        try {
-            allCouriers = createDummyCouriers();
-        } catch (Exception e) {
-            e.printStackTrace();
-            allCouriers = new ArrayList<>(); // Inisialisasi list kosong jika ada error
-        }
-    }
-
-    private List<Courier> createDummyCouriers() throws CourierException {
-        List<Courier> couriers = new ArrayList<>();
-        couriers.add(new Courier("Muhammad Edo", Gender.MALE, LocalDate.of(2005, 4, 27), "/images/courier1.jpg"));
-        couriers.add(new Courier("Siti Aminah", Gender.FEMALE, LocalDate.of(1998, 8, 15), "/images/courier2.jpg"));
-
-        for (int i = 3; i <= 25; i++) {
-            couriers.add(new Courier(
-                    "Kurir " + i,
-                    (i % 2 == 0) ? Gender.MALE : Gender.FEMALE,
-                    LocalDate.of(1995, 1, 1).plusYears(i - 3),
-                    "/images/default-avatar.png"
-            ));
-        }
-        return couriers;
-    }
 
     private void setupTableColumns() {
         photoColumn.setCellValueFactory(new PropertyValueFactory<>("photoPath"));
@@ -280,7 +250,8 @@ public class CourierManagementController implements Initializable {
                         controller.getEnteredUsername(), // <-- Ambil username
                         controller.getSelectedGender(),
                         controller.getSelectedPhotoPath(),
-                        controller.getSelectedDob()
+                        controller.getSelectedDob(),
+                        controller.getEnteredNomorTelepon()
                     );
 
                     // Kirim DTO ke controller untuk diproses
@@ -312,73 +283,77 @@ public class CourierManagementController implements Initializable {
         alert.showAndWait();
     }
 
+    // In app/src/main/java/com/labpro/controller/CourierManagementController.java
+
     private void handleEditCourier(Courier courier) {
         if (courier == null) return;
         try {
+            // 1. Muat FXML untuk dialog edit
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/courier/EditCourierDialog.fxml"));
             Parent root = loader.load();
-            EditCourierDialogController controller = loader.getController();
-            controller.setCourierToEdit(courier);
 
+            // 2. Dapatkan controller dari dialog untuk mengirim data
+            EditCourierDialogController controller = loader.getController();
+            controller.setCourierToEdit(courier); // Kirim objek kurir yang akan diedit
+
+            // 3. Tampilkan dialog sebagai modal
             Stage dialogStage = new Stage();
             dialogStage.setTitle("Edit Courier");
             dialogStage.initModality(Modality.APPLICATION_MODAL);
-            if (courierTable != null && courierTable.getScene() != null) {
-                dialogStage.initOwner(courierTable.getScene().getWindow());
-            }
+            dialogStage.initOwner(courierTable.getScene().getWindow()); // Set owner
             Scene scene = new Scene(root);
             dialogStage.setScene(scene);
-            dialogStage.showAndWait();
+            dialogStage.showAndWait(); // Tunggu sampai dialog ditutup
 
+            // 4. Proses data jika pengguna menekan tombol "Save"
             if (controller.isSaveClicked()) {
-                try {
-                    // Dapatkan username dari objek User yang terhubung
-                    String username = (courier.getUser() != null) ? courier.getUser().getUsername() : "";
+                // Buat DTO (Data Transfer Object) dari data yang sudah diubah di dialog
+                CourierDTO dto = new CourierDTO(
+                    courier.getName(),
+                    (courier.getUser() != null) ? courier.getUser().getUsername() : "", // Dapatkan username
+                    courier.getGender(),
+                    courier.getPhotoPath(),
+                    courier.getBirthDate(),
+                    courier.getNomorTelepon()
+                );
 
-                    // Panggil konstruktor DTO dengan 5 argumen
-                    CourierDTO dto = new CourierDTO(
-                        courier.getName(),
-                        username,
-                        courier.getGender(),
-                        courier.getPhotoPath(),
-                        courier.getBirthDate()
-                    );
-                    
-                    courierController.updateCourier(courier.getId(), dto);
-                    
-                    courierTable.refresh();
-                    System.out.println("Kurir berhasil diupdate di repository.");
+                // Panggil controller utama untuk melakukan update
+                courierController.updateCourier(courier.getId(), dto);
 
-                } catch (NotFoundException | ValidationException | CourierException e) {
-                    showAlert(Alert.AlertType.ERROR, "Gagal Mengupdate Kurir", e.getUserMessage());
-                }
+                // Refresh tabel untuk menampilkan perubahan
+                courierTable.refresh();
+                System.out.println("Data kurir berhasil diperbarui.");
             }
 
         } catch (IOException e) {
             e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Error", "Tidak dapat membuka dialog edit kurir: " + e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Error", "Tidak dapat membuka dialog edit kurir.");
+        } catch (NotFoundException | ValidationException | CourierException e) {
+            showAlert(Alert.AlertType.ERROR, "Update Gagal", e.getUserMessage());
         }
     }
 
     private void handleDeleteCourier(Courier courier) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        // ... (kode setup alert)
+        alert.setTitle("Konfirmasi Hapus");
+        alert.setHeaderText("Hapus Kurir: " + courier.getName());
+        alert.setContentText("Apakah Anda yakin ingin menghapus kurir ini? Aksi ini akan menonaktifkan kurir (soft delete).");
+
         alert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
-                // -- BAGIAN YANG DIUBAH --
                 try {
-                    // 1. Panggil controller untuk melakukan soft delete
-                    courierController.softDeleteCourier(courier.getId()); //
-
-                    // 2. Muat ulang data dari repository untuk memperbarui UI
+                    courierController.softDeleteCourier(courier.getId());
+                    
+                    // PENTING: Panggil ulang loadDataFromRepository() untuk menyegarkan daftar 'allCouriers'
+                    // dengan data terbaru dari repository (yang sekarang tidak lagi menyertakan kurir yang dihapus).
                     loadDataFromRepository();
-                    setupPagination();
-                    System.out.println("Kurir berhasil di-soft delete dari repository.");
+                    setupPagination(); // Atur ulang paginasi berdasarkan data baru
+                    
+                    System.out.println("Kurir berhasil di-soft delete.");
 
                 } catch (NotFoundException e) {
-                    showAlert(Alert.AlertType.ERROR, "Gagal Menghapus", e.getUserMessage()); //
+                    showAlert(Alert.AlertType.ERROR, "Gagal Menghapus", e.getUserMessage());
                 }
-                // -- AKHIR BAGIAN YANG DIUBAH --
             }
         });
     }

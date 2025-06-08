@@ -77,38 +77,42 @@ public class CourierController extends BaseController {
 
     // di dalam kelas CourierController
 
-    // Ubah hanya baris deklarasi metode ini
     public Courier createCourier(CourierDTO courierDTO) throws ValidationException, CourierException {
-        // Isi metode biarkan sama seperti yang sudah Anda buat
-        if (this.courierRepository == null || this.userRepository == null) {
-            throw new IllegalStateException("Repository belum diinisialisasi.");
-        }
-        if (courierDTO == null) {
-            throw new ValidationException("CourierDTO tidak boleh null.");
+        // Validasi awal pada DTO (jika ada)
+        if (courierDTO.name == null || courierDTO.name.trim().isEmpty()) {
+            throw new ValidationException("Nama kurir tidak boleh kosong.");
         }
         if (courierDTO.username == null || courierDTO.username.trim().isEmpty()) {
             throw new ValidationException("Username tidak boleh kosong.");
         }
-        
+        // ... validasi DTO lainnya jika perlu ...
+
+        // Membuat objek Courier dan User baru
         Courier newCourier = new Courier(
             courierDTO.name,
             courierDTO.gender,
             courierDTO.birthDate,
-            courierDTO.photoPath
+            courierDTO.photoPath,
+            courierDTO.nomorTelepon
         );
 
         CourierUser newUser = new CourierUser(courierDTO.username, newCourier);
         newCourier.setUser(newUser);
 
+        // ================================================================
+        //         TAMBAHKAN BARIS PENTING INI DI SINI
+        // ================================================================
+        newCourier.setNomorTelepon(courierDTO.nomorTelepon);
+
+        // Panggil validasi setelah SEMUA data di-set
         newCourier.validate();
 
         this.courierRepository.save(newCourier);
         this.userRepository.save(newUser);
 
+        // Publish event
         publishEvent("COURIER_CREATED", newCourier);
-        if (notificationService != null) {
-            notificationService.sendNotification("Kurir baru dibuat: " + newCourier.getName(), (User) null);
-        }
+
         return newCourier;
     }
 
@@ -166,9 +170,7 @@ public class CourierController extends BaseController {
 
     public void softDeleteCourier(String id) throws NotFoundException {
         if (this.courierRepository == null) throw new IllegalStateException("CourierRepository belum diinisialisasi.");
-        if (id == null || id.trim().isEmpty()) {
-            throw new IllegalArgumentException("ID Kurir tidak boleh kosong untuk soft delete.");
-        }
+
         Optional<Courier> optionalCourier = this.courierRepository.findById(id);
         if (!optionalCourier.isPresent()) {
             throw new NotFoundException("Courier", id);
@@ -176,12 +178,13 @@ public class CourierController extends BaseController {
 
         Courier courier = optionalCourier.get();
         if (courier.isActive()) {
+            // Panggil metode softDelete dari entitas Courier
             courier.softDelete();
+
+            // Simpan perubahan ke repository
             this.courierRepository.save(courier);
+
             publishEvent("COURIER_SOFT_DELETED", courier);
-            if (notificationService != null) {
-                notificationService.sendNotification("Kurir di-soft delete: " + courier.getName(), (User) null);
-            }
         }
     }
     

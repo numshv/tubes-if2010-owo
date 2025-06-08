@@ -1,6 +1,6 @@
 [ {
-  "id" : "courier-001",
-  "name" : "John Doe",
+  "id" : "CR0001",
+  "name" : "John DoeL",
   "gender" : "MALE",
   "photoPath" : "/images/user_profile_placeholder.png",
   "birthDate" : "1990-05-15",
@@ -10,16 +10,18 @@
     "username" : "john_doe",
     "role" : "COURIER"
   },
+  "nomorTelepon" : "081234567890",
   "isActive" : true
 }, {
-  "id" : "courier-002",
+  "id" : "CR0002",
   "name" : "Jane Smith",
   "gender" : "FEMALE",
   "photoPath" : "/images/user_profile_placeholder.png",
   "birthDate" : "1992-08-21",
+  "nomorTelepon" : "089876543210",
   "isActive" : true
 }, {
-  "id" : "courier-004",
+  "id" : "CR0003",
   "name" : "Siti Aminah",
   "gender" : "FEMALE",
   "photoPath" : "/images/user_profile_placeholder.png",
@@ -30,31 +32,20 @@
     "username" : "siti_aminah",
     "role" : "COURIER"
   },
+  "nomorTelepon" : "081222334455",
   "isActive" : true
 }, {
   "id" : "CR0004",
-  "name" : "dontol1",
+  "name" : "Empat",
   "gender" : "MALE",
   "photoPath" : "/images/default-avatar.png",
-  "birthDate" : "2025-06-02",
+  "birthDate" : "2025-06-04",
   "user" : {
     "role" : "COURIER",
-    "id" : "US0001",
-    "username" : "ireng",
+    "id" : "US0003",
+    "username" : "empat",
     "role" : "COURIER"
   },
-  "isActive" : true
-}, {
-  "id" : "CR0005",
-  "name" : "dontol5",
-  "gender" : "MALE",
-  "photoPath" : "/images/default-avatar.png",
-  "birthDate" : "2025-06-01",
-  "user" : {
-    "role" : "COURIER",
-    "id" : "US0001",
-    "username" : "ireng5",
-    "role" : "COURIER"
-  },
+  "nomorTelepon" : "084444444444",
   "isActive" : true
 } ]

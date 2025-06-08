@@ -1,17 +1,17 @@
 [ {
-  "id" : "user-admin-01",
+  "id" : "US0000",
   "username" : "admin",
   "role" : "ADMIN"
 }, {
-  "id" : "user-courier-01",
+  "id" : "US0001",
   "username" : "john_doe",
   "role" : "COURIER"
 }, {
-  "id" : "user-courier-02",
+  "id" : "US0002",
   "username" : "siti_aminah",
   "role" : "COURIER"
 }, {
-  "id" : "US0001",
-  "username" : "ireng5",
+  "id" : "US0003",
+  "username" : "empat",
   "role" : "COURIER"
 } ]

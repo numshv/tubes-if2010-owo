@@ -34,9 +34,40 @@ public class Main {
         try {
             dataStore.load("json");
             System.out.println("Data successfully loaded from JSON.");
+            initializeIdSequences(dataStore);
         } catch (DataStoreException e) {
             System.err.println("Failed to load data from JSON files. Check file paths and content.");
             e.printStackTrace();
+        }
+    }
+
+    private static void initializeIdSequences(DataStore dataStore) {
+        System.out.println("Initializing ID sequences...");
+
+        // Inisialisasi untuk Courier
+        CourierRepository courierRepo = (CourierRepository) dataStore.getRepository(Courier.class);
+        if (courierRepo != null) {
+            long maxCourierId = courierRepo.findAll().stream()
+                .map(courier -> courier.getId().replaceAll("[^0-9]", "")) // Ambil angka dari ID
+                .filter(s -> !s.isEmpty())
+                .mapToLong(Long::parseLong)
+                .max()
+                .orElse(0L); // Jika tidak ada data, mulai dari 0
+            Courier.initializeCourierEntityIdSequence(maxCourierId);
+            System.out.println("Courier ID sequence initialized to start after: " + maxCourierId);
+        }
+
+        // Inisialisasi untuk User
+        UserRepository userRepo = (UserRepository) dataStore.getRepository(User.class);
+        if (userRepo != null) {
+            long maxUserId = userRepo.findAll().stream()
+                .map(user -> user.getId().replaceAll("[^0-9]", "")) // Ambil angka dari ID
+                .filter(s -> !s.isEmpty())
+                .mapToLong(Long::parseLong)
+                .max()
+                .orElse(0L); // Jika tidak ada data, mulai dari 0
+            User.initializeGeneralUserIdSequence(maxUserId);
+            System.out.println("User ID sequence initialized to start after: " + maxUserId);
         }
     }
 
