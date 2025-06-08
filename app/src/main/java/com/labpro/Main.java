@@ -33,7 +33,7 @@ public class Main {
         // Muat data dari file JSON
         try {
             dataStore.load("json");
-            System.out.println("Data successfully loaded from JSON.");
+            System.out.println("Data successfully loaded from file.");
             initializeIdSequences(dataStore);
         } catch (DataStoreException e) {
             System.err.println("Failed to load data from JSON files. Check file paths and content.");

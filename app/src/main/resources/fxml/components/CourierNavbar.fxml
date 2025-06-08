@@ -31,13 +31,13 @@
         <!-- User Profile Section -->
         <HBox alignment="CENTER_RIGHT" styleClass="user-section">
             <children>
-                <Label fx:id="userNameLabel" styleClass="user-name" text="M. Edo. R." />
+                <Label fx:id="userNameLabel" styleClass="user-name" text="Admin" />
                 <Button fx:id="userProfileBtn" onAction="#handleUserProfile" styleClass="profile-button">
                     <graphic>
                         <ImageView fx:id="userProfileImage" fitHeight="32.0" fitWidth="32.0"
-                                   pickOnBounds="true" preserveRatio="true" styleClass="profile-image">
+                                   pickOnBounds="true" preserveRatio="false" styleClass="profile-image">
                             <image>
-                                <Image url="@../../assets/CatAva.png" />
+                                <Image url="@../../assets/default-avatar.png" />
                             </image>
                         </ImageView>
                     </graphic>

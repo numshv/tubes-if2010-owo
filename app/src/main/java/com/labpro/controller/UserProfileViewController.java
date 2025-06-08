@@ -1,22 +1,31 @@
 package com.labpro.controller;
 
 import java.io.File;
-import java.io.InputStream; //  Tambahkan impor ini
+import java.io.InputStream; 
 import java.net.URL;
 import java.time.LocalDate;
 import java.util.ResourceBundle;
+
+import com.labpro.AppSession;
+import com.labpro.dto.CourierDTO;
+import com.labpro.exception.CourierException;
+import com.labpro.exception.NotFoundException;
+import com.labpro.exception.ValidationException;
+import com.labpro.model.entity.Courier; 
+import com.labpro.model.enums.Gender;
+import com.labpro.model.user.User;
 
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
-import javafx.scene.control.Alert; // Import Alert
+import javafx.scene.control.Alert; 
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.shape.Circle; //  Tambahkan impor ini
+import javafx.scene.shape.Circle; 
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -26,70 +35,84 @@ public class UserProfileViewController implements Initializable {
     @FXML private TextInputFieldController fullNameFieldController;
     @FXML private TextInputFieldController phoneFieldController;
     @FXML private DateInputFieldController birthDateFieldController;
-
     @FXML private ComboBox<String> genderComboBox;
     @FXML private Button uploadButton;
     @FXML private Button saveButton;
-
     @FXML private ImageView profileImageView;
 
     private String selectedProfileImagePath;
+    private CourierController courierController;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        genderComboBox.setItems(FXCollections.observableArrayList("MALE", "FEMALE"));
-        genderComboBox.setPromptText("Pilih...");
+        this.courierController = new CourierController();
+        Courier currentCourier = AppSession.getCurrentCourier();
 
-        if (usernameFieldController != null) {
-            usernameFieldController.setPromptText("cth: johndoe");
-            usernameFieldController.setInputText("M. Edo. R.");
+        if (currentCourier == null) {
+            System.err.println("UserProfileViewController Error: Tidak ada data kurir di sesi.");
+            setFieldsDisabled(true);
+            fullNameFieldController.setInputText("Data Kurir Tidak Ditemukan");
+            return;
         }
-        if (fullNameFieldController != null) {
-            fullNameFieldController.setPromptText("cth: John Doe");
-            fullNameFieldController.setInputText("Muhammad Edo Riansyah");
+
+        populateProfileData(currentCourier);
+    }
+
+    private void populateProfileData(Courier courier) {
+        usernameFieldController.getTextInputField().setEditable(false);
+        
+        User user = courier.getUser();
+        if (user != null) {
+            usernameFieldController.setInputText(user.getUsername());
+        } else {
+            usernameFieldController.setInputText("(Username tidak terhubung)");
         }
-        if (phoneFieldController != null) {
-            phoneFieldController.setPromptText("cth: +628123456789");
-            phoneFieldController.setInputText("+62-82-82-82");
-        }
-        if (birthDateFieldController != null) {
-            birthDateFieldController.setPromptText("Pilih tanggal");
-            birthDateFieldController.setSelectedDate(LocalDate.of(2005, 4, 27));
+        
+        fullNameFieldController.setInputText(courier.getName());
+        phoneFieldController.setInputText(courier.getNomorTelepon());
+        birthDateFieldController.setSelectedDate(courier.getBirthDate());
+        
+        genderComboBox.setItems(FXCollections.observableArrayList("MALE", "FEMALE"));
+        if (courier.getGender() != null) {
+            genderComboBox.setValue(courier.getGender().name());
         }
 
         if (profileImageView != null) {
-            // Membuat ImageView menjadi bulat
-            // Asumsikan ukuran ImageView di FXML (fitWidth/fitHeight) adalah 120x120
-            // Jika ukurannya berbeda, sesuaikan nilai radius.
-            double imageViewSize = 120.0; // Sesuaikan dengan fitWidth/fitHeight ImageView Anda
-            double radius = imageViewSize / 2.0;
-
-            Circle clip = new Circle();
-            clip.radiusProperty().bind(profileImageView.fitWidthProperty().divide(2)); // Asumsi fitWidth = fitHeight
-            clip.centerXProperty().bind(profileImageView.fitWidthProperty().divide(2));
-            clip.centerYProperty().bind(profileImageView.fitHeightProperty().divide(2));
+            Circle clip = new Circle(60, 60, 60); // Asumsi ukuran 120x120, radius 60
             profileImageView.setClip(clip);
 
-            // Mengatur gambar placeholder default dengan path yang benar
-            // Pastikan file 'user_profile_placeholder.png' ada di 'src/main/resources/images/'
-            // Sesuai referensi dari CourierManagementController, path gambar ada di /images/
-            String placeholderPath = "/assets/default_profile.png"; //  Sesuaikan jika nama file atau lokasinya berbeda
-            try {
-                InputStream placeholderStream = getClass().getResourceAsStream(placeholderPath);
-                if (placeholderStream != null) {
-                    Image defaultImage = new Image(placeholderStream);
-                    profileImageView.setImage(defaultImage);
-                } else {
-                    System.err.println("Peringatan: File placeholder '" + placeholderPath + "' tidak ditemukan. Pastikan file ada di src/main/resources" + placeholderPath);
-                    // Anda bisa menampilkan pesan di UI atau membiarkan ImageView kosong
-                }
-            } catch (Exception e) {
-                System.err.println("Gagal memuat gambar placeholder default: " + e.getMessage());
-                e.printStackTrace();
-            }
-        } else {
-            System.err.println("UserProfileViewController Error: profileImageView belum di-inject. Periksa fx:id di UserProfileView.fxml.");
+            profileImageView.setImage(loadImage(courier.getPhotoPath()));
         }
+    }
+
+    private Image loadImage(String path) {
+        String defaultImagePath = "/assets/default-avatar.png";
+        try {
+            if (path != null && !path.isEmpty()) {
+                File file = new File(path);
+                if (file.exists()) {
+                    return new Image(file.toURI().toString());
+                }
+                InputStream stream = getClass().getResourceAsStream(path);
+                if (stream != null) {
+                    return new Image(stream);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Gagal memuat gambar dari path: " + path + ". Error: " + e.getMessage());
+        }
+        System.out.println("Menggunakan gambar profil default.");
+        return new Image(getClass().getResourceAsStream(defaultImagePath));
+    }
+    
+    private void setFieldsDisabled(boolean disabled) {
+        usernameFieldController.getTextInputField().setDisable(disabled);
+        fullNameFieldController.getTextInputField().setDisable(disabled);
+        phoneFieldController.getTextInputField().setDisable(disabled);
+        birthDateFieldController.getDatePickerField().setDisable(disabled);
+        genderComboBox.setDisable(disabled);
+        uploadButton.setDisable(disabled);
+        saveButton.setDisable(disabled);
     }
 
     @FXML
@@ -133,27 +156,49 @@ public class UserProfileViewController implements Initializable {
 
     @FXML
     void handleSaveAction(ActionEvent event) {
-        System.out.println("Save button clicked!");
-        String username = usernameFieldController.getInputText();
+        Courier courierToUpdate = AppSession.getCurrentCourier();
+        if (courierToUpdate == null) {
+            showAlert(Alert.AlertType.ERROR, "Error", "Tidak dapat menyimpan, sesi kurir tidak ditemukan.");
+            return;
+        }
+
         String fullName = fullNameFieldController.getInputText();
         String phone = phoneFieldController.getInputText();
         LocalDate birthDate = birthDateFieldController.getSelectedDate();
-        String gender = genderComboBox.getValue();
+        Gender gender = Gender.valueOf(genderComboBox.getValue());
+        
+        String photoPathToSave = (selectedProfileImagePath != null && !selectedProfileImagePath.isEmpty())
+                ? selectedProfileImagePath
+                : courierToUpdate.getPhotoPath(); // Gunakan path lama jika tidak ada gambar baru
 
-        System.out.println("Username: " + username);
-        System.out.println("Full Name: " + fullName);
-        System.out.println("Phone: " + phone);
-        System.out.println("Birth Date: " + birthDate);
-        System.out.println("Gender: " + gender);
+        try {
+            CourierDTO updatedDto = new CourierDTO(
+                fullName,
+                courierToUpdate.getUser().getUsername(), // Username tidak diubah
+                gender,
+                photoPathToSave,
+                birthDate,
+                phone
+            );
 
-        if (selectedProfileImagePath != null && !selectedProfileImagePath.isEmpty()) {
-            System.out.println("Path Gambar Profil untuk Disimpan: " + selectedProfileImagePath);
-            // Di sini Anda akan menambahkan logika untuk:
-            // 1. Menyalin file gambar ke direktori aset aplikasi Anda (jika diinginkan).
-            // 2. Menyimpan path (relatif atau absolut) ke file JSON users.json atau database.
-        } else {
-            System.out.println("Tidak ada gambar profil baru yang dipilih untuk disimpan.");
+            courierController.updateCourier(courierToUpdate.getId(), updatedDto);
+            
+            showAlert(Alert.AlertType.INFORMATION, "Sukses", "Profil Anda telah berhasil diperbarui.");
+            System.out.println("Profil untuk " + fullName + " berhasil disimpan ke repository.");
+
+        } catch (ValidationException | CourierException | NotFoundException e) {
+            showAlert(Alert.AlertType.ERROR, "Gagal Menyimpan", e.getMessage());
+        } catch (Exception e) {
+            showAlert(Alert.AlertType.ERROR, "Error", "Terjadi kesalahan tak terduga: " + e.getMessage());
+            e.printStackTrace();
         }
-        // TODO: Implementasikan logika penyimpanan data pengguna, termasuk path gambar profil.
+    }
+    
+    private void showAlert(Alert.AlertType alertType, String title, String message) {
+        Alert alert = new Alert(alertType);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }

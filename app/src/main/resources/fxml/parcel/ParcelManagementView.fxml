@@ -79,7 +79,7 @@
                     </padding>
                     <HBox styleClass="header-container" alignment="CENTER_LEFT">
                         <VBox>
-                            <Label text="Hi, Edo!" styleClass="dashboard-title" />
+                            <Label text="Hi, Admin!" styleClass="dashboard-title" />
                             <Label text="Lihat semua parsel yang ada. Parsel dengan status 'UNREGISTERED' dapat ditambahkan ke pengiriman baru." styleClass="dashboard-subtitle" />
                         </VBox>
                         <Region HBox.hgrow="ALWAYS" />

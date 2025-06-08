@@ -2,7 +2,6 @@ package com.labpro.controller;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
@@ -11,7 +10,6 @@ import java.util.stream.Stream;
 import com.labpro.AppSession;
 import com.labpro.datastore.DataStore;
 import com.labpro.model.entity.Courier;
-import com.labpro.model.entity.Dimension3D;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.entity.ShipmentRow;
@@ -123,13 +121,7 @@ public class CourierDashboardViewController implements Initializable {
         for (Shipment ship : shipmentRepo.getEntities()) {
             if (loggedInCourier.getId().equals(ship.getCourierId())) {
                 // UBAH CARA MEMBUAT ShipmentRow untuk menyertakan ID asli
-                masterData.add(new ShipmentRow(
-                    ship.getId(), // <-- TAMBAHKAN ID ASLI DI SINI
-                    "INV" + ship.getNoResi(),
-                    ship.getRecipientName(),
-                    ship.getDestination(),
-                    String.valueOf(ship.getStatus().getDisplayName()) // Gunakan display name
-                ));
+                masterData.add(new ShipmentRow(ship));
             }
         }
     }
@@ -413,11 +405,12 @@ public class CourierDashboardViewController implements Initializable {
     }
 
     private void handleViewParcelsAction(ShipmentRow shipmentRow, ActionEvent event) {
-        System.out.println("Melihat parsel untuk pengiriman: " + shipmentRow.noResiProperty().get());
+        Shipment originalShipment = shipmentRow.getShipment();
 
-        List<Parcel> parcelsForShipment = getDummyParcelsForShipment(shipmentRow.noResiProperty().get());
+        System.out.println("Melihat parsel untuk pengiriman: " + originalShipment.getNoResi());
+        List<Parcel> parcelsForShipment = originalShipment.getParcels();
 
-        if (parcelsForShipment.isEmpty()) {
+        if (parcelsForShipment == null || parcelsForShipment.isEmpty()) {
             System.out.println("Tidak ada parsel untuk pengiriman ini.");
             return;
         }
@@ -437,20 +430,16 @@ public class CourierDashboardViewController implements Initializable {
             Scene modalScene = new Scene(modalRoot);
             modalScene.setFill(null);
             modalStage.setScene(modalScene);
-            
-            // --- TAMBAHKAN KODE INI ---
-            // Terapkan efek blur pada background
+
             if (dashboardRoot != null) {
                 dashboardRoot.setEffect(new GaussianBlur(10));
             }
-            // -------------------------
 
-            modalStage.showAndWait(); // Tampilkan modal dan tunggu
+            modalStage.showAndWait();
 
             if (dashboardRoot != null) {
                 dashboardRoot.setEffect(null);
             }
-            // -------------------------
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -458,28 +447,6 @@ public class CourierDashboardViewController implements Initializable {
         }
     }
 
-    private List<Parcel> getDummyParcelsForShipment(String shipmentId) {
-        List<Parcel> parcels = new ArrayList<>();
-
-        // Buat 15 data parsel dummy untuk menguji paginasi
-        for (int i = 1; i <= 15; i++) {
-            // PERBAIKAN 1: Buat objek Dimension3D terlebih dahulu
-            Dimension3D dimensions = new Dimension3D(20.0, 20.0, 10.0); // Gunakan nilai double
-
-            // PERBAIKAN 2: Siapkan parameter lain dengan tipe data yang benar
-            double weight = i * 150.0; // Gunakan double
-            String itemType = "Elektronik " + i;
-
-            // PERBAIKAN 3: Panggil konstruktor Parcel yang sebenarnya
-            // ID dan Status akan diatur secara otomatis di dalam konstruktor Parcel
-            try{
-                Parcel newParcel = new Parcel(dimensions, weight, itemType);
-                parcels.add(newParcel);
-            }catch (Exception e){}
-
-        }
-        return parcels;
-    }
 
     private void setupTableStyling() {
         shipmentTable.setPlaceholder(new Label("Tidak ada data pengiriman untuk ditampilkan."));

@@ -10,17 +10,23 @@ public class ShipmentRow {
     private final StringProperty penerima;
     private final StringProperty alamat;
     private final StringProperty status;
+    private final Shipment shipment;
 
-    public ShipmentRow(String shipmentId, String noResi, String penerima, String alamat, String status) {
-        this.shipmentId = shipmentId; // <-- TAMBAHKAN BARIS INI
-        this.noResi = new SimpleStringProperty(noResi);
-        this.penerima = new SimpleStringProperty(penerima);
-        this.alamat = new SimpleStringProperty(alamat);
-        this.status = new SimpleStringProperty(status);
+    public ShipmentRow(Shipment shipment) {
+        this.shipment = shipment;
+        this.shipmentId = shipment.getId(); // <-- TAMBAHKAN BARIS INI
+        this.noResi = new SimpleStringProperty("INV" + shipment.getNoResi());
+        this.penerima = new SimpleStringProperty(shipment.getRecipientName());
+        this.alamat = new SimpleStringProperty(shipment.getDestination());
+        this.status = new SimpleStringProperty(String.valueOf(shipment.getStatus()));
     }
 
     public String getShipmentId() {
         return shipmentId;
+    }
+
+    public Shipment getShipment(){
+        return shipment;
     }
 
     public String getStatus() {

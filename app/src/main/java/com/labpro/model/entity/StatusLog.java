@@ -11,6 +11,9 @@ public class StatusLog {
     private String message;
     private String updatedBy;
 
+    public StatusLog() {
+    }
+
     public StatusLog(LocalDateTime timestamp, ShipmentStatus status, String message, String updatedBy) {
 		this.timestamp = timestamp;
 		this.status = status;
@@ -32,5 +35,21 @@ public class StatusLog {
 
     public String getUpdatedBy() {
         return this.updatedBy;
+    }
+
+    public void setTimestamp(LocalDateTime timestamp) {
+        this.timestamp = timestamp;
+    }
+
+    public void setStatus(ShipmentStatus status) {
+        this.status = status;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
     }
 }
