@@ -8,6 +8,8 @@ import java.net.URLClassLoader;
 import java.util.Enumeration;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
+import java.util.jar.Manifest;
+import java.util.jar.Attributes;
 
 import com.labpro.exception.PluginException;
 
@@ -31,40 +33,42 @@ public class PluginLoader {
      * @throws PluginException Jika terjadi kesalahan saat memuat plugin (misal, file tidak ditemukan,
      * tidak ada kelas plugin, atau gagal instansiasi).
      */
-    public Plugin loadPluginFromJar(String jarPath) throws PluginException { // Mengubah throws Exception menjadi PluginException
-        // TODO: Implementasi metode ini
-        // 1. Validasi jarPath.
+    public Plugin loadPluginFromJar(String jarPath) throws PluginException {
         File jarFile = new File(jarPath);
         if (!jarFile.exists() || !jarFile.isFile()) {
             throw new PluginException("File JAR tidak ditemukan atau bukan file: " + jarPath, null);
         }
 
-        try {
-            // 2. Buat URL dari jarPath.
-            URL jarUrl = jarFile.toURI().toURL();
+        try (URLClassLoader classLoader = new URLClassLoader(new URL[]{jarFile.toURI().toURL()}, getClass().getClassLoader())) {
+            
+            // LOGIKA BARU: BACA MANIFEST UNTUK MENEMUKAN KELAS UTAMA
+            Manifest manifest = new JarFile(jarFile).getManifest();
+            if (manifest == null) {
+                throw new PluginException("Tidak ada MANIFEST.MF di dalam JAR: " + jarPath, null);
+            }
+            Attributes attributes = manifest.getMainAttributes();
+            String mainClassName = attributes.getValue("Main-Class");
 
-            // 3. Buat URLClassLoader baru dengan URL tersebut dan parent class loader aplikasi.
-            // Sebaiknya classLoader menjadi instance variabel agar bisa di-close nantinya jika diperlukan
-            this.classLoader = new URLClassLoader(new URL[]{jarUrl}, getClass().getClassLoader());
-
-            // 4. Panggil findPluginClass() untuk mencari kelas plugin di dalam JAR.
-            Class<? extends Plugin> pluginClass = findPluginClassInJar(jarFile); // Mengubah nama helper method agar lebih spesifik
-
-            if (pluginClass == null) {
-                throw new PluginException("Tidak ada kelas yang mengimplementasikan Plugin ditemukan di JAR: " + jarPath, null);
+            if (mainClassName == null || mainClassName.trim().isEmpty()) {
+                throw new PluginException("Atribut 'Main-Class' tidak ditemukan di MANIFEST.MF pada JAR: " + jarPath, null);
             }
 
-            // 5. Panggil createPluginInstance() untuk membuat objek plugin.
-            // 6. Kembalikan objek plugin.
-            return createPluginInstance(pluginClass);
+            System.out.println("Membaca Main-Class dari manifest: " + mainClassName);
+            Class<?> loadedClass = classLoader.loadClass(mainClassName);
+
+            if (Plugin.class.isAssignableFrom(loadedClass) && !loadedClass.isInterface()) {
+                @SuppressWarnings("unchecked")
+                Class<? extends Plugin> pluginClass = (Class<? extends Plugin>) loadedClass;
+                return createPluginInstance(pluginClass);
+            } else {
+                throw new PluginException("Kelas utama '" + mainClassName + "' tidak mengimplementasikan interface Plugin.", null);
+            }
 
         } catch (MalformedURLException e) {
             throw new PluginException("Path JAR tidak valid: " + jarPath, e);
-        } catch (IOException e) {
-            throw new PluginException("Error I/O saat membaca JAR: " + jarPath, e);
-        } catch (PluginException e) { // Melempar kembali PluginException dari helper
-            throw e;
-        } catch (Exception e) { // Menangkap exception umum lainnya dari helper atau proses instansiasi
+        } catch (IOException | ClassNotFoundException e) {
+            throw new PluginException("Error saat membaca JAR atau memuat kelas: " + jarPath, e);
+        } catch (Exception e) {
             throw new PluginException("Kesalahan tidak terduga saat memuat plugin dari: " + jarPath, e);
         }
     }
@@ -132,20 +136,10 @@ public class PluginLoader {
      * @throws PluginException Jika gagal membuat instance.
      */
     private Plugin createPluginInstance(Class<? extends Plugin> pluginClass) throws PluginException {
-        // TODO: Implementasi metode ini
         try {
-            // 1. Gunakan pluginClass.getConstructor().newInstance() untuk membuat objek baru.
-            // Menggunakan getDeclaredConstructor().newInstance() untuk bisa mengakses konstruktor non-public jika ada,
-            // namun lebih aman dan umum menggunakan getConstructor().newInstance() untuk konstruktor public.
             return pluginClass.getDeclaredConstructor().newInstance();
-        } catch (NoSuchMethodException e) {
-            throw new PluginException("Kelas plugin '" + pluginClass.getName() + "' tidak memiliki konstruktor default (tanpa argumen).", e);
-        } catch (InstantiationException e) {
-            throw new PluginException("Gagal membuat instance dari kelas plugin '" + pluginClass.getName() + "'. Kelas mungkin abstract atau interface.", e);
-        } catch (IllegalAccessException e) {
-            throw new PluginException("Tidak dapat mengakses konstruktor default dari kelas plugin '" + pluginClass.getName() + "'. Pastikan konstruktornya public.", e);
-        } catch (Exception e) { // Menangkap InvocationTargetException dan lainnya
-            throw new PluginException("Kesalahan saat membuat instance plugin '" + pluginClass.getName() + "'.", e);
+        } catch (Exception e) {
+            throw new PluginException("Gagal membuat instance dari kelas plugin '" + pluginClass.getName() + "'.", e);
         }
     }
 }

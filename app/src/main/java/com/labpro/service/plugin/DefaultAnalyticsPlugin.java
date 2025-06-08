@@ -1,12 +1,21 @@
 package com.labpro.service.plugin;
 
+import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Shipment;
+import com.labpro.model.enums.ShipmentStatus;
+import com.labpro.repository.ShipmentRepository;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-// Implementasikan interface Plugin
 public class DefaultAnalyticsPlugin implements Plugin {
 
     private PluginContext context;
@@ -23,7 +32,7 @@ public class DefaultAnalyticsPlugin implements Plugin {
 
     @Override
     public String getDescription() {
-        return "Menampilkan contoh widget analytics sederhana.";
+        return "Menampilkan analisis status pengiriman.";
     }
 
     @Override
@@ -38,14 +47,10 @@ public class DefaultAnalyticsPlugin implements Plugin {
     }
 
     @Override
-    public void onLoad() {
-        // Logika saat plugin dimuat
-    }
+    public void onLoad() {}
 
     @Override
-    public void onUnload() {
-        // Logika saat plugin dilepas
-    }
+    public void onUnload() {}
 
     @Override
     public boolean isEnabled() {
@@ -54,7 +59,20 @@ public class DefaultAnalyticsPlugin implements Plugin {
 
     @Override
     public Node getNode() {
-        // Buat widget sederhana sebagai contoh
+        DataStore dataStore = DataStore.getInstance();
+        ShipmentRepository shipmentRepository = (ShipmentRepository) dataStore.getRepository(Shipment.class);
+        if (shipmentRepository == null) {
+            return new VBox(new Label("Error: ShipmentRepository tidak ditemukan."));
+        }
+        List<Shipment> allShipments = shipmentRepository.findAll();
+        Map<ShipmentStatus, Long> statusCounts = allShipments.stream()
+                .collect(Collectors.groupingBy(Shipment::getStatus, Collectors.counting()));
+        ObservableList<PieChart.Data> pieChartData = FXCollections.observableArrayList();
+        statusCounts.forEach((status, count) -> {
+            String label = status.getDisplayName() + " (" + count + ")";
+            pieChartData.add(new PieChart.Data(label, count));
+        });
+
         VBox widgetContainer = new VBox(10);
         widgetContainer.setPadding(new Insets(15));
         widgetContainer.setStyle("-fx-background-color: #ffffff; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8;");
@@ -62,19 +80,24 @@ public class DefaultAnalyticsPlugin implements Plugin {
         Label title = new Label("Analisis Status Pengiriman");
         title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
-        // Contoh data 
-        PieChart.Data slice1 = new PieChart.Data("Tiba di Tujuan (ARRIVED)", 50);
-        PieChart.Data slice2 = new PieChart.Data("Dikirim (SHIPPED)", 25);
-        PieChart.Data slice3 = new PieChart.Data("Gagal (FAILED)", 5);
-        PieChart.Data slice4 = new PieChart.Data("Menunggu Kurir", 20);
+        if (pieChartData.isEmpty()) {
+            widgetContainer.getChildren().addAll(title, new Label("Tidak ada data pengiriman untuk ditampilkan."));
+            return widgetContainer;
+        }
 
-        PieChart pieChart = new PieChart();
-        pieChart.getData().addAll(slice1, slice2, slice3, slice4);
-        pieChart.setLegendVisible(true);
+        Label chartTitle = new Label("Distribusi Status Pengiriman");
+        chartTitle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #555;");
+
+        final PieChart pieChart = new PieChart(pieChartData);
         pieChart.setLabelsVisible(false);
+        pieChart.setLegendSide(Side.BOTTOM);
+        pieChart.setLegendVisible(true);
 
-        widgetContainer.getChildren().addAll(title, pieChart);
-        
+        VBox chartWrapper = new VBox(pieChart);
+
+        VBox.setVgrow(chartWrapper, javafx.scene.layout.Priority.ALWAYS);
+        widgetContainer.getChildren().addAll(title, chartTitle, chartWrapper);
+
         return widgetContainer;
     }
 }

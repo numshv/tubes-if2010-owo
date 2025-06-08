@@ -1,6 +1,6 @@
 package com.labpro.service.plugin;
 
-import javafx.scene.Node; // <-- TAMBAHKAN IMPORT INI
+import javafx.scene.Node; 
 
 public interface Plugin {
 
