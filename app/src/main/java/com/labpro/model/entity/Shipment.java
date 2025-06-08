@@ -42,11 +42,11 @@ public abstract class Shipment implements Model {
     protected String senderPhone;
     protected String recipientName;
     protected String recipientPhone;
-    @JsonIgnore // Tidak disimpan di JSON asli
+    @JsonIgnore
     protected List<Parcel> parcels;
-    @JsonIgnore // Tidak disimpan di JSON asli
+    @JsonIgnore 
     protected Courier assignedCourier;
-    @JsonIgnore // Tidak disimpan di JSON asli
+    @JsonIgnore 
     protected List<StatusLog> statusLogs;
 
     protected String courierId;

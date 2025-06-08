@@ -38,6 +38,7 @@ public class Courier implements Model, SoftDeletable {
     @JsonIgnore
     private User user;
 
+    @JsonIgnore
     private List<String> shipmentIds;
     @JsonIgnore
     private List<Shipment> shipments;
