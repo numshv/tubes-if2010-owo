@@ -5,13 +5,13 @@
   "type" : "DOMESTIC",
   "status" : "WAITING_COURIER",
   "createdDate" : "2025-05-20T10:00:00",
-  "updatedDate" : "2025-06-08T16:03:25.0853373",
+  "updatedDate" : "2025-06-08T16:28:02.7592018",
   "senderName" : "Toko Buku ABC",
   "senderPhone" : "081234567890",
   "recipientName" : "Andi Pratama",
   "recipientPhone" : "081122334455",
-  "courierId" : "CR0001",
-  "provinceCode" : "JKT"
+  "provinceCode" : "JKT",
+  "courierId" : "CR0001"
 }, {
   "id" : "shipment-102",
   "destination" : "Jl. Sudirman Kav. 5, Bandung",
@@ -19,11 +19,11 @@
   "type" : "DOMESTIC",
   "status" : "SHIPPED",
   "createdDate" : "2025-05-21T09:30:00",
-  "updatedDate" : "2025-06-08T16:03:25.0853373",
+  "updatedDate" : "2025-06-08T16:28:02.7592018",
   "senderName" : "Elektronik Jaya",
   "senderPhone" : "089876543210",
   "recipientName" : "Maria Garcia",
   "recipientPhone" : "087654321098",
-  "courierId" : "CR0001",
-  "provinceCode" : "JKT"
+  "provinceCode" : "JKT",
+  "courierId" : "CR0001"
 } ]
