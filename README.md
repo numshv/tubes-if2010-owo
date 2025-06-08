@@ -1,7 +1,7 @@
 # 🚚 OWO
 
 <div align="center">
-    <img src="https://github.com/user-attachments/assets/0b08e85a-90ee-4c2d-bb57-2927d73f27bf" alt="Screen" width="500" style="border-radius:60px;">
+    <img src="https://github.com/user-attachments/assets/0b08e85a-90ee-4c2d-bb57-2927d73f27bf" alt="Screen" width="500" style="border-radius: 120px;">
     <br>
     <br>
 </div>
