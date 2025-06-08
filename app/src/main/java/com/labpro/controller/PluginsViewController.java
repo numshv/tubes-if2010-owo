@@ -31,7 +31,7 @@ public class PluginsViewController implements Initializable {
 
     private ObservableList<String> availablePlugins = FXCollections.observableArrayList();
     private ObservableList<String> activePlugins = FXCollections.observableArrayList();
-    private final String settingsFilePath = "app/src/main/data/settings.properties";
+    private final String settingsFilePath = "src/main/data/settings.properties";
     
     private SettingsViewController settingsViewController;
 
@@ -103,7 +103,7 @@ public class PluginsViewController implements Initializable {
     }
     
     private void scanForAvailablePlugins() {
-        File pluginDir = new File("app/plugins");
+        File pluginDir = new File("plugins");
         System.out.println("Mencari folder plugins di: " + pluginDir.getAbsolutePath());
         if (!pluginDir.exists() || !pluginDir.isDirectory()) {
             pluginDir.mkdir();

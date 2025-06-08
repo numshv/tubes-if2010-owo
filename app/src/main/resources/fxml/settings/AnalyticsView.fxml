@@ -11,7 +11,6 @@
     </padding>
     <children>
         <Label styleClass="form-title" text="Analytics" />
-        <Label styleClass="form-label" text="Berikut adalah tampilan widget dari plugin yang Anda aktifkan:" />
         <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;">
             <content>
                 <VBox fx:id="pluginWidgetContainer" spacing="20.0" />
