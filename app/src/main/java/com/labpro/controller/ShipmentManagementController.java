@@ -119,13 +119,15 @@ public class ShipmentManagementController implements Initializable {
     private int currentPage = 1;
     private final int itemsPerPage = 5;
 
+    private final ObservableList<Shipment> pagedData = FXCollections.observableArrayList();
+
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         this.courierController = new CourierController();
         this.parcelController = new ParcelController();
 
         this.filteredData = new FilteredList<>(masterData, p -> true);
-
+        shipmentTable.setItems(pagedData);
         setupClock();
         navbar.setClip(null);
         setupTableColumns();
@@ -185,17 +187,17 @@ public class ShipmentManagementController implements Initializable {
 
         paginationControlController.updatePaging(totalPages, currentPageNow);
         paginationControlController.setOnPageChange(newPage -> updateTablePage(newPage, itemsPerPage));
-        updateTablePage(currentPageNow, itemsPerPage); // Tampilkan halaman yang sudah disesuaikan
+        updateTablePage(currentPageNow, itemsPerPage);
     }
 
     private void updateTablePage(int page, int itemsPerPage) {
+        pagedData.clear();
+
         int fromIndex = (page - 1) * itemsPerPage;
         int toIndex = Math.min(fromIndex + itemsPerPage, filteredData.size());
 
         if (fromIndex < filteredData.size()) {
-            shipmentTable.setItems(FXCollections.observableArrayList(filteredData.subList(fromIndex, toIndex)));
-        } else {
-            shipmentTable.setItems(FXCollections.emptyObservableList());
+            pagedData.addAll(filteredData.subList(fromIndex, toIndex));
         }
     }
 
@@ -211,17 +213,6 @@ public class ShipmentManagementController implements Initializable {
         }
     }
 
-//    private void setupData() {
-//        allShipments = FXCollections.observableArrayList();
-//        try {
-//            DataStore datastore = DataStore.getInstance();
-//            ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
-//            allShipments.addAll(repository.getEntities());
-//        } catch (Exception e) {
-//            e.printStackTrace(); // Handle error pembuatan data dummy
-//        }
-//        filteredShipments = new FilteredList<>(allShipments, s -> true);
-//    }
 
     private String getStatusStyleClass(String status) {
         if (status == null) return "status-default";
@@ -230,7 +221,7 @@ public class ShipmentManagementController implements Initializable {
             case "diproses": return "status-diproses";
             case "menunggu kurir": return "status-menunggu-kurir";
             case "dikirim": return "status-dikirim";
-            case "tiba di tujuan": return "status-tiba-di-tujuan"; // Enum Anda ARRIVED, sesuaikan jika perlu
+            case "tiba di tujuan": return "status-tiba-di-tujuan";
             case "gagal": return "status-gagal";
             default: return "status-default";
         }
@@ -249,7 +240,6 @@ public class ShipmentManagementController implements Initializable {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("noResi")); // Menampilkan noResi lebih umum daripada ID internal
         alamatColumn.setCellValueFactory(new PropertyValueFactory<>("destination"));
 
-        // Kolom Tipe
         tipeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
         tipeColumn.setCellFactory(column -> new TableCell<Shipment, ShipmentType>() {
             private final Label tipeLabel = new Label();
@@ -268,7 +258,6 @@ public class ShipmentManagementController implements Initializable {
             }
         });
 
-        // Kolom Status
         statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
         statusColumn.setCellFactory(column -> new TableCell<Shipment, ShipmentStatus>() {
             private final Label statusLabel = new Label();
@@ -287,7 +276,6 @@ public class ShipmentManagementController implements Initializable {
             }
         });
 
-        // Kolom Tanggal
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         tglKirimColumn.setCellValueFactory(cellData ->
                 new SimpleStringProperty(cellData.getValue().getCreatedDate().format(formatter))
@@ -317,9 +305,6 @@ public class ShipmentManagementController implements Initializable {
         });
     }
 
-
-
-
     private void setupActionColumns() {
         parcelsColumn.setCellFactory(param -> new TableCell<Shipment, Void>() {
             private final ImageView parcelsIconView = new ImageView(new Image(getClass().getResourceAsStream("/assets/parcelsIcon.png"), 16, 16, true, true));
@@ -327,26 +312,49 @@ public class ShipmentManagementController implements Initializable {
             {
                 parcelsBtn.setStyle("-fx-background-color: transparent; -fx-padding: 4px;");
                 parcelsBtn.setCursor(Cursor.HAND);
-                parcelsBtn.setOnAction(event -> handleViewParcels(getTableView().getItems().get(getIndex()), event));
+                parcelsBtn.setOnAction(event -> {
+                    Shipment shipment = getTableRow().getItem();
+                    if (shipment != null) {
+                        handleViewParcels(shipment, event);
+                    }
+                });
             }
+
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : parcelsBtn); setAlignment(Pos.CENTER);
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(parcelsBtn);
+                }
+                setAlignment(Pos.CENTER);
             }
         });
+
         moreInfoColumn.setCellFactory(param -> new TableCell<Shipment, Void>() {
             private final ImageView moreInfoIconView = new ImageView(new Image(getClass().getResourceAsStream("/assets/moreInfoIcon.png"), 16, 16, true, true));
             private final Button moreInfoBtn = new Button("", moreInfoIconView);
             {
                 moreInfoBtn.setStyle("-fx-background-color: transparent; -fx-padding: 4px;");
                 moreInfoBtn.setCursor(Cursor.HAND);
-                moreInfoBtn.setOnAction(event -> handleViewTracking(getTableView().getItems().get(getIndex())));
+                moreInfoBtn.setOnAction(event -> {
+                    Shipment shipment = getTableRow().getItem();
+                    if (shipment != null) {
+                        handleViewTracking(shipment);
+                    }
+                });
             }
+
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : moreInfoBtn); setAlignment(Pos.CENTER);
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(moreInfoBtn);
+                }
+                setAlignment(Pos.CENTER);
             }
         });
     }
@@ -379,7 +387,7 @@ public class ShipmentManagementController implements Initializable {
 
     @FXML
     private void handleAddShipment() {
-        Node backgroundNode = overlayContainer; // Gunakan StackPane sebagai target blur
+        Node backgroundNode = overlayContainer;
         try {
             if (backgroundNode != null) {
                 backgroundNode.setEffect(new GaussianBlur(10));
