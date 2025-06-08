@@ -1,7 +1,48 @@
 # 🚚 OWO
 
 Aplikasi manajemen logistik sederhana yang ditulis dalam bahasa pemrograman Java dengan memanfaatkan konsep-konsep Pemrograman Berorientasi Objek. 
+
 ---
+
+## 👨‍💻 Authors
+
+<div align="center">
+  <table>
+    <tr>
+      <th>NIM</th>
+      <th>Nama</th>
+      <th>Github</th>
+    </tr>
+    <tr>
+      <td>13523035</td>
+      <td>M. Rayhan Farrukh</td>
+      <td><a href="https://github.com/grwna">grwna</a></td>
+    </tr>
+    <tr>
+      <td>13523058</td>
+      <td>Noumisyifa Nabila Nareswari</td>
+      <td><a href="https://github.com/numshv">numshv</a></td>
+    </tr>
+    <tr>
+      <td>13523096</td>
+      <td>Muhammad Edo Raduputu Aprima</td>
+      <td><a href="https://github.com/poetoeee">poetoeee</a></td>
+    </tr>
+    <tr>
+      <td>13523106</td>
+      <td>Athian Nugraha Muarajuang</td>
+      <td><a href="https://github.com/Starath">Starath</a></td>
+    </tr>
+    <tr>
+      <td>13523117</td>
+      <td>Ferdin Arsenarendra Purtadi</td>
+      <td><a href="https://github.com/Ferdin-Arsenic">Ferdin-Arsenic</a></td>
+    </tr>
+  </table>
+</div>
+
+</body>
+</html>
 
 ## 📚 Daftar Isi
 - [✨ Fitur](#-fitur)
