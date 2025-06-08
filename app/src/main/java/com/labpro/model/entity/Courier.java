@@ -57,7 +57,7 @@ public class Courier implements Model, SoftDeletable {
         this.gender = gender;
         this.birthDate = birthDate;
         this.photoPath = (photoPath == null || photoPath.trim().isEmpty()) ? null : photoPath.trim();
-        this.nomorTelepon = nomorTelepon; // <-- Tambahkan baris ini
+        this.nomorTelepon = nomorTelepon;
         // Hapus this.validate() dari sini agar validasi dilakukan di controller setelah semua data di-set
     }
 
