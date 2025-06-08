@@ -231,9 +231,29 @@
     -fx-text-fill: #2d3436;
     -fx-padding: 10px 12px;
     -fx-font-size: 12px;
-    -fx-alignment: CENTER_LEFT;
+    -fx-alignment: CENTER;
+    -fx-text-alignment: CENTER;
 }
 
-/* The following CSS rules have been removed as they were hiding the scrollbars.
-   You no longer need pagination styles either.
-*/
+/* NEW STYLES TO HIDE TABLEVIEW SCROLLBARS */
+.tracking-table-view .scroll-bar:horizontal {
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+    -fx-min-width: 0;
+    -fx-min-height: 0;
+    -fx-max-width: 0;
+    -fx-max-height: 0;
+    -fx-opacity: 0;
+    -fx-padding: 0;
+}
+
+/* Optional: Hide the track and thumb explicitly */
+.tracking-table-view .scroll-bar:horizontal .track,
+.tracking-table-view .scroll-bar:horizontal .thumb {
+    -fx-background-color: transparent;
+}
+
+/* Optional: Hide the corner piece where scrollbars might meet */
+.tracking-table-view .corner {
+    -fx-background-color: transparent;
+}

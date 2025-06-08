@@ -141,7 +141,7 @@ public class ShipmentTest {
     @Test
     @DisplayName("Test Update Status - Valid Transition with Courier")
     void testUpdateStatus_Valid_WithCourier() throws CourierException { 
-        Courier courier = new Courier("Test Courier", Gender.MALE, LocalDate.now().minusYears(20), "path/to/photo.jpg");
+        Courier courier = new Courier("Test Courier", Gender.MALE, LocalDate.now().minusYears(20), "path/to/photo.jpg", "08123456789");
         shipment1.assignCourier(courier);
         
         LocalDateTime beforeUpdate = shipment1.getUpdatedDate();
@@ -192,7 +192,7 @@ public class ShipmentTest {
     @Test
     @DisplayName("Test Assign Courier")
     void testAssignCourier() throws CourierException {
-        Courier courier = new Courier("Courier Budi", Gender.MALE, LocalDate.now().minusYears(25), "photo.png");
+        Courier courier = new Courier("Courier Budi", Gender.MALE, LocalDate.now().minusYears(25), "photo.png", "08123456789");
         shipment1.assignCourier(courier);
         assertEquals(courier, shipment1.getAssignedCourier());
 

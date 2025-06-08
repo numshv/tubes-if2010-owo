@@ -24,12 +24,13 @@ class CourierTest {
     private final Gender validGender = Gender.MALE;
     private final LocalDate validBirthDate = LocalDate.of(1990, 1, 1);
     private final String validPhotoPath = "/images/johndoe.png";
+    private final String validno = "08123456789";
 
     @BeforeEach
     void setUp() throws CourierException {
         // Initialize courierIdSequence to ensure consistent ID generation for tests
         Courier.initializeCourierEntityIdSequence(0);
-        courier = new Courier(validName, validGender, validBirthDate, validPhotoPath);
+        courier = new Courier(validName, validGender, validBirthDate, validPhotoPath, validno);
     }
 
     @Test
@@ -48,14 +49,14 @@ class CourierTest {
     @Test
     @DisplayName("Courier Constructor - Null Photo Path")
     void testCourierConstructor_NullPhotoPath() throws CourierException {
-        Courier courierWithNullPhoto = new Courier(validName, validGender, validBirthDate, null);
+        Courier courierWithNullPhoto = new Courier(validName, validGender, validBirthDate, null, validno);
         assertNull(courierWithNullPhoto.getPhotoPath(), "Photo path should be null if null is passed to constructor.");
     }
     
     @Test
     @DisplayName("Courier Constructor - Empty Photo Path")
     void testCourierConstructor_EmptyPhotoPath() throws CourierException {
-        Courier courierWithEmptyPhoto = new Courier(validName, validGender, validBirthDate, "   ");
+        Courier courierWithEmptyPhoto = new Courier(validName, validGender, validBirthDate, "   ", validno);
         assertNull(courierWithEmptyPhoto.getPhotoPath(), "Photo path should be null if empty string is passed to constructor.");
     }
 
@@ -63,7 +64,7 @@ class CourierTest {
     @Test
     @DisplayName("Courier ID Generation Uniqueness")
     void testCourierIdGeneration_Uniqueness() throws CourierException {
-        Courier courier2 = new Courier("Jane Doe", Gender.FEMALE, LocalDate.of(1992, 2, 2), "/images/janedoe.png");
+        Courier courier2 = new Courier("Jane Doe", Gender.FEMALE, LocalDate.of(1992, 2, 2), "/images/janedoe.png", "08123456789");
         assertNotEquals(courier.getId(), courier2.getId(), "Courier IDs should be unique.");
         assertTrue(courier2.getId().matches("^CR[0-9A-Z]{4}$"), "Courier 2 ID format should be CRXXXX. Got: " + courier2.getId());
     }
@@ -111,7 +112,7 @@ class CourierTest {
     @DisplayName("Validation - Null Name")
     void testValidation_NullName() {
         CourierException exception = assertThrows(CourierException.class, () ->
-            new Courier(null, validGender, validBirthDate, validPhotoPath)
+            new Courier(null, validGender, validBirthDate, validPhotoPath, validno)
         );
         assertEquals("Courier name cannot be null or empty", exception.getUserMessage());
     }
@@ -120,7 +121,7 @@ class CourierTest {
     @DisplayName("Validation - Empty Name")
     void testValidation_EmptyName() {
          CourierException exception = assertThrows(CourierException.class, () ->
-            new Courier("  ", validGender, validBirthDate, validPhotoPath)
+            new Courier("  ", validGender, validBirthDate, validPhotoPath, validno)
         );
         assertEquals("Courier name cannot be null or empty", exception.getUserMessage());
     }
@@ -129,7 +130,7 @@ class CourierTest {
     @DisplayName("Validation - Short Name")
     void testValidation_ShortName() {
         CourierException exception = assertThrows(CourierException.class, () ->
-            new Courier("Jo", validGender, validBirthDate, validPhotoPath)
+            new Courier("Jo", validGender, validBirthDate, validPhotoPath, validno)
         );
         assertEquals("Courier name must be at least 3 characters long", exception.getUserMessage());
     }
@@ -138,7 +139,7 @@ class CourierTest {
     @DisplayName("Validation - Null Gender")
     void testValidation_NullGender() {
          CourierException exception = assertThrows(CourierException.class, () ->
-            new Courier(validName, null, validBirthDate, validPhotoPath)
+            new Courier(validName, null, validBirthDate, validPhotoPath, validno)
         );
         assertEquals("Courier gender cannot be null", exception.getUserMessage());
     }
@@ -156,7 +157,7 @@ class CourierTest {
     @DisplayName("Validation - Null Birth Date")
     void testValidation_NullBirthDate() {
         CourierException exception = assertThrows(CourierException.class, () ->
-            new Courier(validName, validGender, null, validPhotoPath)
+            new Courier(validName, validGender, null, validPhotoPath, validno)
         );
         assertEquals("Courier birth date cannot be null", exception.getUserMessage());
     }
@@ -176,7 +177,7 @@ class CourierTest {
     void testValidation_FutureBirthDate() {
         LocalDate futureDate = LocalDate.now().plusDays(1);
         CourierException exception = assertThrows(CourierException.class, () ->
-            new Courier(validName, validGender, futureDate, validPhotoPath)
+            new Courier(validName, validGender, futureDate, validPhotoPath, validno)
         );
         assertEquals("Courier birth date cannot be in the future", exception.getUserMessage());
     }
@@ -206,9 +207,9 @@ class CourierTest {
         // Courier.java's equals method only compares IDs.
         // For this test, we'll create a new instance which will have a different ID.
         Courier.initializeCourierEntityIdSequence(0); // Reset for courier1
-        Courier courier1 = new Courier(validName, validGender, validBirthDate, validPhotoPath);
+        Courier courier1 = new Courier(validName, validGender, validBirthDate, validPhotoPath, validno);
         Courier.initializeCourierEntityIdSequence(0); // Reset for courier1Copy
-        Courier courier1Copy = new Courier(validName, validGender, validBirthDate, validPhotoPath);
+        Courier courier1Copy = new Courier(validName, validGender, validBirthDate, validPhotoPath, validno);
         
         // courier1 and courier1Copy will have the same ID "CR0001" due to re-initialization of sequence
         assertEquals(courier1, courier1Copy, "Couriers with the same ID should be equal.");
@@ -218,7 +219,7 @@ class CourierTest {
     @Test
     @DisplayName("Equals - Different Objects")
     void testEquals_DifferentObjects() throws CourierException {
-        Courier courier2 = new Courier("Jane Doe", Gender.FEMALE, LocalDate.of(1992, 2, 2), "/images/janedoe.png");
+        Courier courier2 = new Courier("Jane Doe", Gender.FEMALE, LocalDate.of(1992, 2, 2), "/images/janedoe.png", "08123456789");
         assertNotEquals(courier, courier2, "Couriers with different IDs should not be equal.");
     }
 

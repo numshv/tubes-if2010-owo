@@ -5,6 +5,7 @@ import java.net.URL;
 import java.util.ResourceBundle;
 
 import com.labpro.datastore.DataStore;
+import com.labpro.exception.LogisticsException;
 import com.labpro.model.entity.Dimension3D;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.enums.ParcelStatus;
@@ -24,6 +25,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
@@ -409,6 +411,14 @@ public class ParcelManagementController implements Initializable {
         }
     }
 
+    private void showAlert(Alert.AlertType alertType, String title, String content) {
+        Alert alert = new Alert(alertType);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
+
     @FXML
     private void handleAddParcelAction(ActionEvent event) {
         try {
@@ -417,7 +427,8 @@ public class ParcelManagementController implements Initializable {
             Parent modalRoot = loader.load();
 
             // (Opsional) Dapatkan controller modal jika perlu interaksi sebelum ditampilkan
-            // AddParcelModalController addParcelModalController = loader.getController();
+            AddParcelModalController addParcelModalController = loader.getController();
+            addParcelModalController.setParcelController(this.parcelController);
 
             // 2. Buat Stage baru untuk modal
             Stage modalStage = new Stage();
@@ -445,9 +456,11 @@ public class ParcelManagementController implements Initializable {
             if (dashboardRoot != null) {
                 dashboardRoot.setEffect(null);
             }
-
-            // TODO: Tambahkan logika untuk merefresh tabel parsel jika parsel baru berhasil ditambahkan
-            // refreshTableData(); 
+            
+            if (addParcelModalController.wasParcelAddedSuccessfully()) {
+                System.out.println("Refreshing parcel table after successful addition...");
+                loadAndDisplayData(); // Reload all data and update UI
+            }
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -467,6 +480,7 @@ public class ParcelManagementController implements Initializable {
 
             // 2. Dapatkan controller modal edit
             EditParcelModalController editController = loader.getController();
+            editController.setParcelController(this.parcelController);
             editController.loadParcelData(parcelToEdit); // Kirim data parsel ke controller modal
 
             // 3. Buat Stage baru untuk modal
@@ -503,13 +517,8 @@ public class ParcelManagementController implements Initializable {
 
             // 7. Periksa apakah ada perubahan yang disimpan dan perbarui tabel
             if (editController.areChangesMade()) {
-                // Data parsel sudah diubah di dalam parcelToEdit (karena objeknya sama)
-                // Cukup refresh tabel untuk menampilkan perubahan
-                parcelTable.refresh();
-                System.out.println("Tabel parsel di-refresh setelah edit.");
-                // Jika Anda menggunakan paginasi dan data berubah signifikan, mungkin perlu
-                // panggil setupPagination() lagi atau updateTablePage()
-                // Untuk edit sederhana, refresh() biasanya cukup.
+                System.out.println("Refreshing parcel table after successful update...");
+                loadAndDisplayData();
             }
 
         } catch (IOException e) {
@@ -526,68 +535,50 @@ public class ParcelManagementController implements Initializable {
             Parent modalRoot = loader.load();
 
             DeleteConfirmationModalController deleteConfirmController = loader.getController();
-            deleteConfirmController.setDialogData(parcelToDelete.getId()); // Kirim ID parsel untuk pesan konfirmasi
+            deleteConfirmController.setDialogData(parcelToDelete.getId());
 
             Stage modalStage = new Stage();
             modalStage.initModality(Modality.APPLICATION_MODAL);
             Node sourceNode = (Node) event.getSource();
-            if (sourceNode != null && sourceNode.getScene() != null) {
-                modalStage.initOwner(sourceNode.getScene().getWindow());
-            } else if (addParcelButton != null && addParcelButton.getScene() != null) { // Fallback
-                modalStage.initOwner(addParcelButton.getScene().getWindow());
-            }
+            modalStage.initOwner(sourceNode.getScene().getWindow());
             modalStage.initStyle(StageStyle.TRANSPARENT);
-            // Anda bisa set judul window di sini jika mau, tapi biasanya modal konfirmasi tidak ber-title window
-            // modalStage.setTitle("Konfirmasi Hapus"); 
-
 
             Scene modalScene = new Scene(modalRoot);
             modalScene.setFill(null);
             modalStage.setScene(modalScene);
 
-            deleteConfirmController.setStage(modalStage); // Penting: berikan referensi Stage
+            deleteConfirmController.setStage(modalStage);
 
-            // Terapkan efek blur jika ada (opsional, tapi konsisten dengan add/edit)
             if (dashboardRoot != null) {
                 dashboardRoot.setEffect(new GaussianBlur(10));
             }
-
             modalStage.showAndWait();
-
-            // Hapus efek blur
             if (dashboardRoot != null) {
                 dashboardRoot.setEffect(null);
             }
 
+            // Jika pengguna menekan "Confirm"
             if (deleteConfirmController.isConfirmed()) {
-                System.out.println("Penghapusan parsel #" + parcelToDelete.getId() + " dikonfirmasi.");
-                // Logika penghapusan data dari masterData
-                masterData.remove(parcelToDelete);
-
-                // Perbarui paginasi dan tabel
-                // Hitung ulang total halaman berdasarkan masterData yang baru
-                int itemsPerPage = 10; // Sesuaikan dengan nilai itemsPerPage Anda
-                int newTotalPages = (int) Math.ceil((double) masterData.size() / itemsPerPage);
-                newTotalPages = Math.max(newTotalPages, 1);
-
-                // Dapatkan halaman saat ini dari pagination controller
-                int currentPage = paginationControlController.getCurrentPage(); // Anda mungkin perlu menambahkan metode getCurrentPage() ke PaginationController
-                if (currentPage > newTotalPages) {
-                    currentPage = newTotalPages;
+                try {
+                    // Panggil controller bisnis untuk menghapus parsel
+                    boolean success = parcelController.deleteParcel(parcelToDelete.getId());
+                    if (success) {
+                        showAlert(Alert.AlertType.INFORMATION, "Sukses", "Parsel #" + parcelToDelete.getId() + " berhasil dihapus dari memori.");
+                        // Muat ulang data untuk menyegarkan tabel
+                        loadAndDisplayData();
+                    }
+                    // Jika tidak sukses, controller akan melempar exception yang akan ditangkap di bawah
+                } catch (LogisticsException e) {
+                    // Tangani error dari aturan bisnis (misal: parsel tidak dapat dihapus)
+                    showAlert(Alert.AlertType.ERROR, "Gagal Menghapus", e.getUserMessage());
                 }
-
-                paginationControlController.updatePaging(newTotalPages, currentPage); // Update kontrol paginasi
-                updateTablePage(currentPage, itemsPerPage); // Update data tabel untuk halaman yang mungkin berubah
-
-                System.out.println("Parsel #" + parcelToDelete.getId() + " berhasil dihapus.");
             } else {
                 System.out.println("Penghapusan parsel #" + parcelToDelete.getId() + " dibatalkan.");
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
-            System.err.println("Gagal memuat DeleteConfirmationModal.fxml: " + e.getMessage());
-            // Tampilkan Alert error jika perlu
+            System.err.println("Error loading delete confirmation dialog: " + e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Error UI", "Gagal memuat dialog konfirmasi hapus: " + e.getMessage());
         }
     }
 }

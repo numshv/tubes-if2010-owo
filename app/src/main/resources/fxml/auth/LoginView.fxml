@@ -23,7 +23,7 @@
                   <VBox spacing="5.0">
                      <children>
                         <Label styleClass="welcome-title" text="Welcome Back!" />
-                        <Label styleClass="welcome-subtitle" text="Lorem ipsum dolor sit amet, consectetur adipiscing elit." />
+                        <Label styleClass="welcome-subtitle" text="Silakan masukkan username Anda untuk melanjutkan." />
                      </children>
                   </VBox>
                   <VBox prefWidth="100.0" spacing="8.0">
