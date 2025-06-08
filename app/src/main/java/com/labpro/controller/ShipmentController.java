@@ -17,6 +17,7 @@ import com.labpro.exception.NotFoundException;
 import com.labpro.exception.ShipmentException;
 import com.labpro.exception.ValidationException;
 import com.labpro.model.entity.Courier;
+import com.labpro.model.entity.InternationalShipment;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.enums.Direction;
@@ -246,6 +247,14 @@ public class ShipmentController extends BaseController {
         }
 
         boolean updated = false;
+        if (shipmentDTO.customInformation != null && shipment instanceof InternationalShipment) {
+            InternationalShipment iShip = (InternationalShipment) shipment;
+            // Cek apakah ada perubahan sebelum melakukan update
+            if (!shipmentDTO.customInformation.equals(iShip.getCustomsInformation())) {
+                iShip.setCustomsInformation(shipmentDTO.customInformation);
+                updated = true;
+            }
+        }
         if (shipmentDTO.destination != null && !shipmentDTO.destination.trim().isEmpty() && !shipment.getDestination().equals(shipmentDTO.destination.trim())) {
             shipment.setDestination(shipmentDTO.destination.trim());
             updated = true;

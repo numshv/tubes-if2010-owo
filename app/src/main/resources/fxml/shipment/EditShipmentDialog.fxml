@@ -14,7 +14,6 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
 <AnchorPane fx:id="dialogRoot" prefWidth="700.0" styleClass="add-shipment-dialog-root" stylesheets="@../../css/AddShipmentDialog.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.labpro.controller.EditShipmentDialogController">
@@ -59,6 +58,22 @@
                         </VBox>
                     </children>
                 </GridPane>
+
+                <HBox fx:id="internationalFieldsBox" spacing="15.0" managed="false" visible="false">
+                    <children>
+                        <VBox spacing="4.0" HBox.hgrow="SOMETIMES">
+                            <Label text="Pajak" styleClass="form-label" />
+                            <TextField fx:id="taxField" promptText="Masukkan jumlah pajak" styleClass="form-text-field" />
+                        </VBox>
+                        <VBox spacing="4.0" HBox.hgrow="SOMETIMES">
+                            <Label text="Dokumen Pendukung (.pdf)" styleClass="form-label" />
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <Button fx:id="chooseFileButton" text="Pilih File" onAction="#handleChooseFile"/>
+                                <Label fx:id="selectedFileNameLabel" text="Tidak ada file dipilih" styleClass="file-name-label"/>
+                            </HBox>
+                        </VBox>
+                    </children>
+                </HBox>
 
                 <GridPane hgap="15.0" vgap="8.0">
                     <columnConstraints>

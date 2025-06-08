@@ -1,7 +1,12 @@
 package com.labpro.controller; // Sesuaikan dengan paket Anda
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -9,6 +14,7 @@ import java.util.stream.Collectors;
 
 import com.labpro.dto.ShipmentDTO;
 import com.labpro.model.entity.Courier;
+import com.labpro.model.entity.CustomsInformation;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.enums.ShipmentType;
 
@@ -21,21 +27,25 @@ import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.StringConverter;
+import javafx.util.converter.NumberStringConverter;
 
 public class AddShipmentDialogController implements Initializable {
+
+
+    @FXML private HBox internationalFieldsBox;
+    @FXML private TextField taxField;
+    @FXML private Button chooseFileButton;
+    @FXML private Label selectedFileNameLabel;
 
     @FXML private Button closeButton;
     @FXML private ComboBox<ShipmentType> tipeComboBox;
@@ -57,7 +67,7 @@ public class AddShipmentDialogController implements Initializable {
     private ObservableList<Parcel> availableParcels = FXCollections.observableArrayList();
     private ObservableList<Parcel> selectedParcels = FXCollections.observableArrayList();
     private ObservableList<Courier> availableCouriers = FXCollections.observableArrayList();
-
+    private File selectedFile;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -74,6 +84,12 @@ public class AddShipmentDialogController implements Initializable {
         });
 
         tipeComboBox.getSelectionModel().selectedItemProperty().addListener((options, oldValue, newValue) -> {
+            // Sembunyikan semua field dinamis terlebih dahulu
+            shipmentCodeBox.setVisible(false);
+            shipmentCodeBox.setManaged(false);
+            internationalFieldsBox.setVisible(false);
+            internationalFieldsBox.setManaged(false);
+
             if (newValue == ShipmentType.DOMESTIC) {
                 shipmentCodeLabel.setText("Kode Provinsi (3 huruf)");
                 shipmentCodeField.setPromptText("Contoh: JBR");
@@ -84,13 +100,17 @@ public class AddShipmentDialogController implements Initializable {
                 shipmentCodeField.setPromptText("Contoh: US");
                 shipmentCodeBox.setVisible(true);
                 shipmentCodeBox.setManaged(true);
-            } else {
-                shipmentCodeBox.setVisible(false);
-                shipmentCodeBox.setManaged(false);
+                internationalFieldsBox.setVisible(true);
+                internationalFieldsBox.setManaged(true);
+            }
+            Stage stage = (Stage) dialogRoot.getScene().getWindow();
+            if (stage != null) {
+                stage.sizeToScene();
             }
         });
 
-        // Konfigurasi bagaimana objek Courier ditampilkan di ComboBox
+        taxField.setTextFormatter(new TextFormatter<>(new NumberStringConverter()));
+
         courierComboBox.setConverter(new StringConverter<Courier>() {
             @Override
             public String toString(Courier courier) {
@@ -122,6 +142,34 @@ public class AddShipmentDialogController implements Initializable {
             }
         });
 
+    }
+
+    @FXML
+    private void handleChooseFile() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Pilih Dokumen PDF");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF Files", "*.pdf"));
+        File file = fileChooser.showOpenDialog(chooseFileButton.getScene().getWindow());
+        if (file != null) {
+            this.selectedFile = file;
+            selectedFileNameLabel.setText(file.getName());
+        }
+    }
+
+    private String saveFile(File file) throws IOException {
+        if (file == null) return null;
+
+        Path destinationFolder = Paths.get("src/main/resources/files");
+        if (!Files.exists(destinationFolder)) {
+            Files.createDirectories(destinationFolder);
+        }
+
+        String fileName = System.currentTimeMillis() + "_" + file.getName();
+        Path destinationPath = destinationFolder.resolve(fileName);
+
+        Files.copy(file.toPath(), destinationPath, StandardCopyOption.REPLACE_EXISTING);
+
+        return destinationPath.toString(); // Mengembalikan path relatif sebagai string
     }
 
     public void setAvailableData(List<Courier> couriers, List<Parcel> unassignedParcels) {
@@ -196,6 +244,13 @@ public class AddShipmentDialogController implements Initializable {
                         .map(Parcel::getId)
                         .collect(Collectors.toList());
 
+                CustomsInformation customsInfo = null;
+                if (type == ShipmentType.INTERNATIONAL) {
+                    String filePath = saveFile(selectedFile);
+                    String taxValue = taxField.getText();
+                    customsInfo = new CustomsInformation(taxValue, filePath);
+                }
+
                 this.newShipment = new ShipmentDTO(
                         destination,
                         type,
@@ -205,7 +260,8 @@ public class AddShipmentDialogController implements Initializable {
                         recipientPhone,
                         selectedParcelIds,
                         shipmentCode,
-                        assignedCourier.getId()
+                        assignedCourier.getId(),
+                        customsInfo
                 );
                 closeModal(event);
 
@@ -250,6 +306,20 @@ public class AddShipmentDialogController implements Initializable {
         } else if (shipmentType == ShipmentType.INTERNATIONAL) {
             if (!shipmentCode.matches("^[A-Z]{2}$")) {
                 showAlert(Alert.AlertType.WARNING, "Input Tidak Valid", "Kode Negara untuk pengiriman Internasional harus terdiri dari 2 huruf kapital (contoh: US).");
+                return false;
+            }
+            if (taxField.getText().trim().isEmpty()) {
+                showAlert(Alert.AlertType.WARNING, "Formulir Tidak Lengkap", "Harap isi field pajak.");
+                return false;
+            }
+            try {
+                Double.parseDouble(taxField.getText().trim());
+            } catch (NumberFormatException e) {
+                showAlert(Alert.AlertType.WARNING, "Input Tidak Valid", "Pajak harus berupa angka.");
+                return false;
+            }
+            if (selectedFile == null) {
+                showAlert(Alert.AlertType.WARNING, "Formulir Tidak Lengkap", "Harap pilih dokumen pendukung.");
                 return false;
             }
         }

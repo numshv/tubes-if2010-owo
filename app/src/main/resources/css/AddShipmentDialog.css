@@ -6,9 +6,8 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 20, 0, 0, 5);
 }
 
-/* --- Styling untuk Title dan Tombol Close --- */
 .dialog-title {
-    -fx-font-size: 22px; /* DIKECILKAN dari 24px */
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
     -fx-text-fill: #6c5ce7;
     -fx-font-family: "Inter", sans-serif;
