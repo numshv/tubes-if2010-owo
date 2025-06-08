@@ -165,7 +165,6 @@ public abstract class Shipment implements Model {
         return this.parcels;
     }
 
-    @JsonIgnore
     public List<StatusLog> getStatusLogs() {
         return this.statusLogs;
     }
