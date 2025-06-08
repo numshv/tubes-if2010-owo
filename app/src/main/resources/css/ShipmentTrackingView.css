@@ -231,7 +231,8 @@
     -fx-text-fill: #2d3436;
     -fx-padding: 10px 12px;
     -fx-font-size: 12px;
-    -fx-alignment: CENTER_LEFT;
+    -fx-alignment: CENTER;
+    -fx-text-alignment: CENTER;
 }
 
 /* The following CSS rules have been removed as they were hiding the scrollbars.

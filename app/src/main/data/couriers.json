@@ -2,7 +2,7 @@
   "id" : "CR0001",
   "name" : "John DoeL",
   "gender" : "MALE",
-  "photoPath" : "/images/user_profile_placeholder.png",
+  "photoPath" : "C:\\Users\\Syifa\\Desktop\\if2010-tubes-2-2425-owo\\app\\src\\main\\resources\\assets\\CatAva.png",
   "birthDate" : "1990-05-15",
   "user" : {
     "role" : "COURIER",

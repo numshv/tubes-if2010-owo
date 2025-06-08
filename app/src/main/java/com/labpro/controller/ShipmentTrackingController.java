@@ -214,6 +214,8 @@ public class ShipmentTrackingController implements Initializable {
         });
         parcelBeratColumn.setCellValueFactory(new PropertyValueFactory<>("weight"));
         parcelJenisColumn.setCellValueFactory(new PropertyValueFactory<>("itemType"));
+
+        centerAlignColumns();
     }
 
     private void setupLogStatusTableColumns() {
@@ -225,6 +227,119 @@ public class ShipmentTrackingController implements Initializable {
                 new SimpleStringProperty(cellData.getValue().getStatus().getDisplayName())
         );
         logPesanColumn.setCellValueFactory(new PropertyValueFactory<>("message"));
+
+        centerAlignLogColumns();
+    }
+
+    private void centerAlignColumns() {
+        // Center align untuk parcel table
+        parcelIdColumn.setCellFactory(column -> {
+            return new TableCell<Parcel, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+
+        parcelDimensiColumn.setCellFactory(column -> {
+            return new TableCell<Parcel, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+
+        parcelBeratColumn.setCellFactory(column -> {
+            return new TableCell<Parcel, Double>() {
+                @Override
+                protected void updateItem(Double item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item.toString());
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+
+        parcelJenisColumn.setCellFactory(column -> {
+            return new TableCell<Parcel, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+    }
+
+    // Method baru untuk center align log status table
+    private void centerAlignLogColumns() {
+        logDatetimeColumn.setCellFactory(column -> {
+            return new TableCell<StatusLog, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+
+        logStatusColumn.setCellFactory(column -> {
+            return new TableCell<StatusLog, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
+
+        logPesanColumn.setCellFactory(column -> {
+            return new TableCell<StatusLog, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item);
+                        setAlignment(Pos.CENTER);
+                    }
+                }
+            };
+        });
     }
 
     private void loadParcelsFromShipment() {
