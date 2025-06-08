@@ -11,12 +11,212 @@
   </item>
   <item>
     <id>CR0002</id>
-    <name>Siti Aminah anjay</name>
+    <name>Siti Aminah</name>
     <gender>FEMALE</gender>
     <photoPath>/images/owi.jpeg</photoPath>
     <birthDate>1995-02-20</birthDate>
     <userId>US0002</userId>
     <nomorTelepon>081222334455</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0003</id>
+    <name>Budi Santoso</name>
+    <gender>MALE</gender>
+    <photoPath>/images/budi.jpeg</photoPath>
+    <birthDate>1988-11-30</birthDate>
+    <userId>US0003</userId>
+    <nomorTelepon>081345678901</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0004</id>
+    <name>Dewi Lestari</name>
+    <gender>FEMALE</gender>
+    <photoPath>/images/dewi.jpeg</photoPath>
+    <birthDate>1992-08-12</birthDate>
+    <userId>US0004</userId>
+    <nomorTelepon>081456789012</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0005</id>
+    <name>Agus Widodo</name>
+    <gender>MALE</gender>
+    <photoPath>/images/agus.jpeg</photoPath>
+    <birthDate>1991-01-25</birthDate>
+    <userId>US0005</userId>
+    <nomorTelepon>081567890123</nomorTelepon>
+    <isActive>false</isActive>
+  </item>
+  <item>
+    <id>CR0006</id>
+    <name>Rini Fatmawati</name>
+    <gender>FEMALE</gender>
+    <photoPath>/images/rini.jpeg</photoPath>
+    <birthDate>1996-04-18</birthDate>
+    <userId>US0006</userId>
+    <nomorTelepon>081678901234</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0007</id>
+    <name>Eko Prasetyo</name>
+    <gender>MALE</gender>
+    <photoPath>/images/eko.jpeg</photoPath>
+    <birthDate>1985-07-03</birthDate>
+    <userId>US0007</userId>
+    <nomorTelepon>081789012345</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0008</id>
+    <name>Fitri Handayani</name>
+    <gender>FEMALE</gender>
+    <photoPath>/images/fitri.jpeg</photoPath>
+    <birthDate>1993-09-09</birthDate>
+    <userId>US0008</userId>
+    <nomorTelepon>081890123456</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0009</id>
+    <name>Joko Susilo</name>
+    <gender>MALE</gender>
+    <photoPath>/images/joko.jpeg</photoPath>
+    <birthDate>1989-12-12</birthDate>
+    <userId>US0009</userId>
+    <nomorTelepon>081901234567</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0010</id>
+    <name>Indah Cahyani</name>
+    <gender>FEMALE</gender>
+    <photoPath>/images/indah.jpeg</photoPath>
+    <birthDate>1998-06-21</birthDate>
+    <userId>US0010</userId>
+    <nomorTelepon>082112345678</nomorTelepon>
+    <isActive>false</isActive>
+  </item>
+  <item>
+    <id>CR0011</id>
+    <name>Herman Saputra</name>
+    <gender>MALE</gender>
+    <photoPath>/images/herman.jpeg</photoPath>
+    <birthDate>1987-03-14</birthDate>
+    <userId>US0011</userId>
+    <nomorTelepon>082223456789</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0012</id>
+    <name>Lina Marina</name>
+    <gender>FEMALE</gender>
+    <photoPath>/images/lina.jpeg</photoPath>
+    <birthDate>1994-10-28</birthDate>
+    <userId>US0012</userId>
+    <nomorTelepon>082334567890</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0013</id>
+    <name>Dian Permana</name>
+    <gender>MALE</gender>
+    <photoPath>/images/dian.jpeg</photoPath>
+    <birthDate>1990-09-17</birthDate>
+    <userId>US0013</userId>
+    <nomorTelepon>082445678901</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0014</id>
+    <name>Yuli Rahayu</name>
+    <gender>FEMALE</gender>
+    <photoPath>/images/yuli.jpeg</photoPath>
+    <birthDate>1997-01-01</birthDate>
+    <userId>US0014</userId>
+    <nomorTelepon>082556789012</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0015</id>
+    <name>Surya Wijaya</name>
+    <gender>MALE</gender>
+    <photoPath>/images/surya.jpeg</photoPath>
+    <birthDate>1986-02-19</birthDate>
+    <userId>US0015</userId>
+    <nomorTelepon>082667890123</nomorTelepon>
+    <isActive>false</isActive>
+  </item>
+  <item>
+    <id>CR0016</id>
+    <name>Mega Wulandari</name>
+    <gender>FEMALE</gender>
+    <photoPath>/images/mega.jpeg</photoPath>
+    <birthDate>1995-11-05</birthDate>
+    <userId>US0016</userId>
+    <nomorTelepon>082778901234</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0017</id>
+    <name>Rizky Ramadhan</name>
+    <gender>MALE</gender>
+    <photoPath>/images/rizky.jpeg</photoPath>
+    <birthDate>1992-05-23</birthDate>
+    <userId>US0017</userId>
+    <nomorTelepon>082889012345</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0018</id>
+    <name>Cindy Novita</name>
+    <gender>FEMALE</gender>
+    <photoPath>/images/cindy.jpeg</photoPath>
+    <birthDate>1999-03-08</birthDate>
+    <userId>US0018</userId>
+    <nomorTelepon>082990123456</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0019</id>
+    <name>Ivan Gunawan</name>
+    <gender>MALE</gender>
+    <photoPath>/images/ivan.jpeg</photoPath>
+    <birthDate>1984-12-31</birthDate>
+    <userId>US0019</userId>
+    <nomorTelepon>083101234567</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0020</id>
+    <name>Sari Putri</name>
+    <gender>FEMALE</gender>
+    <photoPath>/images/sari.jpeg</photoPath>
+    <birthDate>1996-07-16</birthDate>
+    <userId>US0020</userId>
+    <nomorTelepon>083212345678</nomorTelepon>
+    <isActive>false</isActive>
+  </item>
+  <item>
+    <id>CR0021</id>
+    <name>Guntur Perkasa</name>
+    <gender>MALE</gender>
+    <photoPath>/images/guntur.jpeg</photoPath>
+    <birthDate>1991-04-04</birthDate>
+    <userId>US0021</userId>
+    <nomorTelepon>083323456789</nomorTelepon>
+    <isActive>true</isActive>
+  </item>
+  <item>
+    <id>CR0022</id>
+    <name>Wulan Sari</name>
+    <gender>FEMALE</gender>
+    <photoPath>/images/wulan.jpeg</photoPath>
+    <birthDate>1997-08-29</birthDate>
+    <userId>US0022</userId>
+    <nomorTelepon>083434567890</nomorTelepon>
     <isActive>true</isActive>
   </item>
 </ArrayList>

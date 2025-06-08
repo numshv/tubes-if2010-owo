@@ -28,7 +28,7 @@
     <recipientName>Maria Garcia</recipientName>
     <recipientPhone>087654321098</recipientPhone>
     <statusLogs/>
-    <provinceCode>JKT</provinceCode>
+    <provinceCode>JBR</provinceCode>
     <courierId>CR0001</courierId>
   </item>
   <item>
@@ -44,7 +44,7 @@
     <recipientName>David Chen</recipientName>
     <recipientPhone>083344556677</recipientPhone>
     <statusLogs/>
-    <provinceCode>JKT</provinceCode>
+    <provinceCode>JTM</provinceCode>
     <courierId>CR0001</courierId>
   </item>
   <item>
@@ -60,23 +60,23 @@
     <recipientName>Kevin Sanjaya</recipientName>
     <recipientPhone>081234567890</recipientPhone>
     <statusLogs/>
-    <provinceCode>JKT</provinceCode>
+    <provinceCode>SMU</provinceCode>
     <courierId></courierId>
   </item>
   <item>
     <id>SH000007</id>
-    <destination>dfghjk</destination>
+    <destination>Jl. Ahmad Yani No. 1, Semarang</destination>
     <noResi>7</noResi>
     <type>DOMESTIC</type>
     <status>WAITING_CONFIRMATION</status>
     <createdDate>2025-06-08T10:58:06.3957087</createdDate>
     <updatedDate>2025-06-08T22:32:57.8207506</updatedDate>
-    <senderName>FGH</senderName>
+    <senderName>Toko Serba Ada</senderName>
     <senderPhone>1234567890</senderPhone>
-    <recipientName>GHJ</recipientName>
+    <recipientName>Rina Hartono</recipientName>
     <recipientPhone>1234567890</recipientPhone>
     <statusLogs/>
-    <provinceCode>AAA</provinceCode>
+    <provinceCode>JTG</provinceCode>
     <courierId>CR0002</courierId>
   </item>
   <item>
@@ -87,9 +87,9 @@
     <status>WAITING_CONFIRMATION</status>
     <createdDate>2025-06-08T21:45:56.218309756</createdDate>
     <updatedDate>2025-06-08T22:32:57.8207506</updatedDate>
-    <senderName>halo</senderName>
+    <senderName>Pengirim Misterius</senderName>
     <senderPhone>0878574635</senderPhone>
-    <recipientName>haloha</recipientName>
+    <recipientName>Penerima Rahasia</recipientName>
     <recipientPhone>0987564346</recipientPhone>
     <statusLogs/>
     <provinceCode>JBR</provinceCode>
@@ -97,18 +97,338 @@
   </item>
   <item>
     <id>SH000009</id>
-    <destination>j</destination>
+    <destination>Jl. Malioboro No. 88, Yogyakarta</destination>
     <noResi>9</noResi>
     <type>DOMESTIC</type>
     <status>WAITING_CONFIRMATION</status>
     <createdDate>2025-06-08T22:17:55.0396474</createdDate>
     <updatedDate>2025-06-08T22:32:57.821751</updatedDate>
-    <senderName>JJJJJJJ</senderName>
+    <senderName>Bakpia Pathok 25</senderName>
     <senderPhone>12345678907</senderPhone>
-    <recipientName>JJJJJJ</recipientName>
+    <recipientName>Wisatawan Asing</recipientName>
     <recipientPhone>12345678902</recipientPhone>
     <statusLogs/>
-    <provinceCode>JJJ</provinceCode>
+    <provinceCode>DIY</provinceCode>
     <courierId>CR0001</courierId>
+  </item>
+  <item>
+    <id>SH000010</id>
+    <destination>Jl. Gajah Mada No. 23, Denpasar</destination>
+    <noResi>10</noResi>
+    <type>DOMESTIC</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-06-09T08:00:00</createdDate>
+    <updatedDate>2025-06-09T09:15:21.1234567</updatedDate>
+    <senderName>Oleh-Oleh Bali</senderName>
+    <senderPhone>081234509876</senderPhone>
+    <recipientName>Alex Johnson</recipientName>
+    <recipientPhone>081987654321</recipientPhone>
+    <statusLogs/>
+    <provinceCode>BLI</provinceCode>
+    <courierId>CR0003</courierId>
+  </item>
+  <item>
+    <id>SH000011</id>
+    <destination>Jl. Pemuda No. 7, Makassar</destination>
+    <noResi>11</noResi>
+    <type>DOMESTIC</type>
+    <status>WAITING_COURIER</status>
+    <createdDate>2025-06-09T11:20:00</createdDate>
+    <updatedDate>2025-06-09T11:20:00.0000000</updatedDate>
+    <senderName>Toko Kelontong Berkah</senderName>
+    <senderPhone>085234567890</senderPhone>
+    <recipientName>Fatimah Azzahra</recipientName>
+    <recipientPhone>085789012345</recipientPhone>
+    <statusLogs/>
+    <provinceCode>SLS</provinceCode>
+    <courierId></courierId>
+  </item>
+    <item>
+    <id>SH000012</id>
+    <destination>Jl. Asia Afrika No. 155, Bandung</destination>
+    <noResi>12</noResi>
+    <type>DOMESTIC</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-06-07T14:00:00</createdDate>
+    <updatedDate>2025-06-09T10:30:15.9876543</updatedDate>
+    <senderName>Factory Outlet Keren</senderName>
+    <senderPhone>081122334466</senderPhone>
+    <recipientName>Robert Downey Jr.</recipientName>
+    <recipientPhone>081234567899</recipientPhone>
+    <statusLogs/>
+    <provinceCode>JBR</provinceCode>
+    <courierId>CR0004</courierId>
+  </item>
+  <item>
+    <id>SH000013</id>
+    <destination>Jl. Teuku Umar No. 99, Pontianak</destination>
+    <noResi>13</noResi>
+    <type>DOMESTIC</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-06-08T09:45:00</createdDate>
+    <updatedDate>2025-06-09T11:05:45.5432109</updatedDate>
+    <senderName>Distributor Komputer</senderName>
+    <senderPhone>089988776655</senderPhone>
+    <recipientName>Steven Lim</recipientName>
+    <recipientPhone>089876543211</recipientPhone>
+    <statusLogs/>
+    <provinceCode>KLB</provinceCode>
+    <courierId>CR0005</courierId>
+  </item>
+  <item>
+    <id>SH000014</id>
+    <destination>Jl. Sam Ratulangi No. 4, Manado</destination>
+    <noResi>14</noResi>
+    <type>DOMESTIC</type>
+    <status>ARRIVED</status>
+    <createdDate>2025-06-06T18:00:00</createdDate>
+    <updatedDate>2025-06-09T07:55:01.1357924</updatedDate>
+    <senderName>Apotek Sehat Selalu</senderName>
+    <senderPhone>082123456789</senderPhone>
+    <recipientName>Grace Wang</recipientName>
+    <recipientPhone>082345678901</recipientPhone>
+    <statusLogs/>
+    <provinceCode>SLU</provinceCode>
+    <courierId>CR0006</courierId>
+  </item>
+  <item>
+    <id>SH000015</id>
+    <destination>Jl. Jenderal Sudirman No. 2, Palembang</destination>
+    <noResi>15</noResi>
+    <type>DOMESTIC</type>
+    <status>FAILED</status>
+    <createdDate>2025-06-05T13:10:00</createdDate>
+    <updatedDate>2025-06-09T12:00:30.4567891</updatedDate>
+    <senderName>Warung Pempek Enak</senderName>
+    <senderPhone>087766554433</senderPhone>
+    <recipientName>Bambang Pamungkas</recipientName>
+    <recipientPhone>087890123456</recipientPhone>
+    <statusLogs/>
+    <provinceCode>SMS</provinceCode>
+    <courierId>CR0007</courierId>
+  </item>
+  <item>
+    <id>SH000016</id>
+    <destination>123 Main Street, Los Angeles, USA</destination>
+    <noResi>16</noResi>
+    <type>INTERNATIONAL</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-06-01T10:00:00</createdDate>
+    <updatedDate>2025-06-09T05:30:00.0000000</updatedDate>
+    <senderName>IndoCraft</senderName>
+    <senderPhone>081211112222</senderPhone>
+    <recipientName>Michael Smith</recipientName>
+    <recipientPhone>+12135550123</recipientPhone>
+    <statusLogs/>
+    <provinceCode>INT</provinceCode>
+    <courierId>CR0008</courierId>
+  </item>
+  <item>
+    <id>SH000017</id>
+    <destination>Jl. Diponegoro No. 55, Jayapura</destination>
+    <noResi>17</noResi>
+    <type>DOMESTIC</type>
+    <status>WAITING_COURIER</status>
+    <createdDate>2025-06-09T14:30:00</createdDate>
+    <updatedDate>2025-06-09T14:30:00.0000000</updatedDate>
+    <senderName>Papua Art Shop</senderName>
+    <senderPhone>085312345678</senderPhone>
+    <recipientName>Jessica Brown</recipientName>
+    <recipientPhone>085287654321</recipientPhone>
+    <statusLogs/>
+    <provinceCode>PPA</provinceCode>
+    <courierId></courierId>
+  </item>
+  <item>
+    <id>SH000018</id>
+    <destination>Shibuya Crossing, Tokyo, Japan</destination>
+    <noResi>18</noResi>
+    <type>INTERNATIONAL</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-05-25T09:00:00</createdDate>
+    <updatedDate>2025-06-08T18:00:00.0000000</updatedDate>
+    <senderName>Anime Figure Store</senderName>
+    <senderPhone>081312345678</senderPhone>
+    <recipientName>Ken Tanaka</recipientName>
+    <recipientPhone>+818012345678</recipientPhone>
+    <statusLogs/>
+    <provinceCode>INT</provinceCode>
+    <courierId>CR0009</courierId>
+  </item>
+  <item>
+    <id>SH000019</id>
+    <destination>Jl. Slamet Riyadi No. 1, Solo</destination>
+    <noResi>19</noResi>
+    <type>DOMESTIC</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-06-09T07:15:00</createdDate>
+    <updatedDate>2025-06-09T13:45:10.1112131</updatedDate>
+    <senderName>Batik Semar</senderName>
+    <senderPhone>082211223344</senderPhone>
+    <recipientName>Putri Ayu</recipientName>
+    <recipientPhone>082334455667</recipientPhone>
+    <statusLogs/>
+    <provinceCode>JTG</provinceCode>
+    <courierId>CR0010</courierId>
+  </item>
+  <item>
+    <id>SH000020</id>
+    <destination>Jl. Imam Bonjol No. 202, Padang</destination>
+    <noResi>20</noResi>
+    <type>DOMESTIC</type>
+    <status>ARRIVED</status>
+    <createdDate>2025-06-07T16:30:00</createdDate>
+    <updatedDate>2025-06-09T14:02:55.2223334</updatedDate>
+    <senderName>Rumah Makan Sederhana</senderName>
+    <senderPhone>085512345678</senderPhone>
+    <recipientName>Ahmad Fauzi</recipientName>
+    <recipientPhone>085612345678</recipientPhone>
+    <statusLogs/>
+    <provinceCode>SMB</provinceCode>
+    <courierId>CR0011</courierId>
+  </item>
+  <item>
+    <id>SH000021</id>
+    <destination>Jl. Cihampelas No. 160, Bandung</destination>
+    <noResi>21</noResi>
+    <type>DOMESTIC</type>
+    <status>WAITING_COURIER</status>
+    <createdDate>2025-06-09T15:00:00</createdDate>
+    <updatedDate>2025-06-09T15:00:00.0000000</updatedDate>
+    <senderName>Jeans Cihampelas</senderName>
+    <senderPhone>081822334455</senderPhone>
+    <recipientName>Sarah Wijayanto</recipientName>
+    <recipientPhone>081933445566</recipientPhone>
+    <statusLogs/>
+    <provinceCode>JBR</provinceCode>
+    <courierId></courierId>
+  </item>
+  <item>
+    <id>SH000022</id>
+    <destination>Jl. Veteran No. 12, Banjarmasin</destination>
+    <noResi>22</noResi>
+    <type>DOMESTIC</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-06-08T11:00:00</createdDate>
+    <updatedDate>2025-06-09T10:00:00.1212121</updatedDate>
+    <senderName>Toko Intan Permata</senderName>
+    <senderPhone>081349876543</senderPhone>
+    <recipientName>Muhammad Ali</recipientName>
+    <recipientPhone>081298765432</recipientPhone>
+    <statusLogs/>
+    <provinceCode>KLS</provinceCode>
+    <courierId>CR0012</courierId>
+  </item>
+  <item>
+    <id>SH000023</id>
+    <destination>Orchard Road, Singapore</destination>
+    <noResi>23</noResi>
+    <type>INTERNATIONAL</type>
+    <status>ARRIVED</status>
+    <createdDate>2025-06-03T17:00:00</createdDate>
+    <updatedDate>2025-06-09T11:11:11.1111111</updatedDate>
+    <senderName>Gadget Store ID</senderName>
+    <senderPhone>087811223344</senderPhone>
+    <recipientName>David Lee</recipientName>
+    <recipientPhone>+6591234567</recipientPhone>
+    <statusLogs/>
+    <provinceCode>INT</provinceCode>
+    <courierId>CR0013</courierId>
+  </item>
+  <item>
+    <id>SH000024</id>
+    <destination>Jl. Dr. Sutomo No. 77, Pekanbaru</destination>
+    <noResi>24</noResi>
+    <type>DOMESTIC</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-06-07T09:00:00</createdDate>
+    <updatedDate>2025-06-09T14:55:05.5555555</updatedDate>
+    <senderName>Pusat Oleh-Oleh Riau</senderName>
+    <senderPhone>082187654321</senderPhone>
+    <recipientName>Linda Chen</recipientName>
+    <recipientPhone>082276543210</recipientPhone>
+    <statusLogs/>
+    <provinceCode>RIU</provinceCode>
+    <courierId>CR0014</courierId>
+  </item>
+  <item>
+    <id>SH000025</id>
+    <destination>Jl. Kartini No. 21, Ambon</destination>
+    <noResi>25</noResi>
+    <type>DOMESTIC</type>
+    <status>WAITING_CONFIRMATION</status>
+    <createdDate>2025-06-09T16:00:00</createdDate>
+    <updatedDate>2025-06-09T16:00:00.0000000</updatedDate>
+    <senderName>Mutiara Shop</senderName>
+    <senderPhone>081398765432</senderPhone>
+    <recipientName>James Pattiradjawane</recipientName>
+    <recipientPhone>081287654321</recipientPhone>
+    <statusLogs/>
+    <provinceCode>MLK</provinceCode>
+    <courierId>CR0015</courierId>
+  </item>
+  <item>
+    <id>SH000026</id>
+    <destination>Jl. Trans-Sulawesi, Palu</destination>
+    <noResi>26</noResi>
+    <type>DOMESTIC</type>
+    <status>WAITING_COURIER</status>
+    <createdDate>2025-06-09T16:30:00</createdDate>
+    <updatedDate>2025-06-09T16:30:00.0000000</updatedDate>
+    <senderName>Logistik Cepat</senderName>
+    <senderPhone>085211223344</senderPhone>
+    <recipientName>CV. Palu Bangkit</recipientName>
+    <recipientPhone>085322334455</recipientPhone>
+    <statusLogs/>
+    <provinceCode>SLT</provinceCode>
+    <courierId></courierId>
+  </item>
+  <item>
+    <id>SH000027</id>
+    <destination>Eiffel Tower, Paris, France</destination>
+    <noResi>27</noResi>
+    <type>INTERNATIONAL</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-06-04T12:00:00</createdDate>
+    <updatedDate>2025-06-09T03:00:00.0000000</updatedDate>
+    <senderName>Boutique de Paris</senderName>
+    <senderPhone>081231231234</senderPhone>
+    <recipientName>Amelie Dubois</recipientName>
+    <recipientPhone>+33612345678</recipientPhone>
+    <statusLogs/>
+    <provinceCode>INT</provinceCode>
+    <courierId>CR0016</courierId>
+  </item>
+  <item>
+    <id>SH000028</id>
+    <destination>Jl. Raya Kuta No. 100, Kuta, Bali</destination>
+    <noResi>28</noResi>
+    <type>DOMESTIC</type>
+    <status>SHIPPED</status>
+    <createdDate>2025-06-08T10:00:00</createdDate>
+    <updatedDate>2025-06-09T12:30:45.9998887</updatedDate>
+    <senderName>Surfer Paradise Shop</senderName>
+    <senderPhone>081765432109</senderPhone>
+    <recipientName>Chris Hemsworth</recipientName>
+    <recipientPhone>081854321098</recipientPhone>
+    <statusLogs/>
+    <provinceCode>BLI</provinceCode>
+    <courierId>CR0017</courierId>
+  </item>
+  <item>
+    <id>SH000029</id>
+    <destination>Jl. Setiabudi No. 19, Jakarta Selatan</destination>
+    <noResi>29</noResi>
+    <type>DOMESTIC</type>
+    <status>ARRIVED</status>
+    <createdDate>2025-06-09T09:00:00</createdDate>
+    <updatedDate>2025-06-09T17:00:00.0010020</updatedDate>
+    <senderName>Gedung Perkantoran Elite</senderName>
+    <senderPhone>0215251234</senderPhone>
+    <recipientName>PT. Maju Jaya</recipientName>
+    <recipientPhone>0215255678</recipientPhone>
+    <statusLogs/>
+    <provinceCode>JKT</provinceCode>
+    <courierId>CR0018</courierId>
   </item>
 </ArrayList>
