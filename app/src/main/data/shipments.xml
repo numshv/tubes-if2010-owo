@@ -6,7 +6,7 @@
     <type>DOMESTIC</type>
     <status>WAITING_COURIER</status>
     <createdDate>2025-05-20T10:00:00</createdDate>
-    <updatedDate>2025-06-08T23:08:03.5953674</updatedDate>
+    <updatedDate>2025-06-08T23:41:55.056664</updatedDate>
     <senderName>Toko Buku ABC</senderName>
     <senderPhone>081234567890</senderPhone>
     <recipientName>Andi Pratama</recipientName>
@@ -22,7 +22,7 @@
     <type>DOMESTIC</type>
     <status>ARRIVED</status>
     <createdDate>2025-05-21T09:30:00</createdDate>
-    <updatedDate>2025-06-08T23:08:03.5963689</updatedDate>
+    <updatedDate>2025-06-08T23:41:55.0576626</updatedDate>
     <senderName>Elektronik Jaya</senderName>
     <senderPhone>089876543210</senderPhone>
     <recipientName>Maria Garcia</recipientName>
@@ -38,7 +38,7 @@
     <type>DOMESTIC</type>
     <status>ARRIVED</status>
     <createdDate>2025-05-19T15:00:00</createdDate>
-    <updatedDate>2025-06-08T23:08:03.5983664</updatedDate>
+    <updatedDate>2025-06-08T23:41:55.0576626</updatedDate>
     <senderName>Fashionista Store</senderName>
     <senderPhone>085566778899</senderPhone>
     <recipientName>David Chen</recipientName>
@@ -54,7 +54,7 @@
     <type>DOMESTIC</type>
     <status>FAILED</status>
     <createdDate>2025-05-22T11:00:00</createdDate>
-    <updatedDate>2025-06-08T23:08:03.5993687</updatedDate>
+    <updatedDate>2025-06-08T23:41:55.0586626</updatedDate>
     <senderName>Perlengkapan Olahraga</senderName>
     <senderPhone>082299887766</senderPhone>
     <recipientName>Kevin Sanjaya</recipientName>
@@ -70,7 +70,7 @@
     <type>DOMESTIC</type>
     <status>WAITING_CONFIRMATION</status>
     <createdDate>2025-06-08T21:45:56.218309756</createdDate>
-    <updatedDate>2025-06-08T23:08:03.6003661</updatedDate>
+    <updatedDate>2025-06-08T23:41:55.0596633</updatedDate>
     <senderName>halo</senderName>
     <senderPhone>0878574635</senderPhone>
     <recipientName>haloha</recipientName>
@@ -86,7 +86,7 @@
     <type>DOMESTIC</type>
     <status>WAITING_CONFIRMATION</status>
     <createdDate>2025-06-08T22:17:55.0396474</createdDate>
-    <updatedDate>2025-06-08T23:08:03.6013667</updatedDate>
+    <updatedDate>2025-06-08T23:41:55.0596633</updatedDate>
     <senderName>JJJJJJJ</senderName>
     <senderPhone>12345678907</senderPhone>
     <recipientName>JJJJJJ</recipientName>

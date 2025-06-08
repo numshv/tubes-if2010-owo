@@ -105,6 +105,6 @@
     <weight>77.0</weight>
     <itemType>jj</itemType>
     <status>UNREGISTERED</status>
-    <shipmentId/>
+    <shipmentId></shipmentId>
   </item>
 </ArrayList>
