@@ -86,6 +86,22 @@ public class LoginViewController implements Initializable {
                 }
             } else if (loggedInUser.getRole() == UserRole.ADMIN) {
                 navigateTo("/fxml/shipment/ShipmentManagementView.fxml", "OWO - Shipment Management");
+            } else {
+                Optional<Courier> courierOpt = courierRepository.findAll().stream()
+                        .filter(c -> loggedInUser.getId().equals(c.getUserId()))
+                        .findFirst();
+
+                if (courierOpt.isPresent()) {
+                    // Simpan objek Courier ke AppSession
+                    AppSession.setCurrentCourier(courierOpt.get());
+                    System.out.println("Profil Kurir ditemukan dan disimpan ke sesi: " + courierOpt.get().getName());
+                    navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
+                } else {
+                    // Ini adalah kasus anomali, di mana ada user kurir tapi tidak ada profil kurirnya.
+                    errorLabel.setText("Error: Profil kurir tidak ditemukan.");
+                    System.err.println("Login Gagal: User " + username + " adalah kurir tetapi tidak memiliki data profil di couriers.json.");
+                    AppSession.clearSession(); // Bersihkan sesi karena login tidak lengkap
+                }
             }
 
         } else {
