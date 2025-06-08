@@ -1,5 +1,9 @@
 package com.labpro.controller;
 
+import java.io.IOException;
+import java.net.URL;
+import java.util.ResourceBundle;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -10,10 +14,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
-
-import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
 
 public class CourierAdminNavbarController implements Initializable {
 
@@ -61,7 +61,7 @@ public class CourierAdminNavbarController implements Initializable {
         setActiveTab(manajemenKurirBtn);
 
         // Set placeholder user data
-        userNameLabel.setText("M. Edo. R.");
+        userNameLabel.setText("Admin");
 
         // Add hover effects for navigation buttons
         addHoverEffect(manajemenPengirimanBtn);

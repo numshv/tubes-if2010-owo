@@ -61,7 +61,7 @@ public class ParcelAdminNavbarController implements Initializable {
         setActiveTab(manajemenParselBtn);
 
         // Set placeholder user data
-        userNameLabel.setText("M. Edo. R.");
+        userNameLabel.setText("Admin");
 
         // Add hover effects for navigation buttons
         addHoverEffect(manajemenPengirimanBtn);

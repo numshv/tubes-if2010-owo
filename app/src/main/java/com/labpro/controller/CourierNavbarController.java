@@ -1,8 +1,13 @@
 package com.labpro.controller;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.util.ResourceBundle;
+
+import com.labpro.AppSession;
+import com.labpro.model.entity.Courier;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -12,7 +17,9 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 
 public class CourierNavbarController implements Initializable {
@@ -34,12 +41,51 @@ public class CourierNavbarController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        if (userProfileImage != null) {
+            Circle clip = new Circle();
+            clip.radiusProperty().bind(userProfileImage.fitWidthProperty().divide(2));
+            clip.centerXProperty().bind(userProfileImage.fitWidthProperty().divide(2));
+            clip.centerYProperty().bind(userProfileImage.fitHeightProperty().divide(2));
+            
+            userProfileImage.setClip(clip);
+        }
 
-        // Set placeholder user data
-        userNameLabel.setText("M. Edo. R.");
+        Courier loggedInCourier = AppSession.getCurrentCourier();
 
+        if (loggedInCourier != null) {
+            userNameLabel.setText(loggedInCourier.getName());
+            userProfileImage.setImage(loadImage(loggedInCourier.getPhotoPath()));
+        } else {
+            userNameLabel.setText("Admin");
+            userProfileImage.setImage(loadImage(null)); // Akan memuat gambar default
+            System.err.println("CourierNavbarController: Tidak dapat menemukan data kurir di sesi.");
+        }
     }
 
+    private Image loadImage(String path) {
+        String defaultImagePath = "/assets/default-avatar.png"; // Gambar default jika semua gagal
+        try {
+            if (path != null && !path.isEmpty()) {
+                // Coba muat sebagai file absolut dari sistem (untuk foto yang baru di-upload)
+                File file = new File(path);
+                if (file.exists()) {
+                    return new Image(file.toURI().toString());
+                }
+                
+                // Jika tidak ada, coba sebagai resource internal (untuk gambar default dari JSON)
+                InputStream stream = getClass().getResourceAsStream(path);
+                if (stream != null) {
+                    return new Image(stream);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Gagal memuat gambar dari path: " + path + ". Error: " + e.getMessage());
+        }
+        
+        // Jika semua cara di atas gagal, muat gambar default dari resources
+        System.out.println("Navbar menggunakan gambar profil default.");
+        return new Image(getClass().getResourceAsStream(defaultImagePath));
+    }
 
     /**
      * Handle user profile click

@@ -86,7 +86,6 @@
                                             </VBox.margin>
                                             <children>
                                                 <Button fx:id="editButton" onAction="#handleEditShipment" text="Edit" styleClass="edit-delete-button" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                                                <Button fx:id="deleteButton" onAction="#handleDeleteShipment" text="Delete" styleClass="edit-delete-button" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                                             </children>
                                         </HBox>
                                     </children>

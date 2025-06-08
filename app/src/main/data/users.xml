@@ -1,0 +1,22 @@
+<ArrayList>
+  <item>
+    <id>US0000</id>
+    <username>admin</username>
+    <role>ADMIN</role>
+  </item>
+  <item>
+    <id>US0001</id>
+    <username>john_doe</username>
+    <role>COURIER</role>
+  </item>
+  <item>
+    <id>US0002</id>
+    <username>siti_aminah</username>
+    <role>COURIER</role>
+  </item>
+  <item>
+    <id>US0003</id>
+    <username>empat</username>
+    <role>COURIER</role>
+  </item>
+</ArrayList>

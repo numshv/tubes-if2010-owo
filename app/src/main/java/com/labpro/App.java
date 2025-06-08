@@ -29,7 +29,7 @@ public class App extends Application {
         primaryStage.setOnCloseRequest(event -> {
             System.out.println("Menyimpan data sebelum keluar...");
             try {
-                DataStore.getInstance().save("json");
+                DataStore.getInstance().save("xml");
                 System.out.println("Data berhasil disimpan.");
             } catch (DataStoreException e) {
                 System.err.println("Gagal menyimpan data saat keluar aplikasi.");
