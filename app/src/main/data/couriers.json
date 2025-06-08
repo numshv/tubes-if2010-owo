@@ -1,1 +1,19 @@
-[ ]
+[ {
+  "id" : "CR0001",
+  "name" : "John Doe",
+  "gender" : "MALE",
+  "photoPath" : "/images/user_profile_placeholder.png",
+  "birthDate" : "1990-05-15",
+  "userId" : "US0001",
+  "nomorTelepon" : "081234567890",
+  "isActive" : true
+}, {
+  "id" : "CR0002",
+  "name" : "Siti Aminah",
+  "gender" : "FEMALE",
+  "photoPath" : "/images/user_profile_placeholder.png",
+  "birthDate" : "1995-02-20",
+  "userId" : "US0002",
+  "nomorTelepon" : "081222334455",
+  "isActive" : true
+} ]

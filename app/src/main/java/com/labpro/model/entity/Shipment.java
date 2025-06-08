@@ -46,7 +46,6 @@ public abstract class Shipment implements Model {
     protected List<Parcel> parcels;
     @JsonIgnore 
     protected Courier assignedCourier;
-    @JsonIgnore 
     protected List<StatusLog> statusLogs;
 
     protected String courierId;
@@ -104,6 +103,11 @@ public abstract class Shipment implements Model {
     }
 
     @Override
+    public void initializeObject() {
+        this.assignedCourier = DataStore.getInstance().getRepository(Courier.class).findById(courierId).orElse(null);
+    }
+
+    @Override
     public String getId() {
         return this.id;
     }
@@ -125,40 +129,12 @@ public abstract class Shipment implements Model {
         return this.type;
     }
 
-    // Getter untuk JSON serialization dengan nama field yang konsisten
-    @JsonProperty("type")
-    public String getTypeForJson() {
-        return this.type != null ? this.type.name() : null;
-    }
-
-    // Setter untuk JSON deserialization
-    @JsonProperty("type")
-    public void setTypeFromJson(String typeName) {
-        if (typeName != null) {
-            this.type = ShipmentType.valueOf(typeName);
-        }
-    }
-    
     protected void setType(ShipmentType type) {
         this.type = type;
     }
 
     public ShipmentStatus getStatus() {
         return this.status;
-    }
-
-    // Getter untuk JSON serialization dengan nama field yang konsisten
-    @JsonProperty("status")
-    public String getStatusForJson() {
-        return this.status != null ? this.status.name() : null;
-    }
-
-    // Setter untuk JSON deserialization
-    @JsonProperty("status")
-    public void setStatusFromJson(String statusName) {
-        if (statusName != null) {
-            this.status = ShipmentStatus.valueOf(statusName);
-        }
     }
 
     public int getNoResi() {
@@ -192,11 +168,6 @@ public abstract class Shipment implements Model {
     @JsonIgnore
     public List<Parcel> getParcels() {
         return this.parcels;
-    }
-
-    @JsonIgnore
-    public Courier getAssignedCourier() {
-        return this.assignedCourier;
     }
 
     @JsonIgnore
@@ -301,6 +272,15 @@ public abstract class Shipment implements Model {
         parcel.setAssociatedShipment(null); 
     }
 
+    public String getCourierId() {
+        return courierId;
+    }
+
+    public void setCourierId(String courierId) {
+        this.courierId = courierId;
+    }
+
+
     public void assignCourier(Courier courier) {
         if (this.assignedCourier != null && !this.assignedCourier.equals(courier)) {
         }
@@ -312,6 +292,11 @@ public abstract class Shipment implements Model {
             this.courierId = null;
         }
         this.updatedDate = LocalDateTime.now();
+    }
+    
+    @JsonIgnore
+    public Courier getAssignedCourier() {
+        return this.assignedCourier;
     }
 
     public boolean canTransitionTo(ShipmentStatus newStatus) {

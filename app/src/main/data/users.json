@@ -1,1 +1,13 @@
-[ ]
+[ {
+  "id" : "US0000",
+  "username" : "admin",
+  "role" : "ADMIN"
+}, {
+  "id" : "US0001",
+  "username" : "john_doe",
+  "role" : "COURIER"
+}, {
+  "id" : "US0002",
+  "username" : "siti_aminah",
+  "role" : "COURIER"
+} ]

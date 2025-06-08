@@ -34,14 +34,10 @@ public class Courier implements Model, SoftDeletable {
     private boolean isActive;
 
     private String userId;
-
     @JsonIgnore
     private User user;
-
     @JsonIgnore
-    private List<String> shipmentIds;
-    @JsonIgnore
-    private List<Shipment> shipments;
+    private transient List<Shipment> shipments = new ArrayList<>();
     private String nomorTelepon;
 
 
@@ -185,11 +181,19 @@ public class Courier implements Model, SoftDeletable {
         return this.user;
     }
 
+    public String getUserId() {
+        return this.userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
     public void setUser(User user) {
         this.user = user;
         this.userId = user.getId();
     }
-
+    
     // Setter untuk ID (diperlukan untuk deserialization)
     public void setId(String id) {
         this.id = id;
@@ -205,6 +209,30 @@ public class Courier implements Model, SoftDeletable {
             throw new IllegalArgumentException("Format nomor telepon tidak valid. Harus 10-15 digit angka.");
         }
         this.nomorTelepon = nomorTelepon;
+    }
+
+     @JsonIgnore // Agar tidak muncul di file JSON
+    public boolean isAvailable() {
+        // Logika: Kurir tersedia jika ia aktif DAN daftar pengirimannya di memori kosong atau null.
+        return this.isActive() && (this.shipments == null || this.shipments.isEmpty());
+    }
+
+    public void assignShipment(Shipment shipment) {
+        if (shipment == null) return;
+        if (this.shipments == null) {
+            this.shipments = new java.util.ArrayList<>();
+        }
+        if (!this.shipments.contains(shipment)) {
+            this.shipments.add(shipment);
+        }
+    }
+
+    public List<Shipment> getShipments() {
+        return shipments;
+    }
+
+    public void addShipment(Shipment shipment) {
+        shipments.add(shipment);
     }
 
     @Override

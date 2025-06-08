@@ -1,10 +1,13 @@
 package com.labpro.datastore;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.labpro.exception.DataStoreException;
 import com.labpro.model.base.Model;
@@ -40,9 +43,11 @@ public class DataStore {
         this.repositories.put(entityClass, repository);
     }
 
-    public void load(String fileType) throws DataStoreException {
+     public void load(String fileType) throws DataStoreException {
+        // ... (proses loading untuk semua entitas)
+        loadEntity(User.class, fileType);     // 1. Muat User terlebih dahulu
         loadEntity(Parcel.class, fileType);
-        loadEntity(Courier.class, fileType);
+        loadEntity(Courier.class, fileType);  // 2. Muat Courier (sekarang bisa menemukan User)
         loadEntity(Shipment.class, fileType);
         loadEntity(User.class, fileType);
         buildRelationships();
@@ -107,25 +112,25 @@ public class DataStore {
     }
 
     private <T extends Model> void loadEntity(Class<T> entityClass, String fileType) throws DataStoreException {
-        DataStoreAdapter<T> adapter;
+    DataStoreAdapter<T> adapter;
 
-        if ("json".equalsIgnoreCase(fileType)) adapter = new JsonDataStoreAdapter<>(entityClass);
-        else if ("xml".equalsIgnoreCase(fileType)) adapter = new XmlDataStoreAdapter<>(entityClass);
-        else {
-            System.err.println("Unsupported format type: " + fileType + " for entity " + entityClass.getSimpleName());
-            return;
-        }
+    if ("json".equalsIgnoreCase(fileType)) adapter = new JsonDataStoreAdapter<>(entityClass);
+    else if ("xml".equalsIgnoreCase(fileType)) adapter = new XmlDataStoreAdapter<>(entityClass);
+    else {
+        System.err.println("Unsupported format type: " + fileType + " for entity " + entityClass.getSimpleName());
+        return;
+    }
 
-        BaseRepository<T> repository = getRepository(entityClass);
-        if (repository == null) {
-            System.err.println("Repository not found for: " + entityClass.getSimpleName() + ". Cannot load data.");
-            return;
-        }
+    BaseRepository<T> repository = getRepository(entityClass);
+    if (repository == null) {
+        System.err.println("Repository not found for: " + entityClass.getSimpleName() + ". Cannot load data.");
+        return;
+    }
 
-        String fileName = entityClass.getSimpleName().toLowerCase() + "s";
-        String filePath = this.basePath + fileName + "." + fileType.toLowerCase();
+    String fileName = entityClass.getSimpleName().toLowerCase() + "s";
+    String filePath = this.basePath + fileName + "." + fileType.toLowerCase();
 
-        List<T> loadedData = adapter.read(filePath);
+    List<T> loadedData = adapter.read(filePath);
 
         if (loadedData != null) {
 //            for (T entity : loadedData) {
@@ -139,6 +144,7 @@ public class DataStore {
         }
 
     }
+}
 
     public void save(String fileType) throws DataStoreException {
         saveEntity(Parcel.class, fileType);

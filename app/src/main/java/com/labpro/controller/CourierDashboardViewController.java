@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import com.labpro.AppSession;
 import com.labpro.datastore.DataStore;
 import com.labpro.model.entity.*;
 import com.labpro.repository.ShipmentRepository;
@@ -91,17 +92,23 @@ public class CourierDashboardViewController implements Initializable {
     }
 
     private void loadData() {
-        masterData.clear();
+        ShipmentRepository shipmentRepo = (ShipmentRepository) DataStore.getInstance().getRepository(Shipment.class);
+        Courier loggedInCourier = AppSession.getCurrentCourier();
 
-        List<Shipment> courierShipments = this.currentCourier.getShipments(); //
+        if (loggedInCourier == null) {
+            System.err.println("Courier login tidak ditemukan.");
+            return;
+        }
 
-        if (courierShipments != null && !courierShipments.isEmpty()) {
-            for (Shipment ship : courierShipments) {
+        System.out.println("Courier yang login: " + loggedInCourier.getId());
+
+        for (Shipment ship : shipmentRepo.getEntities()) {
+            if (loggedInCourier.getId().equals(ship.getCourierId())) {
                 masterData.add(new ShipmentRow(
-                        "INV" + String.valueOf(ship.getNoResi()),
-                        ship.getRecipientName(),
-                        ship.getDestination(),
-                        String.valueOf(ship.getStatus())
+                    "INV" + ship.getNoResi(),
+                    ship.getRecipientName(),
+                    ship.getDestination(),
+                    String.valueOf(ship.getStatus())
                 ));
             }
         }

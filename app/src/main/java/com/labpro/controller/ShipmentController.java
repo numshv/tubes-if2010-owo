@@ -7,17 +7,23 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.labpro.datastore.DataStore; 
 import com.labpro.dto.ShipmentDTO;
+import com.labpro.exception.CourierException;
 import com.labpro.exception.NotFoundException; 
 import com.labpro.exception.ShipmentException;
 import com.labpro.exception.ValidationException;
 import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
-import com.labpro.model.enums.*;
+import com.labpro.model.enums.Direction;
+import com.labpro.model.enums.ParcelStatus;
+import com.labpro.model.enums.ShipmentStatus;
+import com.labpro.model.enums.ShipmentType;
+import com.labpro.model.enums.SortOrder;
 import com.labpro.model.user.User;
 import com.labpro.repository.CourierRepository;
 import com.labpro.repository.ParcelRepository;
@@ -82,6 +88,22 @@ public class ShipmentController extends BaseController {
             // Anda mungkin ingin melempar exception di sini atau menangani kasus di mana searcher adalah null
             // this.shipmentSearcher = new ShipmentSearcher<>(null); // Atau biarkan null dan tangani di metode yang menggunakannya
         }
+
+        if (shipmentRepository != null && courierRepository != null) {
+        List<Shipment> allShipments = shipmentRepository.findAll();
+        List<Courier> allCouriers = courierRepository.findAll();
+        Map<String, Courier> courierMap = allCouriers.stream()
+            .collect(Collectors.toMap(Courier::getId, Function.identity()));
+
+        for (Shipment shipment : allShipments) {
+            String courierId = shipment.getCourierId();
+            if (courierId != null && courierMap.containsKey(courierId)) {
+                Courier courier = courierMap.get(courierId);
+                courier.assignShipment(shipment); // ← Tambahkan ke list shipment milik Courier
+                shipment.assignCourier(courier);  // ← Pastikan shipment juga tahu siapa kurirnya
+            }
+        }
+    }
         // shipmentFactory akan dibuat on-the-fly di createShipment
         this.shipmentFactory = null; 
     }
@@ -356,47 +378,52 @@ public class ShipmentController extends BaseController {
         return deleted;
     }
     
-    public Shipment assignCourier(String shipmentId, String courierId) throws NotFoundException, ShipmentException {
-        if (this.shipmentRepository == null) throw new IllegalStateException("ShipmentRepository belum diinisialisasi.");
-        if (this.courierRepository == null) throw new IllegalStateException("CourierRepository belum diinisialisasi.");
-
+    public Shipment assignCourier(String shipmentId, String courierId) throws NotFoundException, ShipmentException, CourierException {
+        // ---- Inisialisasi dan Validasi Awal (Sudah Baik) ----
+        if (this.shipmentRepository == null || this.courierRepository == null) {
+            throw new IllegalStateException("Repository belum diinisialisasi.");
+        }
         if (shipmentId == null || shipmentId.trim().isEmpty() || courierId == null || courierId.trim().isEmpty()) {
             throw new IllegalArgumentException("ID Pengiriman dan ID Kurir tidak boleh kosong.");
         }
 
-        Optional<Shipment> optionalShipment = shipmentRepository.findById(shipmentId); 
-        if (!optionalShipment.isPresent()) {
-            throw new NotFoundException("Shipment", shipmentId); 
-        }
-        Shipment shipment = optionalShipment.get();
+        // ---- Pengambilan Entitas (Disederhanakan dengan orElseThrow) ----
+        Shipment shipment = shipmentRepository.findById(shipmentId)
+                .orElseThrow(() -> new NotFoundException("Shipment", shipmentId));
 
-        Optional<Courier> optionalCourier = courierRepository.findById(courierId); 
-        if (!optionalCourier.isPresent()) {
-            throw new NotFoundException("Courier", courierId); 
-        }
-        Courier courier = optionalCourier.get();
+        Courier courier = courierRepository.findById(courierId)
+                .orElseThrow(() -> new NotFoundException("Courier", courierId));
 
-        if (!courier.isActive()) { 
-            throw new ShipmentException("Kurir dengan ID " + courierId + " tidak aktif."); 
+        // ---- PERBAIKAN LOGIKA INTI ----
+
+        // 1. Validasi Status Entitas
+        // Pastikan pengiriman memang sedang menunggu untuk ditugaskan.
+        if (shipment.getStatus() != ShipmentStatus.WAITING_COURIER) {
+            throw new ShipmentException("Pengiriman dengan ID " + shipmentId + " tidak dalam status 'menunggu kurir'.");
         }
-        
-        ShipmentStatus oldStatus = shipment.getStatus(); 
-        shipment.assignCourier(courier); 
-        
-        if (oldStatus == ShipmentStatus.PROCESSING && shipment.getAssignedCourier() != null) { 
-             if (shipment.canTransitionTo(ShipmentStatus.WAITING_COURIER)) { 
-                shipment.updateStatus(ShipmentStatus.WAITING_COURIER, "Kurir " + courier.getName() + " ditugaskan."); 
-                if (statusNotifier != null) {
-                    statusNotifier.notifyObservers(shipment, oldStatus, shipment.getStatus()); 
-                }
-             }
+        // Cek apakah kurir tersedia untuk mengambil tugas baru.
+        if (!courier.isAvailable()) { // Asumsikan method isAvailable() sudah ada di model Courier
+            throw new CourierException("Kurir " + courier.getName() + " tidak tersedia atau sedang menangani pengiriman lain.");
         }
 
-        shipmentRepository.save(shipment); 
+        // 2. Menjalin Hubungan Dua Arah di Memori
+        // Ini hanya memengaruhi objek di runtime, bukan file JSON.
+        shipment.assignCourier(courier);  // Mengisi shipment.assignedCourier & shipment.courierId
+        courier.assignShipment(shipment); // Menambah shipment ke List<Shipment> di objek courier
+
+        // 3. Memperbarui Status Pengiriman
+        // Mengubah status menjadi SHIPPED (atau yang sesuai) dan mencatat log.
+        String statusMessage = "Kurir " + courier.getName() + " telah ditugaskan.";
+        shipment.updateStatus(ShipmentStatus.SHIPPED, statusMessage);
+
+        // 4. Menyimpan HANYA Perubahan pada Shipment
+        // Ini adalah langkah kunci. Hanya file shipments.json yang akan diperbarui dengan courierId baru.
+        shipmentRepository.save(shipment);
+        // courierRepository.save(courier); // <-- BARIS INI DIHAPUS. Tidak ada perubahan pada couriers.json.
+
+        // 5. Publikasi Event (Opsional, sudah baik)
         publishEvent("SHIPMENT_COURIER_ASSIGNED", shipment);
-        if (notificationService != null) {
-            notificationService.sendNotification("Kurir " + courier.getName() + " ditugaskan ke pengiriman ID " + shipment.getId(), (User)null); 
-        }
+
         return shipment;
     }
 
