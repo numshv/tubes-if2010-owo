@@ -16,6 +16,7 @@ import com.labpro.exception.ShipmentException;
 import com.labpro.model.base.Model;
 import com.labpro.model.enums.ShipmentStatus;
 import com.labpro.model.enums.ShipmentType;
+import com.labpro.repository.CourierRepository;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonTypeInfo(
@@ -41,12 +42,14 @@ public abstract class Shipment implements Model {
     protected String senderPhone;
     protected String recipientName;
     protected String recipientPhone;
-    @JsonIgnore
-    protected List<Parcel> parcels; 
-    protected String assignedCourierId; // Json marker
-    @JsonIgnore
+    @JsonIgnore // Tidak disimpan di JSON asli
+    protected List<Parcel> parcels;
+    @JsonIgnore // Tidak disimpan di JSON asli
     protected Courier assignedCourier;
+    @JsonIgnore // Tidak disimpan di JSON asli
     protected List<StatusLog> statusLogs;
+
+    protected String courierId;
 
     // Static counter untuk ID Shipment
     private static long shipmentIdSequence = 0;
@@ -101,13 +104,17 @@ public abstract class Shipment implements Model {
     }
 
     @Override
-    public void initializeObject() {
-        this.assignedCourier = DataStore.getInstance().getRepository(Courier.class).findById(assignedCourierId).orElse(null);
-    }
-
-    @Override
     public String getId() {
         return this.id;
+    }
+
+    @JsonProperty("courierId") // Anotasi agar ditulis/dibaca dari JSON
+    public String getCourierId() {
+        return this.courierId;
+    }
+
+    public void setCourierId(String courierId) { // Dibutuhkan Jackson saat membaca JSON
+        this.courierId = courierId;
     }
 
     public String getDestination() {
@@ -118,12 +125,40 @@ public abstract class Shipment implements Model {
         return this.type;
     }
 
+    // Getter untuk JSON serialization dengan nama field yang konsisten
+    @JsonProperty("type")
+    public String getTypeForJson() {
+        return this.type != null ? this.type.name() : null;
+    }
+
+    // Setter untuk JSON deserialization
+    @JsonProperty("type")
+    public void setTypeFromJson(String typeName) {
+        if (typeName != null) {
+            this.type = ShipmentType.valueOf(typeName);
+        }
+    }
+    
     protected void setType(ShipmentType type) {
         this.type = type;
     }
 
     public ShipmentStatus getStatus() {
         return this.status;
+    }
+
+    // Getter untuk JSON serialization dengan nama field yang konsisten
+    @JsonProperty("status")
+    public String getStatusForJson() {
+        return this.status != null ? this.status.name() : null;
+    }
+
+    // Setter untuk JSON deserialization
+    @JsonProperty("status")
+    public void setStatusFromJson(String statusName) {
+        if (statusName != null) {
+            this.status = ShipmentStatus.valueOf(statusName);
+        }
     }
 
     public int getNoResi() {
@@ -267,9 +302,16 @@ public abstract class Shipment implements Model {
     }
 
     public void assignCourier(Courier courier) {
+        if (this.assignedCourier != null && !this.assignedCourier.equals(courier)) {
+        }
+
         this.assignedCourier = courier;
-        this.assignedCourierId = courier.getId();
-        this.updatedDate = LocalDateTime.now(); 
+        if (courier != null) {
+            this.courierId = courier.getId();
+        } else {
+            this.courierId = null;
+        }
+        this.updatedDate = LocalDateTime.now();
     }
 
     public boolean canTransitionTo(ShipmentStatus newStatus) {
@@ -349,6 +391,19 @@ public abstract class Shipment implements Model {
         if (o == null || getClass() != o.getClass()) return false;
         Shipment shipment = (Shipment) o;
         return Objects.equals(id, shipment.id);
+    }
+
+    @Override
+    public void initializeObject() {
+        System.out.println("heeeee");
+        if (this.courierId != null && !this.courierId.isEmpty()) {
+            System.out.println("hrr");
+            CourierRepository repo = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
+            if (repo != null) {
+                System.out.println(this.courierId);
+                repo.findById(this.courierId).ifPresent(this::assignCourier);
+            }
+        }
     }
 
     @Override

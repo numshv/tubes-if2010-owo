@@ -12,7 +12,7 @@ public class DomesticShipmentFactory extends ShipmentFactory {
        // Konstruktor default, bisa kosong jika tidak ada inisialisasi spesifik.
    }
 
-   /**
+    /**
     * Membuat objek DomesticShipment.
     * @param type Tipe pengiriman, harus DOMESTIC.
     * @param params Peta parameter yang diperlukan (destination, senderName, senderPhone,

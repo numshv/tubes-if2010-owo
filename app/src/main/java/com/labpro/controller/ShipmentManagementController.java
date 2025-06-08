@@ -119,7 +119,6 @@ public class ShipmentManagementController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        this.shipmentController = new ShipmentController();
         this.courierController = new CourierController();
         this.parcelController = new ParcelController();
 
@@ -163,7 +162,6 @@ public class ShipmentManagementController implements Initializable {
         });
         updateTipeSelection(selectedTipeFilter); // This will now use new options
         updateStatusSelection(selectedStatusFilter); // This will now use new options
-        loadAndDisplayData();
     }
 
     private void setupClock() {
@@ -202,6 +200,13 @@ public class ShipmentManagementController implements Initializable {
 
     public void setMainViewController(MainViewController mainViewController) {
         this.mainViewController = mainViewController;
+    }
+
+    public void setShipmentController(ShipmentController shipmentController) {
+        this.shipmentController = shipmentController;
+        if (this.shipmentController != null) {
+            loadAndDisplayData();
+        }
     }
 
 //    private void setupData() {

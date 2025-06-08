@@ -50,9 +50,13 @@ public class DomesticShipment extends Shipment {
 
     @Override
     public void initializeObject() {
-        // Implementasi bisa dibiarkan kosong jika tidak ada yang perlu diinisialisasi.
-        // Yang penting metode ini ada untuk memenuhi "kontrak" dari interface Model.
+        // Baris ini SANGAT PENTING.
+        // Ia memanggil implementasi metode dari kelas induknya, yaitu Shipment.java.
+        super.initializeObject();
+
+        // Anda bisa menambahkan logika inisialisasi khusus untuk DomesticShipment di sini jika ada.
     }
+
 
     @Override
     public void validate() throws ShipmentException {

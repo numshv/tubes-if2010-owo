@@ -14,6 +14,7 @@ public class App extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
         // Bagian ini hanya fokus untuk menampilkan UI awal
+        Main.initializeDataStore();
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auth/LoginView.fxml"));
         Parent root = loader.load();
         

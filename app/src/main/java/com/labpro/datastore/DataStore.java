@@ -13,6 +13,7 @@ import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
 import com.labpro.model.user.User;
 import com.labpro.repository.BaseRepository;
+import com.labpro.repository.CourierRepository;
 import com.labpro.repository.ParcelRepository;
 import com.labpro.repository.ShipmentRepository;
 
@@ -45,23 +46,6 @@ public class DataStore {
         loadEntity(Shipment.class, fileType);
         loadEntity(User.class, fileType);
         buildRelationships();
-        initializeObjects();
-    }
-
-    private void initializeObjects(){
-        List<Class<? extends Model>> entityClasses = Arrays.asList(Shipment.class, Parcel.class, Courier.class, User.class);
-
-        for (Class<? extends Model> entityClass : entityClasses) {
-            BaseRepository<? extends Model> repository = instance.getRepository(entityClass);
-
-            if (repository != null) {
-                for (Model entity : repository.getEntities()) {
-                    entity.initializeObject();
-                }
-            } else {
-                System.err.println("Repository not found for: " + entityClass.getSimpleName());
-            }
-        }
     }
 
     private void buildRelationships() {
@@ -69,14 +53,15 @@ public class DataStore {
 
         ShipmentRepository shipmentRepo = (ShipmentRepository) getRepository(Shipment.class);
         ParcelRepository parcelRepo = (ParcelRepository) getRepository(Parcel.class);
+        CourierRepository courierRepo = (CourierRepository) getRepository(Courier.class);
 
-        if (shipmentRepo == null || parcelRepo == null) {
-            System.err.println("Cannot build relationships: repository not found.");
+
+        if (shipmentRepo == null || parcelRepo == null || courierRepo == null) {
+            System.err.println("Cannot build relationships: one or more repositories not found.");
             return;
         }
 
         List<Parcel> allParcels = parcelRepo.findAll();
-
         for (Parcel parcel : allParcels) {
             if (parcel.getShipmentId() != null && !parcel.getShipmentId().isEmpty()) {
                 Optional<Shipment> ownerShipmentOpt = shipmentRepo.findById(parcel.getShipmentId());
@@ -87,6 +72,18 @@ public class DataStore {
                 });
             }
         }
+
+        List<Shipment> allShipments = shipmentRepo.findAll();
+        for (Shipment shipment : allShipments) {
+            shipment.initializeObject();
+            Courier assignedCourier = shipment.getAssignedCourier();
+
+            if (assignedCourier != null) {
+                assignedCourier.addShipment(shipment);
+            }
+        }
+
+
         System.out.println("Object relationships built successfully.");
     }
 
@@ -112,11 +109,16 @@ public class DataStore {
         List<T> loadedData = adapter.read(filePath);
 
         if (loadedData != null) {
+//            for (T entity : loadedData) {
+//                entity.initializeObject();
+//            }
+//
             repository.setEntities(loadedData);
         } else {
             repository.setEntities(new ArrayList<>());
             System.err.println("No data loaded (or error) for: " + entityClass.getSimpleName() + " from " + filePath + ". Repository entities set to empty.");
         }
+
     }
 
     public void save(String fileType) throws DataStoreException {

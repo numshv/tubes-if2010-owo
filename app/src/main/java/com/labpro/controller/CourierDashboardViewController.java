@@ -7,10 +7,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 
 import com.labpro.datastore.DataStore;
-import com.labpro.model.entity.Dimension3D;
-import com.labpro.model.entity.Parcel;
-import com.labpro.model.entity.Shipment;
-import com.labpro.model.entity.ShipmentRow;
+import com.labpro.model.entity.*;
 import com.labpro.repository.ShipmentRepository;
 import com.labpro.service.threading.Clock;
 
@@ -71,11 +68,13 @@ public class CourierDashboardViewController implements Initializable {
     private FilteredList<ShipmentRow> filteredData;
     private Clock clock;
 
+    private Courier currentCourier;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         setupClock();
         
-        loadData();
+//        loadData();
 
         // 1. Bungkus masterData dengan FilteredList. Awalnya, tampilkan semua (p -> true).
         filteredData = new FilteredList<>(masterData, p -> true);
@@ -92,11 +91,22 @@ public class CourierDashboardViewController implements Initializable {
     }
 
     private void loadData() {
-        DataStore datastore = DataStore.getInstance();
-        ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
-        for (Shipment ship : repository.getEntities()) {
-            masterData.add(new ShipmentRow("INV" + String.valueOf(ship.getNoResi()), ship.getRecipientName(), ship.getDestination(), String.valueOf(ship.getStatus())));
+        masterData.clear();
+
+        List<Shipment> courierShipments = this.currentCourier.getShipments(); //
+
+        if (courierShipments != null && !courierShipments.isEmpty()) {
+            for (Shipment ship : courierShipments) {
+                masterData.add(new ShipmentRow(
+                        "INV" + String.valueOf(ship.getNoResi()),
+                        ship.getRecipientName(),
+                        ship.getDestination(),
+                        String.valueOf(ship.getStatus())
+                ));
+            }
         }
+        setupFilter();
+        setupPagination();
     }
     
     /**
@@ -133,6 +143,16 @@ public class CourierDashboardViewController implements Initializable {
         });
 
         updateTablePage(1, itemsPerPage);
+    }
+
+    public void setCourier(Courier courier) {
+        this.currentCourier = courier;
+
+        // Setelah kita tahu siapa kurirnya, baru kita muat datanya.
+        // Panggil `loadData()` di sini, bukan di initialize().
+        if (this.currentCourier != null) {
+            loadData();
+        }
     }
 
     /**

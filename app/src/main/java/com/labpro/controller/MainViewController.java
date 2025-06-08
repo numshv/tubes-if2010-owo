@@ -1,71 +1,104 @@
+// GANTI SELURUH ISI FILE DENGAN INI
+// File: com/labpro/controller/MainViewController.java
+
 package com.labpro.controller;
 
+import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Shipment;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.Parent;
+import javafx.scene.layout.BorderPane;
 
 import java.io.IOException;
 
 public class MainViewController {
     @FXML
     private BorderPane mainRoot;
-    private Object currentController;
 
+    // "Kantor Pusat" untuk semua logika bisnis, dibuat satu kali.
+    private final ShipmentController shipmentController = new ShipmentController();
+
+    /**
+     * Metode ini dipanggil setelah login berhasil untuk menampilkan view utama.
+     */
+    public void initMainView() {
+        // Ganti dengan path FXML untuk daftar pengiriman Anda
+        setView("/fxml/shipment/ShipmentManagementView.fxml");
+    }
+
+    /**
+     * Metode serbaguna untuk mengganti view di tengah BorderPane.
+     * Metode ini secara otomatis akan meneruskan (inject) controller yang dibutuhkan.
+     * @param fxmlPath Path ke file FXML yang akan dimuat.
+     */
     public void setView(String fxmlPath) {
         try {
-//            shutdownCurrentController(); // Panggil shutdown jika ada
-
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
             Parent view = loader.load();
 
-            this.currentController = loader.getController();
-            if (this.currentController instanceof ShipmentManagementController) {
-                ((ShipmentManagementController) this.currentController).setMainViewController(this);
-            } else if (this.currentController instanceof ShipmentTrackingController) {
-                ((ShipmentTrackingController) this.currentController).setMainViewController(this);
+            // Ambil controller dari view yang baru dimuat
+            Object loadedController = loader.getController();
+
+            // Cek tipe controller dan inject dependensi yang diperlukan
+            if (loadedController instanceof ShipmentManagementController) {
+                ShipmentManagementController controller = (ShipmentManagementController) loadedController;
+                controller.setMainViewController(this);
+                controller.setShipmentController(this.shipmentController); // Inject!
+            } else if (loadedController instanceof ShipmentTrackingController) {
+                // ... (bisa ditambahkan jika perlu)
             }
+            // Tambahkan else if untuk tipe controller lain di sini
 
             mainRoot.setCenter(view);
         } catch (Exception e) {
             e.printStackTrace();
+            // Tampilkan dialog error jika gagal memuat view
         }
     }
 
-    public void showShipmentTrackingView(Shipment shipmentData) { // Tipe diubah menjadi 'Shipment' saja
+    /**
+     * Metode spesifik untuk menampilkan detail tracking dari view manapun.
+     * @param shipmentData Objek shipment yang akan ditampilkan detailnya.
+     */
+    public void showShipmentTrackingView(Shipment shipmentData) {
         try {
-//            shutdownCurrentController(); // Panggil shutdown jika ada
-
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/shipment/ShipmentTrackingView.fxml"));
             Parent trackingViewRoot = loader.load();
 
-            this.currentController = loader.getController();
+            ShipmentTrackingController trackingController = loader.getController();
 
-            if (this.currentController instanceof ShipmentTrackingController) {
-                ShipmentTrackingController trackingController = (ShipmentTrackingController) this.currentController;
-                trackingController.initializeData(shipmentData); // Sekarang tipe datanya cocok
-                trackingController.setMainViewController(this);
-            }
+            // Inject semua dependensi yang dibutuhkan oleh Tracking Controller
+            trackingController.setShipmentController(this.shipmentController); // Inject!
+            trackingController.setMainViewController(this);
 
-            if (this.mainRoot != null) {
-                this.mainRoot.setCenter(trackingViewRoot);
-            } else {
-                System.err.println("MainViewController: mainRoot is null. Cannot set tracking view.");
-            }
+            // Panggil initializeData SETELAH semua dependensi di-inject
+            trackingController.initializeData(shipmentData);
 
+            mainRoot.setCenter(trackingViewRoot);
         } catch (IOException e) {
             e.printStackTrace();
+            // Tampilkan dialog error
         }
     }
 
-//    // Metode helper untuk memanggil shutdown pada controller lama
-//    private void shutdownCurrentController() {
-//        if (currentController != null) {
-//            if (currentController instanceof ShipmentManagementController) {
-//                System.out.println("MainViewController: Shutting down previous ShipmentManagementController...");
-//                ((ShipmentManagementController) currentController).shutdown();
-//            }
-//        }
-//    }
+    public void showCourierDashboard(Courier courier) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/courier/CourierDashboardView.fxml"));
+            Parent dashboardView = loader.load();
+
+            // Ambil controller dari dashboard yang baru dimuat
+            CourierDashboardViewController dashboardController = loader.getController();
+
+            // Inject objek Courier yang login ke dalam dashboard controller!
+            dashboardController.setCourier(courier);
+
+            // Set view ini sebagai konten utama
+            mainRoot.setCenter(dashboardView);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            // Handle error, misalnya tampilkan dialog
+        }
+    }
 }

@@ -60,14 +60,35 @@ public class LoginViewController implements Initializable {
         } else {
             // Gunakan findByUsername
             Optional<Courier> courierOpt = courierRepository.findByUsername(username);
+            System.out.println(courierRepository.findById("CR0001") + " y yyy");
 
             if (courierOpt.isPresent()) {
+                Courier loggedInCourier = courierOpt.get();
                 System.out.println("Login sebagai Courier " + username + " berhasil!");
-                navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
+                navigateToCourierDashboard(loggedInCourier);
             } else {
                 System.out.println("Login gagal. Username tidak ditemukan.");
                 errorLabel.setText("Username tidak terdaftar.");
             }
+        }
+    }
+
+    private void navigateToCourierDashboard(Courier courier) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main.fxml"));
+            Parent mainViewRoot = loader.load();
+            MainViewController mainController = loader.getController();
+
+            mainController.showCourierDashboard(courier);
+
+            Stage stage = (Stage) loginBtn.getScene().getWindow();
+            stage.setScene(new Scene(mainViewRoot));
+            stage.setTitle("OWO - Courier Dashboard");
+            stage.setMaximized(true);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            errorLabel.setText("Gagal memuat halaman utama.");
         }
     }
 
