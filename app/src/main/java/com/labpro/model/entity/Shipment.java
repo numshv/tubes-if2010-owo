@@ -32,7 +32,7 @@ public abstract class Shipment implements Model {
     protected String id;
     protected String destination;
     protected int noResi; // Atribut noResi
-    @JsonIgnore
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     protected ShipmentType type;
     protected ShipmentStatus status;
     protected LocalDateTime createdDate;
@@ -41,9 +41,11 @@ public abstract class Shipment implements Model {
     protected String senderPhone;
     protected String recipientName;
     protected String recipientPhone;
-    @JsonIgnore
-    protected List<Parcel> parcels; 
-    protected String assignedCourierId; // Json marker
+    @JsonIgnore // Tidak disimpan di JSON asli
+    protected List<Parcel> parcels;
+
+    private String courierId; // <-- 1. TAMBAHKAN FIELD INI
+    
     @JsonIgnore
     protected Courier assignedCourier;
     protected List<StatusLog> statusLogs;
@@ -102,7 +104,7 @@ public abstract class Shipment implements Model {
 
     @Override
     public void initializeObject() {
-        this.assignedCourier = DataStore.getInstance().getRepository(Courier.class).findById(assignedCourierId).orElse(null);
+        this.assignedCourier = DataStore.getInstance().getRepository(Courier.class).findById(courierId).orElse(null);
     }
 
     @Override
@@ -157,11 +159,6 @@ public abstract class Shipment implements Model {
     @JsonIgnore
     public List<Parcel> getParcels() {
         return this.parcels;
-    }
-
-    @JsonIgnore
-    public Courier getAssignedCourier() {
-        return this.assignedCourier;
     }
 
     @JsonIgnore
@@ -266,10 +263,24 @@ public abstract class Shipment implements Model {
         parcel.setAssociatedShipment(null); 
     }
 
+    public String getCourierId() {
+        return courierId;
+    }
+
+    public void setCourierId(String courierId) {
+        this.courierId = courierId;
+    }
+
+
     public void assignCourier(Courier courier) {
         this.assignedCourier = courier;
-        this.assignedCourierId = courier.getId();
-        this.updatedDate = LocalDateTime.now(); 
+        this.courierId = (courier != null) ? courier.getId() : null; // Jaga konsistensi
+        this.updatedDate = LocalDateTime.now();
+    }
+    
+    @JsonIgnore
+    public Courier getAssignedCourier() {
+        return this.assignedCourier;
     }
 
     public boolean canTransitionTo(ShipmentStatus newStatus) {

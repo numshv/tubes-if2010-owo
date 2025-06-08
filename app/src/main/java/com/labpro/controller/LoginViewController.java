@@ -8,8 +8,10 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 
 import com.labpro.datastore.DataStore;
-import com.labpro.model.entity.Courier;
-import com.labpro.repository.CourierRepository;
+import com.labpro.model.user.AdminUser; // -> IMPORT BARU
+import com.labpro.model.user.User;      // -> IMPORT BARU
+import com.labpro.repository.UserRepository; // -> IMPORT BARU
+import com.labpro.util.UserSession;          // -> IMPORT BARU
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -27,14 +29,16 @@ public class LoginViewController implements Initializable {
     @FXML private Button loginBtn;
     @FXML private Label errorLabel;
 
-    private CourierRepository courierRepository;
+    // Ganti CourierRepository menjadi UserRepository yang lebih umum
+    private UserRepository userRepository;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        this.courierRepository = (CourierRepository) DataStore.getInstance().getRepository(Courier.class);
+        // Kita sekarang mengambil UserRepository
+        this.userRepository = (UserRepository) DataStore.getInstance().getRepository(User.class);
         
-        if (this.courierRepository == null) {
-            System.err.println("FATAL: CourierRepository tidak dapat diinisialisasi.");
+        if (this.userRepository == null) {
+            System.err.println("FATAL: UserRepository tidak dapat diinisialisasi.");
             loginBtn.setDisable(true);
             errorLabel.setText("Gagal memuat data aplikasi.");
             return;
@@ -47,6 +51,7 @@ public class LoginViewController implements Initializable {
     @FXML
     private void handleLogin(ActionEvent event) {
         String username = usernameFieldController.getInputText().trim();
+        String credentials = username; // Model otentikasi Anda mencocokkan username
         errorLabel.setText("");
 
         if (username.isEmpty()) {
@@ -54,20 +59,33 @@ public class LoginViewController implements Initializable {
             return;
         }
 
-        if (username.equalsIgnoreCase("admin")) {
-            System.out.println("Login sebagai Admin berhasil!");
-            navigateTo("/fxml/shipment/ShipmentManagementView.fxml", "OWO - Shipment Management");
-        } else {
-            // Gunakan findByUsername
-            Optional<Courier> courierOpt = courierRepository.findByUsername(username);
+        // --- LOGIKA LOGIN YANG DIPERBARUI ---
 
-            if (courierOpt.isPresent()) {
-                System.out.println("Login sebagai Courier " + username + " berhasil!");
-                navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
+        // 1. Lakukan otentikasi menggunakan UserRepository
+        Optional<User> userOpt = userRepository.authenticate(username, credentials);
+
+        if (userOpt.isPresent()) {
+            // 2. Jika otentikasi berhasil, ambil objek User
+            User loggedInUser = userOpt.get();
+            
+            // 3. (KRUSIAL) Simpan user ke dalam UserSession!
+            UserSession.getInstance().login(loggedInUser);
+
+            System.out.println("Login berhasil! Pengguna: " + loggedInUser.getUsername() + ", Role: " + loggedInUser.getRole());
+
+            // 4. Navigasi berdasarkan peran (role) pengguna
+            if (loggedInUser instanceof AdminUser) {
+                // Jika Admin, navigasi ke halaman manajemen pengiriman
+                navigateTo("/fxml/shipment/ShipmentManagementView.fxml", "OWO - Shipment Management");
             } else {
-                System.out.println("Login gagal. Username tidak ditemukan.");
-                errorLabel.setText("Username tidak terdaftar.");
+                // Jika Courier, navigasi ke dashboard courier
+                navigateTo("/fxml/courier/CourierDashboardView.fxml", "OWO - Courier Dashboard");
             }
+
+        } else {
+            // Jika otentikasi gagal, tampilkan pesan error
+            System.out.println("Login gagal. Username tidak ditemukan atau password salah.");
+            errorLabel.setText("Username tidak terdaftar.");
         }
     }
 

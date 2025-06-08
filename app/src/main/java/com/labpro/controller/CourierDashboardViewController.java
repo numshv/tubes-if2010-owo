@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import com.labpro.AppSession;
 import com.labpro.datastore.DataStore;
+import com.labpro.model.entity.Courier;
 import com.labpro.model.entity.Dimension3D;
 import com.labpro.model.entity.Parcel;
 import com.labpro.model.entity.Shipment;
@@ -92,10 +94,25 @@ public class CourierDashboardViewController implements Initializable {
     }
 
     private void loadData() {
-        DataStore datastore = DataStore.getInstance();
-        ShipmentRepository repository = (ShipmentRepository) datastore.getRepository(Shipment.class);
-        for (Shipment ship : repository.getEntities()) {
-            masterData.add(new ShipmentRow("INV" + String.valueOf(ship.getNoResi()), ship.getRecipientName(), ship.getDestination(), String.valueOf(ship.getStatus())));
+        ShipmentRepository shipmentRepo = (ShipmentRepository) DataStore.getInstance().getRepository(Shipment.class);
+        Courier loggedInCourier = AppSession.getCurrentCourier();
+
+        if (loggedInCourier == null) {
+            System.err.println("Courier login tidak ditemukan.");
+            return;
+        }
+
+        System.out.println("Courier yang login: " + loggedInCourier.getId());
+
+        for (Shipment ship : shipmentRepo.getEntities()) {
+            if (loggedInCourier.getId().equals(ship.getCourierId())) {
+                masterData.add(new ShipmentRow(
+                    "INV" + ship.getNoResi(),
+                    ship.getRecipientName(),
+                    ship.getDestination(),
+                    String.valueOf(ship.getStatus())
+                ));
+            }
         }
     }
     
