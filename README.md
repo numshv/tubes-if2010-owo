@@ -1,6 +1,6 @@
 # 🚚 OWO
 
-<img src="https://github.com/user-attachments/assets/0b08e85a-90ee-4c2d-bb57-2927d73f27bf" alt="Screen" width="300">
+<img src="https://github.com/user-attachments/assets/0b08e85a-90ee-4c2d-bb57-2927d73f27bf" alt="Screen" width="500" align="center" border-radius="10">
 
 OWO Logistics adalah aplikasi manajemen logistik yang memungkinkan pengelolalan pengiriman dan pelacakan parsel oleh kurir. Aplikasi ini dirancang untuk memberikan kemudahan dalam mengelola pengiriman secara real-time dan  efisien. Aplikasi ditulis dalam bahasa pemrograman Java dan memanfaatkan JavaFX untuk GUI yang interaktif, serta mendukung instalasi plugin untuk fungsionalitas tambahan dari aplikasi.
 
