@@ -6,7 +6,7 @@
     <type>DOMESTIC</type>
     <status>WAITING_COURIER</status>
     <createdDate>2025-05-20T10:00:00</createdDate>
-    <updatedDate>2025-06-08T19:44:18.78043402</updatedDate>
+    <updatedDate>2025-06-08T20:16:31.757816049</updatedDate>
     <senderName>Toko Buku ABC</senderName>
     <senderPhone>081234567890</senderPhone>
     <recipientName>Andi Pratama</recipientName>
@@ -22,7 +22,7 @@
     <type>DOMESTIC</type>
     <status>SHIPPED</status>
     <createdDate>2025-05-21T09:30:00</createdDate>
-    <updatedDate>2025-06-08T19:44:18.781567774</updatedDate>
+    <updatedDate>2025-06-08T20:16:31.758859914</updatedDate>
     <senderName>Elektronik Jaya</senderName>
     <senderPhone>089876543210</senderPhone>
     <recipientName>Maria Garcia</recipientName>
